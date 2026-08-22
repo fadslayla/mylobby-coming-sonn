@@ -89,6 +89,18 @@
         box-shadow: 0 28px 90px rgba(0,0,0,.32);
     }
 
+    .avatar-peek {
+        position: absolute;
+        width: 150px;
+        height: auto;
+        top: -110px;
+        right: 55px;
+        z-index: 5;
+        image-rendering: pixelated;
+        pointer-events: none;
+        filter: drop-shadow(0 8px 18px rgba(0,0,0,.28));
+    }
+
     .logo {
         display: inline-block;
         margin-bottom: 22px;
@@ -199,6 +211,12 @@
         .logo {
             letter-spacing: 3px;
         }
+
+        .avatar-peek {
+            width: 105px;
+            top: -78px;
+            right: 20px;
+        }
     }
 </style>
 </head>
@@ -211,6 +229,13 @@
 </div>
 
 <main class="shell">
+
+    <img
+        src="lobby.avatar.png coming soon.PNG"
+        class="avatar-peek"
+        alt=""
+    >
+
     <div class="logo">LOBBY</div>
 
     <h1>
