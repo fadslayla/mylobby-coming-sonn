@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lobby — Coming Soon</title>
+
 <style>
     * {
         box-sizing: border-box;
@@ -20,11 +21,13 @@
         overflow: hidden;
         font-family: Arial, Helvetica, sans-serif;
         color: white;
+
         background:
             radial-gradient(circle at 20% 15%, rgba(129, 73, 255, .22), transparent 30%),
             radial-gradient(circle at 80% 25%, rgba(44, 201, 239, .14), transparent 32%),
             radial-gradient(circle at 50% 90%, rgba(214, 79, 255, .11), transparent 30%),
             #080710;
+
         display: grid;
         place-items: center;
     }
@@ -71,138 +74,231 @@
     }
 
     @keyframes drift {
-        0% { transform: translate3d(0, 0, 0) scale(1); }
-        100% { transform: translate3d(22px, -18px, 0) scale(1.08); }
+        0% {
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+
+        100% {
+            transform: translate3d(22px, -18px, 0) scale(1.08);
+        }
     }
+
+
+    /* =========================
+       CARD + AVATAR CONTAINER
+       ========================= */
+
+    .stage {
+        position: relative;
+        z-index: 2;
+        width: min(760px, calc(100% - 34px));
+    }
+
+
+    /* Avatar sits BEHIND the card */
+
+    .avatar-peek {
+        position: absolute;
+
+        width: 215px;
+        height: auto;
+
+        top: -155px;
+        right: 42px;
+
+        z-index: 1;
+
+        image-rendering: pixelated;
+        pointer-events: none;
+
+        filter: drop-shadow(
+            0 10px 20px rgba(0,0,0,.30)
+        );
+    }
+
+
+    /* Main card sits IN FRONT of avatar */
 
     .shell {
         position: relative;
         z-index: 2;
-        width: min(760px, calc(100% - 34px));
+
+        width: 100%;
+
         padding: 58px 34px;
+
         text-align: center;
+
         border: 1px solid rgba(255,255,255,.08);
         border-radius: 28px;
+
         background: rgba(13, 11, 22, .72);
+
         backdrop-filter: blur(18px);
         -webkit-backdrop-filter: blur(18px);
-        box-shadow: 0 28px 90px rgba(0,0,0,.32);
+
+        box-shadow:
+            0 28px 90px rgba(0,0,0,.32);
     }
 
-    .avatar-peek {
-        position: absolute;
-        width: 150px;
-        height: auto;
-        top: -110px;
-        right: 55px;
-        z-index: 5;
-        image-rendering: pixelated;
-        pointer-events: none;
-        filter: drop-shadow(0 8px 18px rgba(0,0,0,.28));
-    }
 
     .logo {
         display: inline-block;
+
         margin-bottom: 22px;
+
         font-size: clamp(44px, 8vw, 72px);
         line-height: 1;
+
         font-weight: 900;
         letter-spacing: 5px;
-        background: linear-gradient(90deg, #a46cff, #f06cff, #57d9ff);
+
+        background:
+            linear-gradient(
+                90deg,
+                #a46cff,
+                #f06cff,
+                #57d9ff
+            );
+
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
-        animation: logoPulse 3s ease-in-out infinite;
+
+        animation:
+            logoPulse 3s ease-in-out infinite;
     }
+
 
     @keyframes logoPulse {
-        0%, 100% { filter: drop-shadow(0 0 0 rgba(164,108,255,0)); }
-        50% { filter: drop-shadow(0 0 18px rgba(164,108,255,.22)); }
+        0%, 100% {
+            filter:
+                drop-shadow(
+                    0 0 0 rgba(164,108,255,0)
+                );
+        }
+
+        50% {
+            filter:
+                drop-shadow(
+                    0 0 18px rgba(164,108,255,.22)
+                );
+        }
     }
 
-    .badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        margin-bottom: 24px;
-        padding: 8px 12px;
-        border-radius: 999px;
-        border: 1px solid rgba(145, 99, 255, .20);
-        background: rgba(145, 99, 255, .08);
-        color: #cdb7ff;
-        font-size: 10px;
-        font-weight: 900;
-        letter-spacing: 1.3px;
-        text-transform: uppercase;
-    }
-
-    .dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: #7ee6c4;
-        box-shadow: 0 0 14px rgba(126,230,196,.55);
-        animation: blink 1.8s ease-in-out infinite;
-    }
-
-    @keyframes blink {
-        0%, 100% { opacity: .45; transform: scale(.9); }
-        50% { opacity: 1; transform: scale(1.15); }
-    }
 
     h1 {
         margin-top: 6px;
-        font-size: clamp(30px, 5vw, 50px);
+
+        font-size:
+            clamp(30px, 5vw, 50px);
+
         line-height: 1.08;
+
         margin-bottom: 14px;
+
         letter-spacing: -1.5px;
     }
 
+
     .gradient-text {
-        background: linear-gradient(90deg, #ffffff, #c8a7ff 48%, #69dcf5);
+        background:
+            linear-gradient(
+                90deg,
+                #ffffff,
+                #c8a7ff 48%,
+                #69dcf5
+            );
+
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
     }
 
+
     .sub {
         max-width: 520px;
+
         margin: 0 auto;
+
         color: #91899c;
-        font-size: clamp(14px, 2vw, 17px);
+
+        font-size:
+            clamp(14px, 2vw, 17px);
+
         line-height: 1.7;
     }
+
 
     .loader {
         width: 150px;
         height: 3px;
+
         margin: 34px auto 0;
+
         border-radius: 999px;
+
         overflow: hidden;
-        background: rgba(255,255,255,.06);
+
+        background:
+            rgba(255,255,255,.06);
     }
+
 
     .loader span {
         display: block;
+
         width: 42%;
         height: 100%;
+
         border-radius: inherit;
-        background: linear-gradient(90deg, #8a55ff, #dd55ff, #42d1ef);
-        animation: loadMove 2.2s ease-in-out infinite;
+
+        background:
+            linear-gradient(
+                90deg,
+                #8a55ff,
+                #dd55ff,
+                #42d1ef
+            );
+
+        animation:
+            loadMove 2.2s ease-in-out infinite;
     }
 
+
     @keyframes loadMove {
-        0% { transform: translateX(-120%); }
-        50% { transform: translateX(130%); }
-        100% { transform: translateX(320%); }
+        0% {
+            transform:
+                translateX(-120%);
+        }
+
+        50% {
+            transform:
+                translateX(130%);
+        }
+
+        100% {
+            transform:
+                translateX(320%);
+        }
     }
+
 
     .domain {
         margin-top: 20px;
+
         color: #625b6d;
+
         font-size: 11px;
+
         letter-spacing: 1px;
     }
 
+
+    /* =========================
+       MOBILE
+       ========================= */
+
     @media (max-width: 600px) {
+
         .shell {
             padding: 44px 22px;
             border-radius: 22px;
@@ -213,13 +309,17 @@
         }
 
         .avatar-peek {
-            width: 105px;
-            top: -78px;
-            right: 20px;
+            width: 145px;
+
+            top: -105px;
+            right: 15px;
         }
     }
+
 </style>
 </head>
+
+
 <body>
 
 <div class="ambient">
@@ -228,7 +328,8 @@
     <div class="orb three"></div>
 </div>
 
-<main class="shell">
+
+<div class="stage">
 
     <img
         src="lobby.avatar.png coming soon.PNG"
@@ -236,23 +337,45 @@
         alt=""
     >
 
-    <div class="logo">LOBBY</div>
 
-    <h1>
-        <span class="gradient-text">Lobby is coming soon,</span><br>
-        watch this space
-    </h1>
+    <main class="shell">
 
-    <p class="sub">
-        The first pixel world's social network is on the way
-    </p>
+        <div class="logo">
+            LOBBY
+        </div>
 
-    <div class="loader" aria-hidden="true">
-        <span></span>
-    </div>
 
-    <div class="domain">mylobby.gg</div>
-</main>
+        <h1>
+            <span class="gradient-text">
+                Lobby is coming soon,
+            </span>
+
+            <br>
+
+            watch this space
+        </h1>
+
+
+        <p class="sub">
+            The first pixel world's social network is on the way
+        </p>
+
+
+        <div
+            class="loader"
+            aria-hidden="true"
+        >
+            <span></span>
+        </div>
+
+
+        <div class="domain">
+            mylobby.gg
+        </div>
+
+    </main>
+
+</div>
 
 </body>
 </html>
