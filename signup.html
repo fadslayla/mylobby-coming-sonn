@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Create your LOBBY account</title>
+
+  <!-- Supabase library -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Your private LOBBY Supabase connection file -->
+  <script src="supabase.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(118, 72, 255, 0.18), transparent 30%),
+        radial-gradient(circle at 85% 15%, rgba(38, 201, 236, 0.10), transparent 28%),
+        radial-gradient(circle at 75% 85%, rgba(219, 74, 255, 0.10), transparent 34%),
+        #07060d;
+
+      color: white;
+      display: grid;
+      place-items: center;
+      padding: 30px;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 1080px;
+      display: grid;
+      grid-template-columns: 1fr 0.9fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .intro {
+      padding: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      margin-bottom: 36px;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+
+      background:
+        linear-gradient(
+          145deg,
+          #794cff,
+          #d34fff 48%,
+          #31d5ff
+        );
+
+      box-shadow:
+        0 0 30px rgba(123, 76, 255, 0.35);
+    }
+
+    .eyebrow {
+      color: #b9a4ff;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(44px, 6vw, 72px);
+      line-height: 1;
+      letter-spacing: -3px;
+      max-width: 620px;
+    }
+
+    .gradient {
+      background:
+        linear-gradient(
+          90deg,
+          #ffffff,
+          #c4afff 35%,
+          #7bdcff 72%,
+          #8df2d4
+        );
+
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .intro p {
+      margin-top: 22px;
+      color: #aaa4b5;
+      font-size: 17px;
+      line-height: 1.65;
+      max-width: 540px;
+    }
+
+    .mini-features {
+      margin-top: 28px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 9px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.035);
+      color: #cfc8da;
+      font-size: 12px;
+    }
+
+    .card {
+      background: rgba(16, 14, 23, 0.90);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 24px;
+      padding: 30px;
+
+      box-shadow:
+        0 25px 80px rgba(0,0,0,0.28);
+
+      backdrop-filter: blur(18px);
+    }
+
+    .card h2 {
+      font-size: 26px;
+      margin-bottom: 8px;
+    }
+
+    .subtext {
+      color: #8f899a;
+      font-size: 14px;
+      margin-bottom: 26px;
+    }
+
+    .field {
+      margin-bottom: 17px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      color: #c8c2d2;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.09);
+      background: #0d0c13;
+      color: white;
+      outline: none;
+      font-size: 14px;
+    }
+
+    input:focus {
+      border-color: rgba(149, 95, 255, 0.7);
+      box-shadow: 0 0 0 3px rgba(123, 76, 255, 0.10);
+    }
+
+    input::placeholder {
+      color: #5f5a68;
+    }
+
+    .helper {
+      margin-top: 6px;
+      color: #65606c;
+      font-size: 11px;
+    }
+
+    .submit-button {
+      width: 100%;
+      margin-top: 8px;
+      border: 0;
+      border-radius: 13px;
+      padding: 14px;
+      color: white;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+
+      background:
+        linear-gradient(
+          90deg,
+          #774bff,
+          #bb4eff,
+          #2dc8ed
+        );
+
+      box-shadow:
+        0 14px 42px rgba(118, 73, 255, 0.22);
+    }
+
+    .submit-button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .message {
+      display: none;
+      margin-bottom: 16px;
+      padding: 11px 12px;
+      border-radius: 11px;
+      font-size: 12px;
+    }
+
+    .message.error {
+      display: block;
+      background: rgba(255, 81, 127, 0.10);
+      border: 1px solid rgba(255, 81, 127, 0.18);
+      color: #ff9eb9;
+    }
+
+    .message.success {
+      display: block;
+      background: rgba(86, 224, 178, 0.10);
+      border: 1px solid rgba(86, 224, 178, 0.18);
+      color: #8ff0cf;
+    }
+
+    .terms {
+      margin-top: 14px;
+      color: #6f6978;
+      font-size: 11px;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .bottom-link {
+      margin-top: 20px;
+      text-align: center;
+      color: #8f899a;
+      font-size: 13px;
+    }
+
+    .bottom-link a {
+      color: #c2aaff;
+      font-weight: 800;
+    }
+
+    @media (max-width: 850px) {
+      .shell {
+        grid-template-columns: 1fr;
+        max-width: 560px;
+      }
+
+      .intro {
+        text-align: center;
+      }
+
+      .intro p {
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .mini-features {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="shell">
+
+    <section class="intro">
+
+      <a href="index.html" class="brand">
+        <div class="brand-mark"></div>
+        LOBBY
+      </a>
+
+      <div class="eyebrow">
+        CREATE YOUR IDENTITY
+      </div>
+
+      <h1>
+        Your place in the
+        <span class="gradient">
+          pixel universe.
+        </span>
+      </h1>
+
+      <p>
+        Build your LOBBY profile, follow hotels, discover creators,
+        showcase your work and keep one identity across the scene.
+      </p>
+
+      <div class="mini-features">
+        <span class="chip">✦ Permanent LOBBY ID</span>
+        <span class="chip">🏨 Follow hotels</span>
+        <span class="chip">🎨 Showcase skills</span>
+        <span class="chip">⚡ Join the scene</span>
+      </div>
+
+    </section>
+
+    <section class="card">
+
+      <h2>Create account</h2>
+
+      <div class="subtext">
+        Enter LOBBY and claim your username.
+      </div>
+
+      <div
+        class="message"
+        id="message"
+      ></div>
+
+      <form
+        id="signupForm"
+        onsubmit="handleSignup(event)"
+      >
+
+        <div class="field">
+          <label for="username">
+            Username
+          </label>
+
+          <input
+            id="username"
+            type="text"
+            placeholder="e.g. PixelQueen"
+            maxlength="20"
+            required
+          />
+
+          <div class="helper">
+            This will eventually become lobby.gg/username
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="email">
+            Email
+          </label>
+
+          <input
+            id="email"
+            type="email"
+            placeholder="you@example.com"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="password">
+            Password
+          </label>
+
+          <input
+            id="password"
+            type="password"
+            placeholder="Create a password"
+            minlength="8"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="confirmPassword">
+            Confirm password
+          </label>
+
+          <input
+            id="confirmPassword"
+            type="password"
+            placeholder="Repeat your password"
+            minlength="8"
+            required
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="submit-button"
+          id="submitButton"
+        >
+          Create my LOBBY →
+        </button>
+
+      </form>
+
+      <div class="terms">
+        By continuing, you agree to LOBBY's future Terms and Community Guidelines.
+      </div>
+
+      <div class="bottom-link">
+        Already have a LOBBY?
+        <a href="login.html">
+          Log in
+        </a>
+      </div>
+
+    </section>
+
+  </div>
+
+  <script>
+    async function handleSignup(event) {
+      event.preventDefault();
+
+      const username =
+        document.getElementById("username").value.trim();
+
+      const email =
+        document.getElementById("email").value.trim();
+
+      const password =
+        document.getElementById("password").value;
+
+      const confirmPassword =
+        document.getElementById("confirmPassword").value;
+
+      const message =
+        document.getElementById("message");
+
+      const submitButton =
+        document.getElementById("submitButton");
+
+      message.className = "message";
+      message.style.display = "none";
+
+      if (username.length < 3) {
+        showError("Your username needs to be at least 3 characters.");
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        showError("Your passwords do not match.");
+        return;
+      }
+
+      submitButton.disabled = true;
+      submitButton.innerText = "Creating account...";
+
+      const {
+        data,
+        error
+      } = await lobbySupabase.auth.signUp({
+        email: email,
+        password: password,
+        options: {
+          data: {
+            username: username
+          }
+        }
+      });
+
+      if (error) {
+        showError(error.message);
+
+        submitButton.disabled = false;
+        submitButton.innerText = "Create my LOBBY →";
+
+        return;
+      }
+
+      message.className = "message success";
+      message.style.display = "block";
+
+      if (data.session) {
+        message.innerText =
+          "Account created successfully. Entering LOBBY...";
+
+        setTimeout(() => {
+          window.location.href = "home.html";
+        }, 1000);
+
+      } else {
+        message.innerText =
+          "Account created! Check your email to confirm your LOBBY account before logging in.";
+      }
+
+      submitButton.disabled = false;
+      submitButton.innerText = "Create my LOBBY →";
+    }
+
+    function showError(text) {
+      const message =
+        document.getElementById("message");
+
+      message.className = "message error";
+      message.style.display = "block";
+      message.innerText = text;
+    }
+  </script>
+
+</body>
+</html>

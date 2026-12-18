@@ -1,0 +1,3398 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Discover | Lobby</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<style>
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    min-height: 100vh;
+    color: white;
+    background:
+        radial-gradient(circle at top left, rgba(120,52,255,.18), transparent 30%),
+        radial-gradient(circle at top right, rgba(0,210,255,.10), transparent 25%),
+        #090712;
+}
+
+button,
+input,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.app {
+    display: grid;
+    grid-template-columns: 240px minmax(0,700px) 320px;
+    max-width: 1320px;
+    margin: 0 auto;
+    min-height: 100vh;
+}
+
+/* LEFT */
+
+.sidebar {
+    padding: 28px 20px;
+    border-right: 1px solid rgba(255,255,255,.08);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+}
+
+.logo {
+    font-size: 50px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    margin-bottom: 34px;
+    background: linear-gradient(90deg,#a46cff,#f06cff,#57d9ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.nav {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.nav-button {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: #c9c4d7;
+    text-align: left;
+    padding: 14px 16px;
+    border-radius: 14px;
+    font-size: 15px;
+    transition: .2s;
+}
+
+.nav-button:hover,
+.nav-button.active {
+    color: white;
+    background: rgba(143,86,255,.14);
+}
+
+.nav-icon {
+    display: inline-block;
+    width: 28px;
+}
+
+.create-button {
+    margin-top: 22px;
+    width: 100%;
+    border: 0;
+    border-radius: 14px;
+    padding: 14px;
+    color: white;
+    font-weight: 800;
+    background: linear-gradient(90deg,#7a4cff,#ba4cff,#21bde8);
+    box-shadow: 0 10px 30px rgba(126,76,255,.25);
+}
+
+/* MAIN */
+
+.main {
+    border-right: 1px solid rgba(255,255,255,.08);
+    min-height: 100vh;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 22px 24px;
+    background: rgba(9,7,18,.90);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.topbar h1 {
+    font-size: 22px;
+    margin-bottom: 4px;
+}
+
+.topbar p {
+    color: #8f899e;
+    font-size: 13px;
+}
+
+.discover-inner {
+    padding: 18px;
+}
+
+.hero-search {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.hero-search-input-wrap {
+    position: relative;
+}
+
+.hero-search-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #81798d;
+    pointer-events: none;
+}
+
+.hero-search-input {
+    width: 100%;
+    padding: 15px 46px 15px 44px;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 16px;
+    background: #11101b;
+    color: white;
+    outline: none;
+    font-size: 14px;
+}
+
+.hero-search-input:focus {
+    border-color: rgba(158,98,255,.30);
+    box-shadow: 0 0 0 3px rgba(139,82,255,.06);
+}
+
+.hero-search-input::placeholder {
+    color: #726d7e;
+}
+
+.hero-search-clear {
+    display: none;
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #777080;
+}
+
+.hero-search-clear.visible {
+    display: grid;
+    place-items: center;
+}
+
+.search-dropdown {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 8px);
+    z-index: 1000;
+    max-height: 350px;
+    overflow-y: auto;
+    border-radius: 15px;
+    border: 1px solid rgba(255,255,255,.08);
+    background: rgba(17,16,25,.99);
+    box-shadow: 0 22px 60px rgba(0,0,0,.42);
+    scrollbar-width: none;
+}
+
+.search-dropdown::-webkit-scrollbar {
+    display: none;
+}
+
+.search-dropdown.visible {
+    display: block;
+}
+
+.search-message {
+    padding: 16px;
+    color: #777080;
+    font-size: 11px;
+}
+
+.search-user {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 12px;
+    border: 0;
+    border-bottom: 1px solid rgba(255,255,255,.045);
+    background: transparent;
+    color: inherit;
+    text-align: left;
+}
+
+.search-user:hover,
+.search-user.active {
+    background: rgba(139,82,255,.10);
+}
+
+.search-avatar,
+.person-avatar {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    background: linear-gradient(145deg,#7b4cff,#d64fff 48%,#34d2ef);
+    color: white;
+    font-weight: 900;
+}
+
+.search-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+}
+
+.search-avatar img,
+.person-avatar img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.search-copy {
+    min-width: 0;
+    flex: 1;
+}
+
+.search-copy strong {
+    display: block;
+    font-size: 12px;
+    color: #f2edf6;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.search-copy span {
+    display: block;
+    margin-top: 3px;
+    color: #746d7d;
+    font-size: 9px;
+}
+
+
+.discover-tabs {
+    display: flex;
+    gap: 6px;
+    margin: 4px 0 18px;
+    padding: 4px;
+    width: fit-content;
+    max-width: 100%;
+    overflow-x: auto;
+    border-radius: 13px;
+    background: rgba(255,255,255,.025);
+    border: 1px solid rgba(255,255,255,.05);
+    scrollbar-width: none;
+}
+
+.discover-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.discover-tab {
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 9px;
+    padding: 8px 12px;
+    background: transparent;
+    color: #7e7789;
+    font-size: 10px;
+    font-weight: 900;
+}
+
+.discover-tab:hover {
+    color: #ddd7e5;
+}
+
+.discover-tab.active {
+    color: white;
+    background: rgba(139,82,255,.14);
+}
+
+.discover-view {
+    display: none;
+}
+
+.discover-view.active {
+    display: block;
+}
+
+.discover-placeholder {
+    margin-top: 20px;
+    padding: 34px 18px;
+    border-radius: 18px;
+    border: 1px solid rgba(255,255,255,.06);
+    background: #11101b;
+    text-align: center;
+}
+
+.discover-placeholder strong {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 15px;
+}
+
+.discover-placeholder span {
+    color: #7c7485;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.section {
+    margin-top: 24px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.section-heading h2 {
+    font-size: 16px;
+}
+
+.section-heading p {
+    color: #766f80;
+    font-size: 10px;
+}
+
+.people-strip {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(155px, 175px);
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+}
+
+.people-strip::-webkit-scrollbar {
+    display: none;
+}
+
+.person-card {
+    min-width: 0;
+    padding: 14px;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,.07);
+    background: #11101b;
+}
+
+.person-card-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.person-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+}
+
+.person-copy {
+    min-width: 0;
+    flex: 1;
+}
+
+.person-copy strong {
+    display: block;
+    color: #f1edf6;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.person-copy span {
+    display: block;
+    margin-top: 3px;
+    color: #777080;
+    font-size: 9px;
+}
+
+.person-number {
+    margin-top: 5px;
+    color: #a68bda;
+    font-size: 8px;
+    font-weight: 800;
+}
+
+.person-actions {
+    display: flex;
+    gap: 7px;
+    margin-top: 12px;
+}
+
+.person-follow,
+.person-view {
+    flex: 1;
+    border-radius: 10px;
+    padding: 8px 9px;
+    font-size: 9px;
+    font-weight: 900;
+}
+
+.person-follow {
+    border: 0;
+    color: white;
+    background: linear-gradient(90deg,#754cff,#b94eff);
+}
+
+.person-follow.following {
+    border: 1px solid rgba(255,255,255,.08);
+    color: #d0cad8;
+    background: rgba(255,255,255,.04);
+}
+
+.person-view {
+    border: 1px solid rgba(255,255,255,.08);
+    color: #bbb4c4;
+    background: rgba(255,255,255,.025);
+}
+
+.photo-grid {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 6px;
+}
+
+.photo-tile {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border: 0;
+    border-radius: 10px;
+    padding: 0;
+    background: #11101b;
+}
+
+.photo-tile img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.photo-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 10px;
+    opacity: 0;
+    color: white;
+    background: linear-gradient(to top,rgba(4,3,9,.70),transparent 60%);
+    transition: opacity .16s ease;
+}
+
+.photo-tile:hover .photo-overlay {
+    opacity: 1;
+}
+
+.photo-overlay span {
+    font-size: 10px;
+    font-weight: 900;
+}
+
+.empty-card {
+    grid-column: 1 / -1;
+    padding: 28px;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,.06);
+    background: #11101b;
+    color: #777080;
+    text-align: center;
+    font-size: 11px;
+}
+
+/* RIGHT */
+
+.rightbar {
+    padding: 24px 20px;
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+}
+
+.rightbar::-webkit-scrollbar {
+    display: none;
+}
+
+.panel {
+    padding: 16px;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,.07);
+    background: #11101b;
+}
+
+.panel + .panel {
+    margin-top: 14px;
+}
+
+.panel h3 {
+    font-size: 15px;
+    margin-bottom: 14px;
+}
+
+.panel-copy {
+    color: #81798d;
+    font-size: 10px;
+    line-height: 1.55;
+}
+
+.stat-stack {
+    display: grid;
+    gap: 9px;
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(255,255,255,.045);
+}
+
+.stat-row:last-child {
+    border-bottom: 0;
+}
+
+.stat-row span {
+    color: #81798d;
+    font-size: 10px;
+}
+
+.stat-row strong {
+    color: #f1edf6;
+    font-size: 11px;
+}
+
+/* MODAL */
+
+.discover-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    background: rgba(3,3,7,.80);
+    backdrop-filter: blur(8px);
+}
+
+.discover-modal-backdrop.open {
+    display: flex;
+}
+
+.discover-modal {
+    width: min(900px,94vw);
+    max-height: 86vh;
+    display: grid;
+    grid-template-columns: minmax(0,1.15fr) minmax(300px,.85fr);
+    overflow: hidden;
+    border-radius: 18px;
+    border: 1px solid rgba(255,255,255,.08);
+    background: #0c0b12;
+    box-shadow: 0 30px 100px rgba(0,0,0,.55);
+}
+
+.modal-media {
+    min-height: 430px;
+    display: grid;
+    place-items: center;
+    background: #06060a;
+}
+
+.modal-media img {
+    width: 100%;
+    height: 100%;
+    max-height: 86vh;
+    object-fit: contain;
+}
+
+.modal-side {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    max-height: 86vh;
+    border-left: 1px solid rgba(255,255,255,.06);
+}
+
+.modal-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px;
+    border-bottom: 1px solid rgba(255,255,255,.06);
+}
+
+.modal-avatar {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    flex: 0 0 34px;
+    background: linear-gradient(145deg,#7b4cff,#d64fff 48%,#34d2ef);
+    font-size: 10px;
+    font-weight: 900;
+}
+
+.modal-avatar img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.modal-user {
+    min-width: 0;
+    flex: 1;
+}
+
+.modal-user strong {
+    display: block;
+    color: #f1edf6;
+    font-size: 11px;
+}
+
+.modal-user span {
+    display: block;
+    margin-top: 3px;
+    color: #766f80;
+    font-size: 9px;
+}
+
+.modal-close {
+    width: 31px;
+    height: 31px;
+    border: 0;
+    border-radius: 9px;
+    color: #aaa2b2;
+    background: rgba(255,255,255,.04);
+    font-size: 18px;
+}
+
+.modal-caption {
+    padding: 14px;
+    color: #d5cfdb;
+    font-size: 11px;
+    line-height: 1.55;
+    border-bottom: 1px solid rgba(255,255,255,.05);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.modal-caption:empty {
+    display: none;
+}
+
+.modal-comments {
+    flex: 1;
+    min-height: 120px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 12px 14px;
+    scrollbar-width: none;
+}
+
+.modal-comments::-webkit-scrollbar {
+    display: none;
+}
+
+.modal-comment {
+    padding: 9px 10px;
+    margin-bottom: 7px;
+    border-radius: 10px;
+    background: rgba(255,255,255,.025);
+    border: 1px solid rgba(255,255,255,.045);
+    color: #cfc8d5;
+    font-size: 10px;
+    line-height: 1.45;
+}
+
+.modal-comment strong {
+    color: #f0eaf4;
+    margin-right: 5px;
+}
+
+.modal-footer {
+    padding: 12px 14px 14px;
+    border-top: 1px solid rgba(255,255,255,.06);
+}
+
+.modal-stats {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.modal-like-button {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: #bdb5c6;
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.modal-like-button.liked {
+    color: #ff5f94;
+}
+
+.modal-comment-form {
+    display: flex;
+    gap: 8px;
+}
+
+.modal-comment-input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 10px;
+    padding: 9px 10px;
+    outline: none;
+    color: white;
+    background: rgba(255,255,255,.03);
+    font-size: 10px;
+}
+
+.modal-comment-button {
+    border: 0;
+    border-radius: 10px;
+    padding: 9px 12px;
+    color: white;
+    background: linear-gradient(90deg,#754dff,#b34fff);
+    font-size: 9px;
+    font-weight: 900;
+}
+
+@media (max-width: 1050px) {
+    .app {
+        grid-template-columns: 210px minmax(0,1fr);
+    }
+
+    .rightbar {
+        display: none;
+    }
+}
+
+@media (max-width: 760px) {
+    .app {
+        display: block;
+    }
+
+    .sidebar {
+        display: none;
+    }
+
+    .main {
+        border-right: 0;
+    }
+
+    .discover-modal {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+    }
+
+    .modal-media {
+        min-height: 0;
+        aspect-ratio: 1 / 1;
+    }
+
+    .modal-media img {
+        object-fit: cover;
+    }
+
+    .modal-side {
+        max-height: none;
+        border-left: 0;
+        border-top: 1px solid rgba(255,255,255,.06);
+    }
+}
+
+
+/* =========================================================
+   LOBBY UNIVERSAL TOP NAVIGATION
+   One identical navigation shell on every main Lobby page.
+========================================================= */
+.lobby-topnav{
+    position:sticky;
+    top:0;
+    z-index:5000;
+    width:100%;
+    border-bottom:1px solid rgba(255,255,255,.08);
+    background:rgba(9,7,18,.94);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+}
+
+.lobby-topnav-inner{
+    width:min(1320px,100%);
+    min-height:74px;
+    margin:0 auto;
+    padding:0 20px;
+    display:flex;
+    align-items:center;
+    gap:28px;
+}
+
+.lobby-top-logo{
+    flex:0 0 auto;
+    font-size:30px;
+    line-height:1;
+    font-weight:900;
+    letter-spacing:3px;
+    text-decoration:none;
+    background:linear-gradient(90deg,#a46cff,#f06cff,#57d9ff);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.lobby-top-links{
+    min-width:0;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    overflow-x:auto;
+    scrollbar-width:none;
+}
+
+.lobby-top-links::-webkit-scrollbar{
+    display:none;
+}
+
+.lobby-top-link{
+    flex:0 0 auto;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    min-height:40px;
+    padding:0 13px;
+    border-radius:12px;
+    color:#a9a2b5;
+    text-decoration:none;
+    font-size:12px;
+    font-weight:800;
+    transition:.16s ease;
+}
+
+.lobby-top-link:hover{
+    color:#fff;
+    background:rgba(255,255,255,.04);
+}
+
+.lobby-top-link.active{
+    color:#fff;
+    background:rgba(143,86,255,.14);
+}
+
+.lobby-top-icon{
+    width:18px;
+    text-align:center;
+    color:#b9a4e4;
+}
+
+/* Old left navigation is retained in the HTML for safety,
+   but is no longer part of the visible layout. */
+.sidebar,
+.lobby-sidebar{
+    display:none !important;
+}
+
+@media(max-width:760px){
+    .lobby-topnav-inner{
+        min-height:64px;
+        padding:0 12px;
+        gap:14px;
+    }
+
+    .lobby-top-logo{
+        font-size:23px;
+        letter-spacing:2px;
+    }
+
+    .lobby-top-link{
+        min-height:36px;
+        padding:0 10px;
+        font-size:11px;
+    }
+}
+
+
+/* Discover content keeps its existing centre + right column proportions. */
+.app{
+    display:grid !important;
+    grid-template-columns:minmax(0,700px) 320px !important;
+    max-width:1020px !important;
+    width:100%;
+    margin:0 auto !important;
+    min-height:calc(100vh - 74px);
+}
+
+
+/* Lobby top-nav utility actions: Back + Log out */
+.lobby-topnav-inner{
+    gap:18px;
+}
+.lobby-top-actions{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex:0 0 auto;
+}
+.lobby-top-action{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    min-height:34px;
+    padding:0 11px;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:10px;
+    background:rgba(255,255,255,.035);
+    color:#aaa3b4;
+    font-size:9px;
+    font-weight:900;
+    white-space:nowrap;
+    transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease;
+}
+.lobby-top-action:hover{
+    color:#fff;
+    background:rgba(139,82,255,.11);
+    border-color:rgba(158,98,255,.20);
+    transform:translateY(-1px);
+}
+.lobby-top-action.logout{
+    color:#c9c3d3;
+}
+.lobby-top-action.logout:hover{
+    color:#ffb3c4;
+    background:rgba(255,82,120,.08);
+    border-color:rgba(255,82,120,.16);
+}
+@media(max-width:900px){
+    .lobby-top-action{
+        padding:0 9px;
+    }
+    .lobby-top-action-label{
+        display:none;
+    }
+}
+
+</style>
+
+<script>
+async function enforceLobbyAccountAccess() {
+
+    const {
+        data: { session }
+    } =
+    await lobbySupabase.auth.getSession();
+
+    if (!session) {
+        window.location.replace("login.html");
+        return;
+    }
+
+    const {
+        data,
+        error
+    } =
+    await lobbySupabase.rpc(
+        "get_my_account_access"
+    );
+
+    if (error) {
+        console.error(error);
+        return;
+    }
+
+    const access =
+        Array.isArray(data)
+        ? data[0]
+        : data;
+
+    if (
+        access &&
+        (
+            access.account_status === "banned" ||
+            access.account_status === "suspended"
+        )
+    ) {
+        window.location.replace("restricted.html");
+    }
+}
+
+enforceLobbyAccountAccess();
+</script>
+
+</head>
+
+<body>
+
+<header class="lobby-topnav">
+    <div class="lobby-topnav-inner">
+        <a class="lobby-top-logo" href="home.html">LOBBY</a>
+        <nav class="lobby-top-links" aria-label="Lobby navigation">
+            <a class="lobby-top-link" href="home.html"><span class="lobby-top-icon">◉</span>Home</a><a class="lobby-top-link active" href="discover.html"><span class="lobby-top-icon">◉</span>Discover</a><a class="lobby-top-link" href="hotels.html"><span class="lobby-top-icon">◉</span>Hotels</a><a class="lobby-top-link" href="showcase.html"><span class="lobby-top-icon">◉</span>Showcase</a><a class="lobby-top-link" href="profile.html"><span class="lobby-top-icon">◉</span>My profile</a><a class="lobby-top-link" href="settings.html"><span class="lobby-top-icon">◉</span>Settings</a>
+        </nav>
+    
+        <div class="lobby-top-actions" aria-label="Page actions">
+            <button class="lobby-top-action" type="button" onclick="lobbyGoBack()" title="Back to previous page">
+                <span aria-hidden="true">←</span><span class="lobby-top-action-label">Back</span>
+            </button>
+            <button class="lobby-top-action logout" type="button" onclick="lobbyTopLogout()" title="Log out">
+                <span aria-hidden="true">↪</span><span class="lobby-top-action-label">Log out</span>
+            </button>
+        </div>
+
+    </div>
+</header>
+
+
+<div class="app">
+
+<aside class="sidebar">
+
+    <div class="logo">LOBBY</div>
+
+    <nav class="nav">
+
+        <button
+            class="nav-button"
+            onclick="window.location.href='home.html'"
+        >
+            <span class="nav-icon">⌂</span>
+            Home
+        </button>
+
+        <button class="nav-button active">
+            <span class="nav-icon">⌕</span>
+            Discover
+        </button>
+
+        <button
+            class="nav-button"
+            onclick="window.location.href='hotels.html'"
+        >
+            <span class="nav-icon">▦</span>
+            Hotels
+        </button>
+
+        <button
+            class="nav-button"
+            onclick="window.location.href='showcase.html'"
+        >
+            <span class="nav-icon">◇</span>
+            Showcase
+        </button>
+
+        <button
+            class="nav-button"
+            onclick="window.location.href='profile.html'"
+        >
+            <span class="nav-icon">◉</span>
+            Profile
+        </button>
+
+        <button
+            class="nav-button"
+            onclick="window.location.href='settings.html'"
+        >
+            <span class="nav-icon">⚙</span>
+            Settings
+        </button>
+
+    </nav>
+<button
+        class="nav-button"
+        onclick="logoutLobby()"
+        style="margin-top:12px;width:100%;"
+    >
+        <span class="nav-icon">↪</span>
+        Log out
+    </button>
+
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+        <h1>Discover</h1>
+        <p>Find people and photo posts across Lobby.</p>
+    </header>
+
+    <div class="discover-inner">
+
+        <div class="hero-search" id="discoverSearchWrapper">
+
+            <div class="hero-search-input-wrap">
+                <span class="hero-search-icon">⌕</span>
+
+                <input
+                    id="discoverSearchInput"
+                    class="hero-search-input"
+                    placeholder="Search username, display name or User #..."
+                    autocomplete="off"
+                    oninput="handleDiscoverSearch()"
+                    onkeydown="handleDiscoverSearchKeyboard(event)"
+                >
+
+                <button
+                    id="discoverSearchClear"
+                    class="hero-search-clear"
+                    type="button"
+                    onclick="clearDiscoverSearch()"
+                >
+                    ✕
+                </button>
+            </div>
+
+            <div
+                id="discoverSearchDropdown"
+                class="search-dropdown"
+            ></div>
+
+        </div>
+
+        <div
+            class="discover-tabs"
+            role="tablist"
+            aria-label="Discover categories"
+        >
+            <button
+                class="discover-tab active"
+                type="button"
+                data-discover-view="forYou"
+                onclick="setDiscoverView('forYou',this)"
+            >
+                For You
+            </button>
+
+            <button
+                class="discover-tab"
+                type="button"
+                data-discover-view="photos"
+                onclick="setDiscoverView('photos',this)"
+            >
+                Photos
+            </button>
+
+            <button
+                class="discover-tab"
+                type="button"
+                data-discover-view="people"
+                onclick="setDiscoverView('people',this)"
+            >
+                People
+            </button>
+
+            <button
+                class="discover-tab"
+                type="button"
+                data-discover-view="hotels"
+                onclick="setDiscoverView('hotels',this)"
+            >
+                Hotels
+            </button>
+
+            <button
+                class="discover-tab"
+                type="button"
+                data-discover-view="snog"
+                onclick="setDiscoverView('snog',this)"
+            >
+                Snog
+            </button>
+        </div>
+
+
+        <div
+            id="discoverView-forYou"
+            class="discover-view active"
+        >
+
+            <section class="section">
+                <div class="section-heading">
+                    <div>
+                        <h2>New people</h2>
+                        <p>Recently joined Lobby</p>
+                    </div>
+                </div>
+
+                <div
+                    id="newPeople"
+                    class="people-strip"
+                >
+                    <div class="empty-card">
+                        Loading people...
+                    </div>
+                </div>
+            </section>
+
+            <section class="section">
+                <div class="section-heading">
+                    <div>
+                        <h2>Discover photos</h2>
+                        <p>Recent image posts from across Lobby</p>
+                    </div>
+                </div>
+
+                <div
+                    id="discoverPhotoGrid"
+                    class="photo-grid"
+                >
+                    <div class="empty-card">
+                        Loading photos...
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+
+        <div
+            id="discoverView-photos"
+            class="discover-view"
+        >
+
+            <section class="section">
+                <div class="section-heading">
+                    <div>
+                        <h2>Photos</h2>
+                        <p>Visual posts from across Lobby</p>
+                    </div>
+                </div>
+
+                <div
+                    id="discoverPhotoGridPhotosTab"
+                    class="photo-grid"
+                ></div>
+            </section>
+
+        </div>
+
+
+        <div
+            id="discoverView-people"
+            class="discover-view"
+        >
+
+            <section class="section">
+                <div class="section-heading">
+                    <div>
+                        <h2>People</h2>
+                        <p>Find new Lobby users</p>
+                    </div>
+                </div>
+
+                <div
+                    id="discoverPeopleGrid"
+                    class="people-strip"
+                ></div>
+            </section>
+
+        </div>
+
+
+        <div
+            id="discoverView-hotels"
+            class="discover-view"
+        >
+            <div class="discover-placeholder">
+                <strong>Hotels is coming next</strong>
+                <span>
+                    This area will eventually help people discover retro hotels, owners and hotel updates.
+                </span>
+            </div>
+        </div>
+
+
+        <div
+            id="discoverView-snog"
+            class="discover-view"
+        >
+            <div class="discover-placeholder">
+                <strong>Snog is coming soon</strong>
+                <span>
+                    This will become Lobby's Snog / Marry / Avoid social feature.
+                </span>
+            </div>
+        </div>
+
+    </div>
+
+</main>
+
+<aside class="rightbar">
+
+    <div class="panel">
+        <h3>✦ Discover Lobby</h3>
+        <div class="panel-copy">
+            Search users, find new profiles and browse visual posts from across the community.
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>Lobby right now</h3>
+
+        <div class="stat-stack">
+
+            <div class="stat-row">
+                <span>Members</span>
+                <strong id="memberCount">—</strong>
+            </div>
+
+            <div class="stat-row">
+                <span>Photo posts</span>
+                <strong id="photoPostCount">—</strong>
+            </div>
+
+        </div>
+    </div>
+
+</aside>
+
+</div>
+
+
+<div
+    id="discoverPostModal"
+    class="discover-modal-backdrop"
+    onclick="handleDiscoverModalBackdrop(event)"
+>
+    <div class="discover-modal">
+
+        <div class="modal-media">
+            <img
+                id="discoverModalImage"
+                alt="Lobby post"
+            >
+        </div>
+
+        <div class="modal-side">
+
+            <div class="modal-head">
+
+                <div
+                    id="discoverModalAvatar"
+                    class="modal-avatar"
+                ></div>
+
+                <div class="modal-user">
+                    <strong id="discoverModalName"></strong>
+                    <span id="discoverModalUsername"></span>
+                </div>
+
+                <button
+                    class="modal-close"
+                    type="button"
+                    onclick="closeDiscoverPost()"
+                >
+                    ×
+                </button>
+
+            </div>
+
+            <div
+                id="discoverModalCaption"
+                class="modal-caption"
+            ></div>
+
+            <div
+                id="discoverModalComments"
+                class="modal-comments"
+            ></div>
+
+            <div class="modal-footer">
+
+                <div class="modal-stats">
+
+                    <button
+                        id="discoverModalLikeButton"
+                        class="modal-like-button"
+                        type="button"
+                        onclick="toggleDiscoverModalLike()"
+                    >
+                        ♡ 0 likes
+                    </button>
+
+                    <span
+                        id="discoverModalCommentCount"
+                        style="color:#8a8293;font-size:10px;font-weight:800;"
+                    >
+                        0 comments
+                    </span>
+
+                </div>
+
+                <div class="modal-comment-form">
+
+                    <input
+                        id="discoverModalCommentInput"
+                        class="modal-comment-input"
+                        type="text"
+                        maxlength="500"
+                        placeholder="Add a comment..."
+                        onkeydown="handleDiscoverCommentKey(event)"
+                    >
+
+                    <button
+                        class="modal-comment-button"
+                        type="button"
+                        onclick="submitDiscoverComment()"
+                    >
+                        Post
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+
+<script>
+
+let currentUser = null;
+
+let discoverSearchTimer = null;
+let discoverSearchVersion = 0;
+let discoverSearchResults = [];
+let discoverSearchActiveIndex = -1;
+
+let suggestedUsers = [];
+let followingIds = new Set();
+
+let discoverPosts = [];
+let discoverProfilesById = {};
+let discoverLikeCounts = {};
+let discoverCommentCounts = {};
+let discoverLikedIds = new Set();
+
+let activeDiscoverPost = null;
+
+
+
+let currentDiscoverView =
+    "forYou";
+
+
+function setDiscoverView(
+    viewName,
+    button
+) {
+
+    currentDiscoverView =
+        viewName;
+
+
+    document
+        .querySelectorAll(
+            ".discover-tab"
+        )
+        .forEach(
+            tab =>
+                tab.classList.remove(
+                    "active"
+                )
+        );
+
+
+    if (button) {
+        button.classList.add(
+            "active"
+        );
+    }
+
+
+    document
+        .querySelectorAll(
+            ".discover-view"
+        )
+        .forEach(
+            view =>
+                view.classList.remove(
+                    "active"
+                )
+        );
+
+
+    const target =
+        document.getElementById(
+            "discoverView-" +
+            viewName
+        );
+
+
+    if (target) {
+        target.classList.add(
+            "active"
+        );
+    }
+
+
+    if (
+        viewName ===
+        "photos"
+    ) {
+        renderDiscoverPhotosTab();
+    }
+
+
+    if (
+        viewName ===
+        "people"
+    ) {
+        renderDiscoverPeopleTab();
+    }
+
+}
+
+
+function renderDiscoverPhotosTab() {
+
+    const container =
+        document.getElementById(
+            "discoverPhotoGridPhotosTab"
+        );
+
+
+    if (!container) {
+        return;
+    }
+
+
+    container.innerHTML =
+        "";
+
+
+    if (!discoverPosts.length) {
+
+        container.innerHTML =
+            `<div class="empty-card">
+                No photo posts yet.
+            </div>`;
+
+        return;
+    }
+
+
+    discoverPosts.forEach(
+        post => {
+
+            const likes =
+                discoverLikeCounts[
+                    post.id
+                ] || 0;
+
+            const comments =
+                discoverCommentCounts[
+                    post.id
+                ] || 0;
+
+
+            const tile =
+                document.createElement(
+                    "button"
+                );
+
+
+            tile.type =
+                "button";
+
+            tile.className =
+                "photo-tile";
+
+            tile.onclick =
+                () =>
+                    openDiscoverPost(
+                        post.id
+                    );
+
+
+            tile.innerHTML = `
+                <img
+                    src="${escapeHTML(post.image_url)}"
+                    alt="Lobby photo post"
+                >
+
+                <div class="photo-overlay">
+                    <span>♡ ${likes}</span>
+                    <span>◇ ${comments}</span>
+                </div>
+            `;
+
+
+            container.appendChild(
+                tile
+            );
+
+        }
+    );
+
+}
+
+
+function renderDiscoverPeopleTab() {
+
+    const container =
+        document.getElementById(
+            "discoverPeopleGrid"
+        );
+
+
+    if (!container) {
+        return;
+    }
+
+
+    container.innerHTML =
+        "";
+
+
+    if (!suggestedUsers.length) {
+
+        container.innerHTML =
+            `<div class="empty-card">
+                More Lobby members will appear here as the community grows.
+            </div>`;
+
+        return;
+    }
+
+
+    suggestedUsers.forEach(
+        user => {
+
+            const displayName =
+                user.display_name ||
+                user.username;
+
+            const lobbyNumber =
+                String(
+                    user.lobby_number ?? 0
+                )
+                .padStart(
+                    6,
+                    "0"
+                );
+
+            const isFollowing =
+                followingIds.has(
+                    user.id
+                );
+
+
+            const card =
+                document.createElement(
+                    "article"
+                );
+
+
+            card.className =
+                "person-card";
+
+
+            const avatarHTML =
+                user.avatar_url
+                ? `<img src="${escapeHTML(user.avatar_url)}" alt="">`
+                : escapeHTML(
+                    displayName
+                        .charAt(0)
+                        .toUpperCase()
+                );
+
+
+            card.innerHTML = `
+                <div class="person-card-top">
+
+                    <div class="person-avatar">
+                        ${avatarHTML}
+                    </div>
+
+                    <div class="person-copy">
+                        <strong>${escapeHTML(displayName)}</strong>
+                        <span>@${escapeHTML(user.username)}</span>
+
+                        <div class="person-number">
+                            User #${lobbyNumber}
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="person-actions">
+
+                    <button
+                        class="person-follow ${isFollowing ? "following" : ""}"
+                        type="button"
+                        onclick="toggleDiscoverFollow('${escapeJS(user.id)}',this)"
+                    >
+                        ${isFollowing ? "Following" : "Follow"}
+                    </button>
+
+                    <button
+                        class="person-view"
+                        type="button"
+                        onclick="openDiscoverProfile('${escapeJS(user.username)}')"
+                    >
+                        View
+                    </button>
+
+                </div>
+            `;
+
+
+            container.appendChild(
+                card
+            );
+
+        }
+    );
+
+}
+
+
+async function initDiscover() {
+
+    const {
+        data: { user },
+        error
+    } =
+    await lobbySupabase.auth.getUser();
+
+    if (error || !user) {
+        window.location.replace("login.html");
+        return;
+    }
+
+    currentUser =
+        user;
+
+    await Promise.all([
+        loadDiscoverStats(),
+        loadNewPeople(),
+        loadDiscoverPhotos()
+    ]);
+}
+
+
+async function loadDiscoverStats() {
+
+    const [
+        profilesResult,
+        photosResult
+    ] =
+    await Promise.all([
+
+        lobbySupabase
+            .from("profiles")
+            .select("id", { count: "exact", head: true }),
+
+        lobbySupabase
+            .from("posts")
+            .select("id", { count: "exact", head: true })
+            .not("image_url", "is", null)
+
+    ]);
+
+    if (!profilesResult.error) {
+        document.getElementById(
+            "memberCount"
+        ).innerText =
+            Number(
+                profilesResult.count || 0
+            ).toLocaleString();
+    }
+
+    if (!photosResult.error) {
+        document.getElementById(
+            "photoPostCount"
+        ).innerText =
+            Number(
+                photosResult.count || 0
+            ).toLocaleString();
+    }
+}
+
+
+async function loadNewPeople() {
+
+    const container =
+        document.getElementById(
+            "newPeople"
+        );
+
+    const [
+        peopleResult,
+        followsResult
+    ] =
+    await Promise.all([
+
+        lobbySupabase
+            .from("profiles")
+            .select(`
+                id,
+                username,
+                display_name,
+                lobby_number,
+                avatar_url,
+                created_at
+            `)
+            .neq("id", currentUser.id)
+            .order("created_at", { ascending: false })
+            .limit(12),
+
+        lobbySupabase
+            .from("follows")
+            .select("following_id")
+            .eq("follower_id", currentUser.id)
+
+    ]);
+
+    if (
+        peopleResult.error
+    ) {
+        console.error(peopleResult.error);
+
+        container.innerHTML =
+            `<div class="empty-card">
+                Lobby couldn't load people right now.
+            </div>`;
+
+        return;
+    }
+
+    if (!followsResult.error) {
+        followingIds =
+            new Set(
+                (followsResult.data || [])
+                    .map(
+                        row =>
+                            row.following_id
+                    )
+            );
+    }
+
+    suggestedUsers =
+        peopleResult.data || [];
+
+    renderNewPeople();
+
+    if (
+        currentDiscoverView ===
+        "people"
+    ) {
+        renderDiscoverPeopleTab();
+    }
+}
+
+
+function renderNewPeople() {
+
+    const container =
+        document.getElementById(
+            "newPeople"
+        );
+
+    container.innerHTML =
+        "";
+
+    if (!suggestedUsers.length) {
+
+        container.innerHTML =
+            `<div class="empty-card">
+                More Lobby members will appear here as the community grows.
+            </div>`;
+
+        return;
+    }
+
+    suggestedUsers.forEach(
+        user => {
+
+            const displayName =
+                user.display_name ||
+                user.username;
+
+            const lobbyNumber =
+                String(
+                    user.lobby_number ?? 0
+                ).padStart(
+                    6,
+                    "0"
+                );
+
+            const isFollowing =
+                followingIds.has(
+                    user.id
+                );
+
+            const card =
+                document.createElement(
+                    "article"
+                );
+
+            card.className =
+                "person-card";
+
+            const avatarHTML =
+                user.avatar_url
+                ? `<img src="${escapeHTML(user.avatar_url)}" alt="">`
+                : escapeHTML(
+                    displayName
+                        .charAt(0)
+                        .toUpperCase()
+                );
+
+            card.innerHTML = `
+                <div class="person-card-top">
+
+                    <div class="person-avatar">
+                        ${avatarHTML}
+                    </div>
+
+                    <div class="person-copy">
+                        <strong>${escapeHTML(displayName)}</strong>
+                        <span>@${escapeHTML(user.username)}</span>
+                        <div class="person-number">
+                            User #${lobbyNumber}
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="person-actions">
+
+                    <button
+                        class="person-follow ${isFollowing ? "following" : ""}"
+                        type="button"
+                        data-user-id="${escapeHTML(user.id)}"
+                        onclick="toggleDiscoverFollow('${escapeJS(user.id)}',this)"
+                    >
+                        ${isFollowing ? "Following" : "Follow"}
+                    </button>
+
+                    <button
+                        class="person-view"
+                        type="button"
+                        onclick="openDiscoverProfile('${escapeJS(user.username)}')"
+                    >
+                        View
+                    </button>
+
+                </div>
+            `;
+
+            container.appendChild(
+                card
+            );
+        }
+    );
+}
+
+
+async function toggleDiscoverFollow(
+    userId,
+    button
+) {
+
+    button.disabled =
+        true;
+
+    const {
+        data,
+        error
+    } =
+    await lobbySupabase.rpc(
+        "toggle_follow",
+        {
+            target_user_id:
+                userId
+        }
+    );
+
+    button.disabled =
+        false;
+
+    if (error) {
+        console.error(error);
+        alert(
+            error.message ||
+            "Lobby couldn't update that follow."
+        );
+        return;
+    }
+
+    const following =
+        Boolean(data);
+
+    if (following) {
+        followingIds.add(userId);
+    } else {
+        followingIds.delete(userId);
+    }
+
+    button.classList.toggle(
+        "following",
+        following
+    );
+
+    button.innerText =
+        following
+        ? "Following"
+        : "Follow";
+}
+
+
+function openDiscoverProfile(
+    username
+) {
+
+    window.location.href =
+        "profile.html?user=" +
+        encodeURIComponent(
+            username
+        );
+}
+
+
+async function loadDiscoverPhotos() {
+
+    const container =
+        document.getElementById(
+            "discoverPhotoGrid"
+        );
+
+    const {
+        data: posts,
+        error
+    } =
+    await lobbySupabase
+        .from("posts")
+        .select(`
+            id,
+            user_id,
+            content,
+            image_url,
+            created_at
+        `)
+        .not("image_url", "is", null)
+        .order("created_at", { ascending: false })
+        .limit(60);
+
+    if (error) {
+        console.error(error);
+
+        container.innerHTML =
+            `<div class="empty-card">
+                Lobby couldn't load photo posts right now.
+            </div>`;
+
+        return;
+    }
+
+    discoverPosts =
+        posts || [];
+
+    if (!discoverPosts.length) {
+        renderDiscoverPhotos();
+        return;
+    }
+
+    const postIds =
+        discoverPosts.map(
+            post => post.id
+        );
+
+    const userIds =
+        [
+            ...new Set(
+                discoverPosts.map(
+                    post => post.user_id
+                )
+            )
+        ];
+
+    const [
+        profilesResult,
+        likesResult,
+        commentsResult
+    ] =
+    await Promise.all([
+
+        lobbySupabase
+            .from("profiles")
+            .select(`
+                id,
+                username,
+                display_name,
+                lobby_number,
+                avatar_url
+            `)
+            .in("id", userIds),
+
+        lobbySupabase
+            .from("post_likes")
+            .select("post_id,user_id")
+            .in("post_id", postIds),
+
+        lobbySupabase
+            .from("post_comments")
+            .select("id,post_id")
+            .in("post_id", postIds)
+
+    ]);
+
+    if (!profilesResult.error) {
+        discoverProfilesById =
+            Object.fromEntries(
+                (profilesResult.data || [])
+                    .map(
+                        profile => [
+                            profile.id,
+                            profile
+                        ]
+                    )
+            );
+    }
+
+    discoverLikeCounts =
+        {};
+
+    discoverLikedIds =
+        new Set();
+
+    (likesResult.data || [])
+        .forEach(
+            like => {
+
+                discoverLikeCounts[
+                    like.post_id
+                ] =
+                    (
+                        discoverLikeCounts[
+                            like.post_id
+                        ] || 0
+                    )
+                    + 1;
+
+                if (
+                    like.user_id ===
+                    currentUser.id
+                ) {
+                    discoverLikedIds.add(
+                        like.post_id
+                    );
+                }
+            }
+        );
+
+    discoverCommentCounts =
+        {};
+
+    (commentsResult.data || [])
+        .forEach(
+            comment => {
+
+                discoverCommentCounts[
+                    comment.post_id
+                ] =
+                    (
+                        discoverCommentCounts[
+                            comment.post_id
+                        ] || 0
+                    )
+                    + 1;
+            }
+        );
+
+    renderDiscoverPhotos();
+
+    if (
+        currentDiscoverView ===
+        "photos"
+    ) {
+        renderDiscoverPhotosTab();
+    }
+}
+
+
+function renderDiscoverPhotos() {
+
+    const container =
+        document.getElementById(
+            "discoverPhotoGrid"
+        );
+
+    container.innerHTML =
+        "";
+
+    if (!discoverPosts.length) {
+
+        container.innerHTML =
+            `<div class="empty-card">
+                No photo posts yet.
+            </div>`;
+
+        return;
+    }
+
+    discoverPosts.forEach(
+        post => {
+
+            const likes =
+                discoverLikeCounts[
+                    post.id
+                ] || 0;
+
+            const comments =
+                discoverCommentCounts[
+                    post.id
+                ] || 0;
+
+            const tile =
+                document.createElement(
+                    "button"
+                );
+
+            tile.type =
+                "button";
+
+            tile.className =
+                "photo-tile";
+
+            tile.onclick =
+                () =>
+                    openDiscoverPost(
+                        post.id
+                    );
+
+            tile.innerHTML = `
+                <img
+                    src="${escapeHTML(post.image_url)}"
+                    alt="Lobby photo post"
+                >
+
+                <div class="photo-overlay">
+                    <span>♡ ${likes}</span>
+                    <span>◇ ${comments}</span>
+                </div>
+            `;
+
+            container.appendChild(
+                tile
+            );
+        }
+    );
+}
+
+
+async function openDiscoverPost(
+    postId
+) {
+
+    const post =
+        discoverPosts.find(
+            item =>
+                item.id === postId
+        );
+
+    if (!post) {
+        return;
+    }
+
+    activeDiscoverPost =
+        post;
+
+    const profile =
+        discoverProfilesById[
+            post.user_id
+        ] || {};
+
+    const displayName =
+        profile.display_name ||
+        profile.username ||
+        "Lobby user";
+
+    const modal =
+        document.getElementById(
+            "discoverPostModal"
+        );
+
+    document.getElementById(
+        "discoverModalImage"
+    ).src =
+        post.image_url;
+
+    document.getElementById(
+        "discoverModalName"
+    ).innerText =
+        displayName;
+
+    document.getElementById(
+        "discoverModalUsername"
+    ).innerText =
+        profile.username
+        ? "@" + profile.username
+        : "";
+
+    document.getElementById(
+        "discoverModalCaption"
+    ).innerText =
+        post.content || "";
+
+    const avatar =
+        document.getElementById(
+            "discoverModalAvatar"
+        );
+
+    avatar.innerHTML =
+        profile.avatar_url
+        ? `<img src="${escapeHTML(profile.avatar_url)}" alt="">`
+        : escapeHTML(
+            displayName
+                .charAt(0)
+                .toUpperCase()
+        );
+
+    renderDiscoverModalStats();
+
+    modal.classList.add(
+        "open"
+    );
+
+    document.body.style.overflow =
+        "hidden";
+
+    await loadDiscoverModalComments();
+}
+
+
+function closeDiscoverPost() {
+
+    const modal =
+        document.getElementById(
+            "discoverPostModal"
+        );
+
+    modal.classList.remove(
+        "open"
+    );
+
+    document.body.style.removeProperty(
+        "overflow"
+    );
+
+    activeDiscoverPost =
+        null;
+}
+
+
+function handleDiscoverModalBackdrop(
+    event
+) {
+
+    if (
+        event.target.id ===
+        "discoverPostModal"
+    ) {
+        closeDiscoverPost();
+    }
+}
+
+
+function renderDiscoverModalStats() {
+
+    if (!activeDiscoverPost) {
+        return;
+    }
+
+    const postId =
+        activeDiscoverPost.id;
+
+    const liked =
+        discoverLikedIds.has(
+            postId
+        );
+
+    const likes =
+        discoverLikeCounts[
+            postId
+        ] || 0;
+
+    const comments =
+        discoverCommentCounts[
+            postId
+        ] || 0;
+
+    const likeButton =
+        document.getElementById(
+            "discoverModalLikeButton"
+        );
+
+    likeButton.classList.toggle(
+        "liked",
+        liked
+    );
+
+    likeButton.innerText =
+        `${liked ? "♥" : "♡"} ${likes.toLocaleString()} ${likes === 1 ? "like" : "likes"}`;
+
+    document.getElementById(
+        "discoverModalCommentCount"
+    ).innerText =
+        `${comments.toLocaleString()} ${comments === 1 ? "comment" : "comments"}`;
+}
+
+
+async function toggleDiscoverModalLike() {
+
+    if (!activeDiscoverPost) {
+        return;
+    }
+
+    const postId =
+        activeDiscoverPost.id;
+
+    const {
+        data,
+        error
+    } =
+    await lobbySupabase.rpc(
+        "toggle_post_like",
+        {
+            target_post_id:
+                postId
+        }
+    );
+
+    if (error) {
+        console.error(error);
+        alert(
+            error.message ||
+            "Lobby couldn't update that like."
+        );
+        return;
+    }
+
+    const liked =
+        Boolean(data);
+
+    const wasLiked =
+        discoverLikedIds.has(
+            postId
+        );
+
+    if (
+        liked &&
+        !wasLiked
+    ) {
+        discoverLikedIds.add(
+            postId
+        );
+
+        discoverLikeCounts[
+            postId
+        ] =
+            (
+                discoverLikeCounts[
+                    postId
+                ] || 0
+            )
+            + 1;
+    }
+
+    else if (
+        !liked &&
+        wasLiked
+    ) {
+        discoverLikedIds.delete(
+            postId
+        );
+
+        discoverLikeCounts[
+            postId
+        ] =
+            Math.max(
+                0,
+                (
+                    discoverLikeCounts[
+                        postId
+                    ] || 1
+                )
+                - 1
+            );
+    }
+
+    renderDiscoverModalStats();
+    renderDiscoverPhotos();
+}
+
+
+async function loadDiscoverModalComments() {
+
+    if (!activeDiscoverPost) {
+        return;
+    }
+
+    const container =
+        document.getElementById(
+            "discoverModalComments"
+        );
+
+    container.innerHTML =
+        `<div class="search-message">
+            Loading comments...
+        </div>`;
+
+    const {
+        data: comments,
+        error
+    } =
+    await lobbySupabase
+        .from("post_comments")
+        .select(`
+            id,
+            user_id,
+            content,
+            created_at
+        `)
+        .eq(
+            "post_id",
+            activeDiscoverPost.id
+        )
+        .order(
+            "created_at",
+            {
+                ascending: true
+            }
+        );
+
+    if (error) {
+        console.error(error);
+
+        container.innerHTML =
+            `<div class="search-message">
+                Lobby couldn't load comments.
+            </div>`;
+
+        return;
+    }
+
+    const rows =
+        comments || [];
+
+    if (!rows.length) {
+        container.innerHTML =
+            `<div class="search-message">
+                No comments yet.
+            </div>`;
+        return;
+    }
+
+    const userIds =
+        [
+            ...new Set(
+                rows.map(
+                    row =>
+                        row.user_id
+                )
+            )
+        ];
+
+    const {
+        data: profiles
+    } =
+    await lobbySupabase
+        .from("profiles")
+        .select(`
+            id,
+            username,
+            display_name
+        `)
+        .in(
+            "id",
+            userIds
+        );
+
+    const profilesById =
+        Object.fromEntries(
+            (profiles || [])
+                .map(
+                    profile => [
+                        profile.id,
+                        profile
+                    ]
+                )
+        );
+
+    container.innerHTML =
+        "";
+
+    rows.forEach(
+        comment => {
+
+            const profile =
+                profilesById[
+                    comment.user_id
+                ] || {};
+
+            const name =
+                profile.display_name ||
+                profile.username ||
+                "Lobby user";
+
+            const item =
+                document.createElement(
+                    "div"
+                );
+
+            item.className =
+                "modal-comment";
+
+            item.innerHTML =
+                `<strong>${escapeHTML(name)}</strong>${escapeHTML(comment.content || "")}`;
+
+            container.appendChild(
+                item
+            );
+        }
+    );
+}
+
+
+async function submitDiscoverComment() {
+
+    if (!activeDiscoverPost) {
+        return;
+    }
+
+    const input =
+        document.getElementById(
+            "discoverModalCommentInput"
+        );
+
+    const content =
+        input.value.trim();
+
+    if (!content) {
+        return;
+    }
+
+    const {
+        error
+    } =
+    await lobbySupabase.rpc(
+        "create_post_comment",
+        {
+            target_post_id:
+                activeDiscoverPost.id,
+
+            comment_content:
+                content
+        }
+    );
+
+    if (error) {
+        console.error(error);
+        alert(
+            error.message ||
+            "Lobby couldn't post that comment."
+        );
+        return;
+    }
+
+    input.value =
+        "";
+
+    discoverCommentCounts[
+        activeDiscoverPost.id
+    ] =
+        (
+            discoverCommentCounts[
+                activeDiscoverPost.id
+            ] || 0
+        )
+        + 1;
+
+    renderDiscoverModalStats();
+    renderDiscoverPhotos();
+    await loadDiscoverModalComments();
+}
+
+
+function handleDiscoverCommentKey(
+    event
+) {
+
+    if (
+        event.key ===
+        "Enter"
+    ) {
+        event.preventDefault();
+        submitDiscoverComment();
+    }
+}
+
+
+function handleDiscoverSearch() {
+
+    const input =
+        document.getElementById(
+            "discoverSearchInput"
+        );
+
+    const clearButton =
+        document.getElementById(
+            "discoverSearchClear"
+        );
+
+    const query =
+        input.value.trim();
+
+    clearTimeout(
+        discoverSearchTimer
+    );
+
+    discoverSearchActiveIndex =
+        -1;
+
+    clearButton.classList.toggle(
+        "visible",
+        Boolean(query)
+    );
+
+    if (!query) {
+        closeDiscoverSearch();
+        return;
+    }
+
+    discoverSearchTimer =
+        setTimeout(
+            () =>
+                searchDiscoverUsers(
+                    query
+                ),
+            220
+        );
+}
+
+
+async function searchDiscoverUsers(
+    rawQuery
+) {
+
+    const dropdown =
+        document.getElementById(
+            "discoverSearchDropdown"
+        );
+
+    const version =
+        ++discoverSearchVersion;
+
+    const query =
+        rawQuery
+            .replace(/[(),]/g, "")
+            .trim();
+
+    if (!query) {
+        return;
+    }
+
+    dropdown.classList.add(
+        "visible"
+    );
+
+    dropdown.innerHTML =
+        `<div class="search-message">
+            Searching...
+        </div>`;
+
+    const cleanedNumber =
+        query
+            .replace(/^user\s*#/i, "")
+            .replace(/^#/, "")
+            .trim();
+
+    const isLobbyNumber =
+        /^\d+$/.test(
+            cleanedNumber
+        );
+
+    const isUUID =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+            .test(query);
+
+    const searches = [
+
+        lobbySupabase
+            .from("profiles")
+            .select(`
+                id,
+                username,
+                display_name,
+                lobby_number,
+                avatar_url
+            `)
+            .or(
+                `username.ilike.%${query}%,display_name.ilike.%${query}%`
+            )
+            .order(
+                "lobby_number",
+                {
+                    ascending: true
+                }
+            )
+            .limit(8)
+
+    ];
+
+    if (isLobbyNumber) {
+
+        searches.push(
+
+            lobbySupabase
+                .from("profiles")
+                .select(`
+                    id,
+                    username,
+                    display_name,
+                    lobby_number,
+                    avatar_url
+                `)
+                .eq(
+                    "lobby_number",
+                    Number(cleanedNumber)
+                )
+                .limit(8)
+
+        );
+    }
+
+    if (isUUID) {
+
+        searches.push(
+
+            lobbySupabase
+                .from("profiles")
+                .select(`
+                    id,
+                    username,
+                    display_name,
+                    lobby_number,
+                    avatar_url
+                `)
+                .eq(
+                    "id",
+                    query
+                )
+                .limit(1)
+
+        );
+    }
+
+    const results =
+        await Promise.all(
+            searches
+        );
+
+    if (
+        version !==
+        discoverSearchVersion
+    ) {
+        return;
+    }
+
+    const failed =
+        results.find(
+            result => result.error
+        );
+
+    if (failed) {
+
+        console.error(
+            failed.error
+        );
+
+        dropdown.innerHTML =
+            `<div class="search-message">
+                Lobby couldn't complete that search.
+            </div>`;
+
+        return;
+    }
+
+    const merged =
+        [];
+
+    const seen =
+        new Set();
+
+    results.forEach(
+        result => {
+
+            (result.data || [])
+                .forEach(
+                    user => {
+
+                        if (
+                            !user ||
+                            seen.has(user.id)
+                        ) {
+                            return;
+                        }
+
+                        seen.add(
+                            user.id
+                        );
+
+                        merged.push(
+                            user
+                        );
+                    }
+                );
+        }
+    );
+
+    if (isLobbyNumber) {
+
+        const wanted =
+            Number(cleanedNumber);
+
+        merged.sort(
+            (a, b) => {
+
+                const aExact =
+                    Number(a.lobby_number) === wanted
+                    ? 0
+                    : 1;
+
+                const bExact =
+                    Number(b.lobby_number) === wanted
+                    ? 0
+                    : 1;
+
+                if (
+                    aExact !==
+                    bExact
+                ) {
+                    return aExact - bExact;
+                }
+
+                return (
+                    Number(a.lobby_number || 0) -
+                    Number(b.lobby_number || 0)
+                );
+            }
+        );
+    }
+
+    renderDiscoverSearchResults(
+        merged.slice(0, 8)
+    );
+}
+
+
+function renderDiscoverSearchResults(
+    users
+) {
+
+    const dropdown =
+        document.getElementById(
+            "discoverSearchDropdown"
+        );
+
+    dropdown.innerHTML =
+        "";
+
+    discoverSearchResults =
+        [];
+
+    discoverSearchActiveIndex =
+        -1;
+
+    if (!users.length) {
+
+        dropdown.innerHTML =
+            `<div class="search-message">
+                No Lobby users found.
+            </div>`;
+
+        dropdown.classList.add(
+            "visible"
+        );
+
+        return;
+    }
+
+    users.forEach(
+        user => {
+
+            const displayName =
+                user.display_name ||
+                user.username;
+
+            const lobbyNumber =
+                String(
+                    user.lobby_number ?? 0
+                ).padStart(
+                    6,
+                    "0"
+                );
+
+            const avatarHTML =
+                user.avatar_url
+                ? `<img src="${escapeHTML(user.avatar_url)}" alt="">`
+                : escapeHTML(
+                    displayName
+                        .charAt(0)
+                        .toUpperCase()
+                );
+
+            const button =
+                document.createElement(
+                    "button"
+                );
+
+            button.type =
+                "button";
+
+            button.className =
+                "search-user";
+
+            button.innerHTML = `
+                <div class="search-avatar">
+                    ${avatarHTML}
+                </div>
+
+                <div class="search-copy">
+                    <strong>${escapeHTML(displayName)}</strong>
+                    <span>
+                        @${escapeHTML(user.username)}
+                        · User #${lobbyNumber}
+                    </span>
+                </div>
+            `;
+
+            button.addEventListener(
+                "click",
+                () =>
+                    openDiscoverProfile(
+                        user.username
+                    )
+            );
+
+            dropdown.appendChild(
+                button
+            );
+
+            discoverSearchResults.push(
+                {
+                    element:
+                        button,
+
+                    user:
+                        user
+                }
+            );
+        }
+    );
+
+    dropdown.classList.add(
+        "visible"
+    );
+}
+
+
+function handleDiscoverSearchKeyboard(
+    event
+) {
+
+    if (
+        event.key ===
+        "Escape"
+    ) {
+        closeDiscoverSearch();
+        return;
+    }
+
+    if (!discoverSearchResults.length) {
+        return;
+    }
+
+    if (
+        event.key ===
+        "ArrowDown"
+    ) {
+
+        event.preventDefault();
+
+        discoverSearchActiveIndex++;
+
+        if (
+            discoverSearchActiveIndex >=
+            discoverSearchResults.length
+        ) {
+            discoverSearchActiveIndex =
+                0;
+        }
+
+        updateDiscoverSearchActive();
+    }
+
+    else if (
+        event.key ===
+        "ArrowUp"
+    ) {
+
+        event.preventDefault();
+
+        discoverSearchActiveIndex--;
+
+        if (
+            discoverSearchActiveIndex <
+            0
+        ) {
+            discoverSearchActiveIndex =
+                discoverSearchResults.length -
+                1;
+        }
+
+        updateDiscoverSearchActive();
+    }
+
+    else if (
+        event.key ===
+        "Enter"
+    ) {
+
+        event.preventDefault();
+
+        const result =
+            discoverSearchResults[
+                discoverSearchActiveIndex >= 0
+                ? discoverSearchActiveIndex
+                : 0
+            ];
+
+        if (result) {
+            openDiscoverProfile(
+                result.user.username
+            );
+        }
+    }
+}
+
+
+function updateDiscoverSearchActive() {
+
+    discoverSearchResults.forEach(
+        (
+            result,
+            index
+        ) => {
+
+            result.element.classList.toggle(
+                "active",
+                index ===
+                discoverSearchActiveIndex
+            );
+        }
+    );
+}
+
+
+function clearDiscoverSearch() {
+
+    document.getElementById(
+        "discoverSearchInput"
+    ).value =
+        "";
+
+    document.getElementById(
+        "discoverSearchClear"
+    ).classList.remove(
+        "visible"
+    );
+
+    closeDiscoverSearch();
+}
+
+
+function closeDiscoverSearch() {
+
+    const dropdown =
+        document.getElementById(
+            "discoverSearchDropdown"
+        );
+
+    dropdown.classList.remove(
+        "visible"
+    );
+
+    dropdown.innerHTML =
+        "";
+
+    discoverSearchResults =
+        [];
+
+    discoverSearchActiveIndex =
+        -1;
+}
+
+
+async function logoutLobby() {
+
+    await lobbySupabase.auth.signOut();
+
+    window.location.href =
+        "index.html";
+}
+
+
+function escapeHTML(
+    value
+) {
+
+    return String(
+        value ?? ""
+    )
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+}
+
+
+function escapeJS(
+    value
+) {
+
+    return String(
+        value ?? ""
+    )
+        .replaceAll("\\","\\\\")
+        .replaceAll("'","\\'");
+}
+
+
+document.addEventListener(
+    "click",
+    event => {
+
+        if (
+            !event.target.closest(
+                "#discoverSearchWrapper"
+            )
+        ) {
+            closeDiscoverSearch();
+        }
+    }
+);
+
+
+document.addEventListener(
+    "keydown",
+    event => {
+
+        if (
+            event.key ===
+            "Escape"
+        ) {
+            closeDiscoverPost();
+        }
+    }
+);
+
+
+initDiscover();
+
+</script>
+
+
+<script>
+function lobbyGoBack() {
+    const referrer = document.referrer;
+    if (referrer) {
+        try {
+            const previous = new URL(referrer);
+            if (previous.origin === window.location.origin) {
+                window.history.back();
+                return;
+            }
+        } catch (_) {}
+    }
+
+    if (window.history.length > 1) {
+        window.history.back();
+        return;
+    }
+
+    window.location.href = "home.html";
+}
+
+async function lobbyTopLogout() {
+    try {
+        if (typeof lobbySupabase !== "undefined" && lobbySupabase?.auth) {
+            await lobbySupabase.auth.signOut();
+        } else if (window.lobbySupabase?.auth) {
+            await window.lobbySupabase.auth.signOut();
+        }
+    } catch (error) {
+        console.error("Lobby logout failed:", error);
+    } finally {
+        window.location.href = "index.html";
+    }
+}
+</script>
+
+</body>
+</html>

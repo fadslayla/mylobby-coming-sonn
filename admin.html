@@ -1,0 +1,6672 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Lobby Admin</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<style>
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+}
+
+body.admin-auth-pending .page {
+    visibility: hidden;
+}
+
+body.admin-auth-pending {
+    overflow: hidden;
+}
+
+body.admin-auth-pending .loading-screen {
+    visibility: visible;
+}
+
+body {
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    background:
+        radial-gradient(circle at 15% 10%, rgba(120,73,255,.15), transparent 28%),
+        radial-gradient(circle at 90% 20%, rgba(38,202,235,.08), transparent 28%),
+        #080710;
+
+    color: white;
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+.page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px;
+}
+
+.top-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 3px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #ffffff,
+            #c184ff,
+            #55dbff
+        );
+
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.nav-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.nav-button {
+    border:
+        1px solid rgba(255,255,255,.08);
+
+    background:
+        rgba(255,255,255,.04);
+
+    color: #c9c3d3;
+
+    padding:
+        10px 14px;
+
+    border-radius: 12px;
+}
+
+.admin-header {
+    margin-bottom: 26px;
+}
+
+.admin-header h1 {
+    font-size: 34px;
+    margin-bottom: 8px;
+}
+
+.admin-header p {
+    color: #8d8697;
+    line-height: 1.5;
+    max-width: 650px;
+}
+
+.admin-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    margin-bottom: 12px;
+
+    padding: 7px 10px;
+
+    border-radius: 999px;
+
+    border:
+        1px solid rgba(255,198,88,.20);
+
+    background:
+        rgba(255,190,70,.08);
+
+    color: #ffd785;
+
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.grid {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        340px;
+
+    gap: 20px;
+}
+
+.card {
+    background:
+        rgba(15,13,22,.88);
+
+    border:
+        1px solid rgba(255,255,255,.07);
+
+    border-radius: 20px;
+
+    padding: 22px;
+}
+
+.card h2 {
+    font-size: 18px;
+    margin-bottom: 6px;
+}
+
+.card-subtitle {
+    color: #777080;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-bottom: 20px;
+}
+
+.field {
+    margin-bottom: 16px;
+}
+
+.field label {
+    display: block;
+
+    color: #aaa4b4;
+
+    font-size: 11px;
+
+    margin-bottom: 7px;
+}
+
+.field input,
+.field select {
+    width: 100%;
+
+    border-radius: 11px;
+
+    border:
+        1px solid rgba(255,255,255,.08);
+
+    background: #0a0910;
+
+    color: white;
+
+    padding: 12px;
+
+    outline: none;
+}
+
+.field input:focus,
+.field select:focus {
+    border-color:
+        rgba(166,103,255,.45);
+}
+
+
+/* ===============================
+   USER SEARCH
+================================ */
+
+.search-row {
+    display: flex;
+    gap: 10px;
+}
+
+.search-row input {
+    flex: 1;
+}
+
+.search-button {
+    border: 0;
+
+    border-radius: 11px;
+
+    padding: 0 18px;
+
+    color: white;
+
+    font-weight: 800;
+
+    background:
+        rgba(137,82,255,.16);
+
+    border:
+        1px solid rgba(137,82,255,.22);
+}
+
+.search-button:hover {
+    background:
+        rgba(137,82,255,.24);
+}
+
+.search-button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+
+
+.admin-live-search-wrap {
+    position: relative;
+    flex: 1;
+}
+
+.admin-search-dropdown {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 8px);
+    z-index: 80;
+    max-height: 330px;
+    overflow-y: auto;
+    border-radius: 15px;
+    border: 1px solid rgba(255,255,255,.08);
+    background: rgba(17,16,25,.98);
+    box-shadow: 0 20px 55px rgba(0,0,0,.38);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    scrollbar-width: none;
+}
+
+.admin-search-dropdown::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+.admin-search-dropdown.visible {
+    display: block;
+}
+
+.admin-search-message {
+    padding: 14px;
+    color: #746d7d;
+    font-size: 11px;
+}
+
+.admin-search-user {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 12px;
+    border: 0;
+    border-bottom: 1px solid rgba(255,255,255,.045);
+    background: transparent;
+    color: inherit;
+    text-align: left;
+}
+
+.admin-search-user:last-child {
+    border-bottom: 0;
+}
+
+.admin-search-user:hover,
+.admin-search-user.active {
+    background: rgba(139,82,255,.10);
+}
+
+.admin-search-user-avatar {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: linear-gradient(145deg,#7b4cff,#d64fff 48%,#34d2ef);
+    color: white;
+    font-size: 12px;
+    font-weight: 900;
+}
+
+.admin-search-user-avatar img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.admin-search-user-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.admin-search-user-copy strong {
+    display: block;
+    color: #f1edf6;
+    font-size: 12px;
+    font-weight: 900;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.admin-search-user-copy span {
+    display: block;
+    margin-top: 3px;
+    color: #786f82;
+    font-size: 9px;
+}
+
+.admin-search-user-number {
+    margin-top: 3px;
+    color: #9f88d0;
+    font-size: 8px;
+    font-weight: 800;
+}
+
+.admin-search-arrow {
+    color: #6f6579;
+    font-size: 14px;
+}
+
+/* ===============================
+   FOUND USER
+================================ */
+
+.user-result {
+    display: none;
+
+    margin-top: 20px;
+
+    padding: 16px;
+
+    border-radius: 16px;
+
+    background:
+        rgba(255,255,255,.025);
+
+    border:
+        1px solid rgba(255,255,255,.06);
+}
+
+.user-result.visible {
+    display: block;
+}
+
+.user-result-top {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.user-avatar {
+    width: 52px;
+    height: 52px;
+
+    flex-shrink: 0;
+
+    position: relative;
+
+    overflow: hidden;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 14px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #7b4cff,
+            #d64fff 48%,
+            #34d2ef
+        );
+
+    font-size: 20px;
+    font-weight: 900;
+}
+
+.user-avatar img {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+.user-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.user-info strong {
+    display: block;
+
+    font-size: 15px;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.user-info span {
+    display: block;
+
+    color: #7e7788;
+
+    font-size: 11px;
+
+    margin-top: 4px;
+}
+
+.role-chip {
+    display: inline-flex !important;
+
+    width: fit-content;
+
+    margin-top: 7px !important;
+
+    padding: 4px 7px;
+
+    border-radius: 999px;
+
+    background:
+        rgba(139,82,255,.09);
+
+    border:
+        1px solid rgba(139,82,255,.14);
+
+    color: #b49ae8 !important;
+
+    font-size: 8px !important;
+
+    text-transform: uppercase;
+    letter-spacing: .6px;
+}
+
+
+
+/* ===============================
+   USER OVERVIEW
+================================ */
+
+.user-overview {
+    display: none;
+    margin-top: 18px;
+    padding: 16px;
+    border-radius: 16px;
+    background:
+        radial-gradient(circle at 12% 20%, rgba(139,82,255,.11), transparent 34%),
+        rgba(255,255,255,.022);
+    border: 1px solid rgba(154,102,255,.14);
+}
+
+.user-overview.visible { display: block; }
+
+.user-overview-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.user-overview-title strong {
+    font-size: 12px;
+    font-weight: 900;
+    color: #e8e1ef;
+}
+
+.user-overview-title span {
+    color: #807789;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+}
+
+.user-overview-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.user-overview-stat {
+    min-width: 0;
+    padding: 12px;
+    border-radius: 12px;
+    background: rgba(255,255,255,.028);
+    border: 1px solid rgba(255,255,255,.05);
+}
+
+.user-overview-stat strong {
+    display: block;
+    color: #f3eef7;
+    font-size: 18px;
+    font-weight: 900;
+    line-height: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.user-overview-stat span {
+    display: block;
+    margin-top: 6px;
+    color: #7c7485;
+    font-size: 8px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+}
+
+.user-overview-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-top: 9px;
+}
+
+.user-overview-meta-item {
+    padding: 10px 11px;
+    border-radius: 11px;
+    background: rgba(255,255,255,.022);
+    border: 1px solid rgba(255,255,255,.045);
+}
+
+.user-overview-meta-item span {
+    display: block;
+    color: #726a7b;
+    font-size: 8px;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    margin-bottom: 5px;
+}
+
+.user-overview-meta-item strong {
+    display: block;
+    color: #cfc7d7;
+    font-size: 10px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.user-overview-loading,
+.user-overview-error {
+    padding: 12px 2px 2px;
+    color: #746d7d;
+    font-size: 10px;
+}
+
+.user-overview-error { color: #ff9eb8; }
+
+@media (max-width: 620px) {
+    .user-overview-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .user-overview-meta {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ===============================
+   USER BADGES
+================================ */
+
+.owned-section {
+    margin-top: 18px;
+}
+
+.owned-title {
+    color: #8c8595;
+
+    font-size: 10px;
+
+    text-transform: uppercase;
+
+    letter-spacing: .8px;
+
+    margin-bottom: 9px;
+}
+
+.owned-badges {
+    display: flex;
+
+    flex-wrap: wrap;
+
+    gap: 7px;
+}
+
+.owned-badge {
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 6px;
+
+    padding: 7px 9px;
+
+    border-radius: 999px;
+
+    background:
+        rgba(139,82,255,.08);
+
+    border:
+        1px solid rgba(139,82,255,.14);
+
+    color: #d2c3ef;
+
+    font-size: 10px;
+
+    font-weight: 800;
+}
+
+.no-owned-badges {
+    color: #6f6878;
+    font-size: 11px;
+}
+
+
+/* ===============================
+   BADGE MANAGEMENT
+================================ */
+
+.manage-area {
+    display: none;
+
+    margin-top: 22px;
+
+    padding-top: 20px;
+
+    border-top:
+        1px solid rgba(255,255,255,.06);
+}
+
+.manage-area.visible {
+    display: block;
+}
+
+.action-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.award-button,
+.remove-button {
+    flex: 1;
+
+    border: 0;
+
+    padding: 12px;
+
+    border-radius: 12px;
+
+    font-weight: 900;
+
+    color: white;
+}
+
+.award-button {
+    background:
+        linear-gradient(
+            90deg,
+            #774cff,
+            #b64fff,
+            #31c9ed
+        );
+}
+
+.remove-button {
+    background:
+        rgba(255,80,120,.12);
+
+    border:
+        1px solid rgba(255,80,120,.18);
+
+    color: #ff9ab3;
+}
+
+.award-button:disabled,
+.remove-button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+
+
+/* ===============================
+   MODERATION CONTROLS
+================================ */
+
+.moderation-area {
+    display: none;
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,.06);
+}
+.moderation-area.visible { display: block; }
+
+.moderation-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+.moderation-heading h3 { font-size: 14px; font-weight: 900; }
+.moderation-heading span {
+    color: #756d7e;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+}
+.moderation-copy {
+    margin-bottom: 14px;
+    color: #777080;
+    font-size: 10px;
+    line-height: 1.55;
+}
+.moderation-status {
+    margin-bottom: 14px;
+    padding: 12px;
+    border-radius: 12px;
+    background: rgba(255,255,255,.025);
+    border: 1px solid rgba(255,255,255,.05);
+}
+.moderation-status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.moderation-status-label {
+    color: #7c7485;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+}
+.moderation-status-value {
+    color: #e8e1ef;
+    font-size: 10px;
+    font-weight: 900;
+}
+.moderation-status-value.suspended { color: #ffd17f; }
+.moderation-status-value.banned { color: #ff94ab; }
+.moderation-status-meta {
+    margin-top: 6px;
+    color: #6f6878;
+    font-size: 9px;
+    line-height: 1.45;
+}
+.moderation-section {
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 14px;
+    background: rgba(255,255,255,.022);
+    border: 1px solid rgba(255,255,255,.05);
+}
+.moderation-section-title {
+    margin-bottom: 9px;
+    color: #d7d0de;
+    font-size: 11px;
+    font-weight: 900;
+}
+.moderation-textarea {
+    width: 100%;
+    min-height: 86px;
+    resize: vertical;
+    border-radius: 11px;
+    border: 1px solid rgba(255,255,255,.08);
+    background: #0a0910;
+    color: white;
+    padding: 11px;
+    outline: none;
+    font: inherit;
+    font-size: 11px;
+}
+.moderation-textarea:focus { border-color: rgba(166,103,255,.45); }
+.moderation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+.moderation-button {
+    border: 0;
+    padding: 9px 11px;
+    border-radius: 10px;
+    font-size: 9px;
+    font-weight: 900;
+}
+.moderation-button.warn {
+    background: rgba(255,190,70,.11);
+    border: 1px solid rgba(255,190,70,.18);
+    color: #ffd785;
+}
+.moderation-button.suspend {
+    background: rgba(139,82,255,.12);
+    border: 1px solid rgba(139,82,255,.18);
+    color: #c4aaff;
+}
+.moderation-button.ban {
+    background: rgba(255,80,120,.11);
+    border: 1px solid rgba(255,80,120,.18);
+    color: #ff9ab3;
+}
+.moderation-button.unban {
+    background: rgba(74,218,172,.10);
+    border: 1px solid rgba(74,218,172,.17);
+    color: #94ebcf;
+}
+.moderation-button:hover { filter: brightness(1.08); }
+.moderation-button:disabled { opacity: .45; cursor: not-allowed; }
+.moderation-private-note {
+    margin-top: 8px;
+    color: #696271;
+    font-size: 8px;
+    line-height: 1.45;
+}
+
+/* ===============================
+   MESSAGES
+================================ */
+
+.result-message {
+    display: none;
+
+    margin-top: 16px;
+
+    padding: 11px 12px;
+
+    border-radius: 11px;
+
+    font-size: 12px;
+}
+
+.result-message.success {
+    display: block;
+
+    color: #92efd1;
+
+    background:
+        rgba(74,218,172,.09);
+
+    border:
+        1px solid rgba(74,218,172,.16);
+}
+
+.result-message.error {
+    display: block;
+
+    color: #ff9eb8;
+
+    background:
+        rgba(255,80,120,.09);
+
+    border:
+        1px solid rgba(255,80,120,.16);
+}
+
+
+/* ===============================
+   BADGE CATALOGUE
+================================ */
+
+.badge-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.badge-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    padding: 11px 12px;
+
+    border-radius: 12px;
+
+    background:
+        rgba(255,255,255,.025);
+
+    border:
+        1px solid rgba(255,255,255,.05);
+}
+
+.badge-row-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.badge-row-icon {
+    font-size: 20px;
+}
+
+.badge-row-info strong {
+    display: block;
+    font-size: 12px;
+}
+
+.badge-row-info span {
+    color: #716b79;
+    font-size: 9px;
+}
+
+.staff-only {
+    padding: 4px 6px;
+
+    border-radius: 999px;
+
+    background:
+        rgba(255,190,70,.08);
+
+    border:
+        1px solid rgba(255,190,70,.13);
+
+    color: #d9b96f;
+
+    font-size: 8px;
+
+    text-transform: uppercase;
+}
+
+
+/* ===============================
+   LOADING
+================================ */
+
+.loading-screen {
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 999;
+
+    display: grid;
+
+    place-items: center;
+
+    background: #080710;
+
+    color: #a993d3;
+
+    font-weight: 800;
+}
+
+
+@media (max-width: 800px) {
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 520px) {
+
+    .page {
+        padding: 16px;
+    }
+
+    .search-row {
+        flex-direction: column;
+    }
+
+    .search-button {
+        padding: 12px;
+    }
+
+    .action-row {
+        flex-direction: column;
+    }
+
+}
+
+/* ===============================
+   HOTEL MANAGEMENT
+================================ */
+
+.hotel-admin-card { margin-top:20px; }
+
+.hotel-status-toggle {
+    display:flex;
+    gap:6px;
+    padding:4px;
+    border-radius:11px;
+    border:1px solid rgba(255,255,255,.06);
+    background:#0a0910;
+}
+
+.hotel-status-option {
+    flex:1;
+    border:0;
+    border-radius:8px;
+    padding:9px 8px;
+    background:transparent;
+    color:#777080;
+    font-size:9px;
+    font-weight:900;
+}
+
+.hotel-status-option.active[data-status="online"] {
+    color:#9aefd2;
+    background:rgba(74,218,172,.10);
+}
+
+.hotel-status-option.active[data-status="maintenance"] {
+    color:#ffd785;
+    background:rgba(255,190,70,.10);
+}
+
+.hotel-status-option.active[data-status="offline"] {
+    color:#ff9eb8;
+    background:rgba(255,80,120,.10);
+}
+
+.hotel-upload {
+    padding:11px;
+    border-radius:12px;
+    border:1px dashed rgba(255,255,255,.10);
+    background:#0a0910;
+}
+
+.hotel-upload input[type="file"] {
+    width:100%;
+    padding:0;
+    border:0;
+    background:transparent;
+    color:#91899b;
+    font-size:10px;
+}
+
+.hotel-upload-preview {
+    display:none;
+    position:relative;
+    overflow:hidden;
+    margin-bottom:10px;
+    width:100%;
+    border-radius:10px;
+    border:1px solid rgba(255,255,255,.07);
+    background:#11101b;
+}
+
+.hotel-upload-preview.visible {
+    display:block;
+}
+
+.hotel-upload-preview.logo {
+    width:86px;
+    aspect-ratio:1/1;
+}
+
+.hotel-upload-preview.banner {
+    aspect-ratio:16/5;
+}
+
+.hotel-upload-preview img {
+    display:block;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.hotel-upload-remove {
+    margin-top:8px;
+    border:1px solid rgba(255,80,120,.14);
+    border-radius:8px;
+    padding:7px 9px;
+    background:rgba(255,80,120,.07);
+    color:#ff9eb8;
+    font-size:8px;
+    font-weight:900;
+}
+
+
+.hotel-existing-manager {
+    margin-top: 18px;
+    padding: 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,.06);
+    background: rgba(255,255,255,.018);
+}
+
+.hotel-existing-manager h3 {
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.hotel-existing-manager p {
+    color: #766f80;
+    font-size: 9px;
+    line-height: 1.5;
+    margin-bottom: 12px;
+}
+
+.hotel-existing-select-row {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    gap: 8px;
+    align-items: center;
+}
+
+.hotel-existing-select {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,.08);
+    background: #0a0910;
+    color: white;
+    padding: 10px;
+    outline: none;
+    font-size: 10px;
+}
+
+.hotel-existing-current {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 11px;
+    border: 1px solid rgba(255,255,255,.05);
+    background: rgba(255,255,255,.02);
+}
+
+.hotel-existing-current strong {
+    display: block;
+    font-size: 11px;
+    margin-bottom: 3px;
+}
+
+.hotel-existing-current span {
+    color: #716a7a;
+    font-size: 9px;
+}
+
+.hotel-existing-status-buttons {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 7px;
+    margin-top: 11px;
+}
+
+.hotel-existing-status-buttons button {
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 9px;
+    padding: 9px 7px;
+    background: rgba(255,255,255,.025);
+    color: #7b7383;
+    font-size: 9px;
+    font-weight: 900;
+}
+
+.hotel-existing-status-buttons button.active.online {
+    color: #91ebce;
+    background: rgba(74,218,172,.09);
+    border-color: rgba(74,218,172,.15);
+}
+
+.hotel-existing-status-buttons button.active.maintenance {
+    color: #ffd17f;
+    background: rgba(255,190,70,.09);
+    border-color: rgba(255,190,70,.15);
+}
+
+.hotel-existing-status-buttons button.active.offline {
+    color: #ff9ab3;
+    background: rgba(255,80,120,.09);
+    border-color: rgba(255,80,120,.15);
+}
+
+.hotel-row-actions {
+    display:flex;
+    align-items:center;
+    gap:7px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+}
+
+.hotel-quick-status {
+    display:flex;
+    gap:4px;
+    padding:3px;
+    border-radius:9px;
+    border:1px solid rgba(255,255,255,.05);
+    background:rgba(0,0,0,.16);
+}
+
+.hotel-quick-status button {
+    padding:6px 7px !important;
+    color:#716a7a !important;
+    background:transparent !important;
+}
+
+.hotel-quick-status button.active.online {
+    color:#91ebce !important;
+    background:rgba(74,218,172,.09) !important;
+}
+
+.hotel-quick-status button.active.maintenance {
+    color:#ffd17f !important;
+    background:rgba(255,190,70,.09) !important;
+}
+
+.hotel-quick-status button.active.offline {
+    color:#ff9ab3 !important;
+    background:rgba(255,80,120,.09) !important;
+}
+
+.hotel-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.hotel-form-grid .field { margin-bottom:4px; }
+.hotel-form-grid .full { grid-column:1 / -1; }
+.hotel-textarea { width:100%; min-height:90px; resize:vertical; border-radius:11px; border:1px solid rgba(255,255,255,.08); background:#0a0910; color:white; padding:12px; outline:none; font:inherit; font-size:11px; }
+.hotel-admin-actions { display:flex; gap:9px; flex-wrap:wrap; margin-top:16px; }
+.hotel-admin-button { border:0; border-radius:11px; padding:10px 13px; font-size:10px; font-weight:900; color:white; background:rgba(137,82,255,.16); border:1px solid rgba(137,82,255,.22); }
+.hotel-admin-button.primary { background:linear-gradient(90deg,#774cff,#b64fff,#31c9ed); border:0; }
+.hotel-admin-button.danger { color:#ff9ab3; background:rgba(255,80,120,.10); border:1px solid rgba(255,80,120,.18); }
+.hotel-admin-list { display:flex; flex-direction:column; gap:8px; margin-top:18px; }
+.hotel-admin-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px; border-radius:12px; background:rgba(255,255,255,.025); border:1px solid rgba(255,255,255,.05); }
+.hotel-admin-row strong { display:block; font-size:12px; }
+.hotel-admin-row span { display:block; margin-top:3px; color:#756e7f; font-size:9px; }
+.hotel-admin-row button { border:0; border-radius:9px; padding:8px 10px; color:#cbb9f5; background:rgba(137,82,255,.12); font-size:9px; font-weight:900; }
+@media(max-width:620px){.hotel-form-grid{grid-template-columns:1fr}.hotel-form-grid .full{grid-column:auto}}
+
+
+/* ===============================
+   HOTEL OWNER MANAGEMENT
+================================ */
+.hotel-owner-manager{
+    margin-top:18px;
+    padding:16px;
+    border-radius:14px;
+    border:1px solid rgba(255,255,255,.06);
+    background:rgba(255,255,255,.018);
+}
+.hotel-owner-manager h3{font-size:13px;margin-bottom:5px}
+.hotel-owner-manager > p{color:#766f80;font-size:9px;line-height:1.5;margin-bottom:12px}
+.hotel-owner-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.hotel-owner-search-wrap{position:relative}
+.hotel-owner-search-results{
+    display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:90;
+    max-height:240px;overflow-y:auto;border:1px solid rgba(255,255,255,.08);
+    border-radius:12px;background:#111019;box-shadow:0 18px 45px rgba(0,0,0,.38)
+}
+.hotel-owner-search-results.visible{display:block}
+.hotel-owner-search-result{
+    width:100%;display:flex;align-items:center;gap:9px;padding:10px;border:0;
+    border-bottom:1px solid rgba(255,255,255,.045);background:transparent;color:white;text-align:left
+}
+.hotel-owner-search-result:last-child{border-bottom:0}
+.hotel-owner-search-result:hover{background:rgba(139,82,255,.09)}
+.hotel-owner-search-avatar{
+    width:34px;height:34px;flex:0 0 34px;overflow:hidden;display:grid;place-items:center;
+    border-radius:10px;background:linear-gradient(145deg,#7b4cff,#d64fff 48%,#34d2ef);
+    font-size:10px;font-weight:900
+}
+.hotel-owner-search-avatar img{width:100%;height:100%;object-fit:cover}
+.hotel-owner-search-copy strong{display:block;font-size:10px}
+.hotel-owner-search-copy span{display:block;margin-top:2px;color:#766f80;font-size:8px}
+.hotel-owner-selected{
+    display:none;margin-top:9px;padding:10px;border:1px solid rgba(139,82,255,.13);
+    border-radius:11px;background:rgba(139,82,255,.055);font-size:9px;color:#cfc3e7
+}
+.hotel-owner-selected.visible{display:block}
+.hotel-owner-list{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.hotel-owner-row{
+    display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:11px;
+    border:1px solid rgba(255,255,255,.05);background:rgba(255,255,255,.022)
+}
+.hotel-owner-row-avatar{
+    width:34px;height:34px;flex:0 0 34px;overflow:hidden;display:grid;place-items:center;
+    border-radius:10px;background:linear-gradient(145deg,#7b4cff,#d64fff 48%,#34d2ef);
+    font-size:10px;font-weight:900
+}
+.hotel-owner-row-avatar img{width:100%;height:100%;object-fit:cover}
+.hotel-owner-row-copy{flex:1;min-width:0}
+.hotel-owner-row-copy strong{display:block;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hotel-owner-row-copy span{display:block;margin-top:2px;color:#766f80;font-size:8px}
+.hotel-owner-remove{
+    border:1px solid rgba(255,80,120,.15);border-radius:8px;padding:7px 8px;
+    background:rgba(255,80,120,.07);color:#ff9ab3;font-size:8px;font-weight:900
+}
+.hotel-owner-empty{padding:10px;color:#6f6878;font-size:9px}
+@media(max-width:620px){.hotel-owner-grid{grid-template-columns:1fr}}
+
+
+/* ===============================
+   HOTEL TAGS
+================================ */
+.hotel-tag-picker{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    padding:11px;
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:12px;
+    background:#0a0910;
+}
+.hotel-tag-option{position:relative}
+.hotel-tag-option input{
+    position:absolute;
+    opacity:0;
+    pointer-events:none;
+}
+.hotel-tag-option span{
+    display:inline-flex;
+    align-items:center;
+    min-height:32px;
+    padding:7px 10px;
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:999px;
+    background:rgba(255,255,255,.025);
+    color:#81798a;
+    font-size:9px;
+    font-weight:900;
+    transition:.15s ease;
+    cursor:pointer;
+}
+.hotel-tag-option input:checked + span{
+    color:#d9c9fb;
+    border-color:rgba(154,102,255,.20);
+    background:rgba(139,82,255,.11);
+}
+.hotel-tag-option span:hover{
+    color:#d9d2e0;
+    background:rgba(255,255,255,.045);
+}
+.hotel-admin-tags{
+    display:flex;
+    flex-wrap:wrap;
+    gap:5px;
+    margin-top:6px;
+}
+.hotel-admin-tag{
+    display:inline-flex;
+    padding:4px 6px;
+    border-radius:999px;
+    border:1px solid rgba(139,82,255,.11);
+    background:rgba(139,82,255,.06);
+    color:#aa91dc;
+    font-size:7px;
+    font-weight:800;
+}
+
+
+/* ===============================
+   CUSTOM HOTEL TAG CREATOR
+================================ */
+.hotel-tag-create-row{
+    display:flex;
+    gap:8px;
+    margin-top:10px;
+}
+.hotel-tag-create-row input{
+    flex:1;
+    min-width:0;
+    border-radius:11px;
+    border:1px solid rgba(255,255,255,.08);
+    background:#0a0910;
+    color:white;
+    padding:10px 12px;
+    outline:none;
+    font-size:10px;
+}
+.hotel-tag-create-row input:focus{
+    border-color:rgba(166,103,255,.45);
+}
+.hotel-tag-create-button{
+    border:1px solid rgba(137,82,255,.22);
+    border-radius:11px;
+    padding:0 13px;
+    background:rgba(137,82,255,.14);
+    color:#d8c8fb;
+    font-size:9px;
+    font-weight:900;
+}
+.hotel-tag-create-button:hover{
+    background:rgba(137,82,255,.22);
+}
+
+
+/* ===============================
+   HOTEL TAG MANAGER
+================================ */
+.hotel-tag-manager{
+    margin-top:12px;
+    padding:12px;
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:12px;
+    background:rgba(255,255,255,.018);
+}
+
+.hotel-tag-manager-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:9px;
+}
+
+.hotel-tag-manager-head strong{
+    display:block;
+    color:#dcd5e5;
+    font-size:10px;
+    font-weight:900;
+}
+
+.hotel-tag-manager-head span{
+    display:block;
+    margin-top:3px;
+    color:#716a7a;
+    font-size:8px;
+    line-height:1.45;
+}
+
+.hotel-tag-manager-list{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+}
+
+.hotel-tag-manager-empty{
+    color:#6f6878;
+    font-size:9px;
+}
+
+.hotel-tag-manage-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    min-height:30px;
+    padding:5px 6px 5px 9px;
+    border:1px solid rgba(139,82,255,.13);
+    border-radius:999px;
+    background:rgba(139,82,255,.065);
+    color:#c9b8eb;
+    font-size:8px;
+    font-weight:850;
+}
+
+.hotel-tag-manage-count{
+    color:#766e80;
+    font-size:7px;
+    font-weight:700;
+}
+
+.hotel-tag-delete-button{
+    width:21px;
+    height:21px;
+    display:grid;
+    place-items:center;
+    border:1px solid rgba(255,90,125,.14);
+    border-radius:50%;
+    background:rgba(255,80,115,.07);
+    color:#d88a9d;
+    font-size:11px;
+    font-weight:900;
+    line-height:1;
+}
+
+.hotel-tag-delete-button:hover{
+    color:#ffafc0;
+    background:rgba(255,80,115,.13);
+}
+
+</style>
+
+</head>
+
+
+<body class="admin-auth-pending">
+
+
+<div
+    id="loadingScreen"
+    class="loading-screen"
+>
+    Checking admin access...
+</div>
+
+
+<div class="page">
+
+
+    <div class="top-nav">
+
+        <a
+            href="home.html"
+            class="logo"
+        >
+            LOBBY
+        </a>
+
+        <div class="nav-actions">
+
+            <a
+                href="profile.html"
+                class="nav-button"
+            >
+                My Profile
+            </a>
+
+            <a
+                href="home.html"
+                class="nav-button"
+            >
+                Home
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <div class="admin-header">
+
+        <div class="admin-badge">
+            👑 Founder Control
+        </div>
+
+        <h1>
+            Lobby Admin
+        </h1>
+
+
+
+    </div>
+
+
+    <div class="grid">
+
+
+        <!-- USER MANAGEMENT -->
+
+        <section class="card">
+
+            <h2>
+                Manage user badges
+            </h2>
+
+            <div class="card-subtitle">
+                Search for a Lobby user before managing their badges.
+            </div>
+
+
+            <div class="field">
+
+                <label>
+                    Username
+                </label>
+
+                <div class="search-row">
+
+                    <div class="admin-live-search-wrap">
+
+                        <input
+                            id="usernameInput"
+                            type="text"
+                            placeholder="Start typing a username..."
+                            autocomplete="off"
+                            oninput="handleAdminLiveSearch()"
+                            onkeydown="handleAdminSearchKeyboard(event)"
+                        >
+
+                        <div
+                            id="adminSearchDropdown"
+                            class="admin-search-dropdown"
+                        ></div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- FOUND USER -->
+
+            <div
+                id="userResult"
+                class="user-result"
+            >
+
+                <div class="user-result-top">
+
+
+                    <div
+                        id="userAvatar"
+                        class="user-avatar"
+                    >
+                        <span id="userInitial">
+                            ?
+                        </span>
+                    </div>
+
+
+                    <div class="user-info">
+
+                        <strong
+                            id="foundDisplayName"
+                        >
+                        </strong>
+
+                        <span
+                            id="foundUsername"
+                        >
+                        </span>
+
+                        <span
+                            id="foundLobbyNumber"
+                        >
+                        </span>
+
+                        <span
+                            id="foundRole"
+                            class="role-chip"
+                        >
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+
+                <div class="owned-section">
+
+                    <div class="owned-title">
+                        Current badges
+                    </div>
+
+                    <div
+                        id="ownedBadges"
+                        class="owned-badges"
+                    >
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- USER OVERVIEW -->
+
+            <div
+                id="userOverview"
+                class="user-overview"
+            >
+                <div class="user-overview-title">
+                    <strong>User overview</strong>
+                    <span>Founder only</span>
+                </div>
+
+                <div id="userOverviewContent">
+                    <div class="user-overview-loading">
+                        Select a Lobby user to view their account overview.
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- MANAGEMENT AREA -->
+
+            <div
+                id="manageArea"
+                class="manage-area"
+            >
+
+                <div class="field">
+
+                    <label>
+                        Badge
+                    </label>
+
+                    <select id="badgeSelect">
+
+                        <option value="">
+                            Select a badge
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="action-row">
+
+                    <button
+                        id="awardButton"
+                        class="award-button"
+                        onclick="awardBadge()"
+                    >
+                        Award badge
+                    </button>
+
+                    <button
+                        id="removeButton"
+                        class="remove-button"
+                        onclick="removeBadge()"
+                    >
+                        Remove badge
+                    </button>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- FOUNDER MODERATION -->
+
+            <div id="moderationArea" class="moderation-area">
+
+                <div class="moderation-heading">
+                    <h3>Moderation controls</h3>
+                    <span>Founder only</span>
+                </div>
+
+                <div class="moderation-copy">
+                    Warn, temporarily suspend, ban or unban the selected Lobby account.
+                </div>
+
+                <div id="moderationStatus" class="moderation-status">
+                    <div class="moderation-status-row">
+                        <span class="moderation-status-label">Account status</span>
+                        <strong id="moderationStatusValue" class="moderation-status-value">Active</strong>
+                    </div>
+                    <div id="moderationStatusMeta" class="moderation-status-meta">
+                        No active moderation restriction.
+                    </div>
+                </div>
+
+                <div class="moderation-section">
+                    <div class="moderation-section-title">Send warning</div>
+
+                    <textarea
+                        id="warningReason"
+                        class="moderation-textarea"
+                        maxlength="1000"
+                        placeholder="Reason for warning..."
+                    ></textarea>
+
+                    <div class="moderation-actions">
+                        <button
+                            id="warnUserButton"
+                            class="moderation-button warn"
+                            type="button"
+                            onclick="warnSelectedUser()"
+                        >
+                            Send private warning
+                        </button>
+                    </div>
+
+                    <div class="moderation-private-note">
+                        The warning is sent privately to the selected user and is not shown publicly.
+                    </div>
+                </div>
+
+                <div class="moderation-section">
+                    <div class="moderation-section-title">Temporary suspension</div>
+
+                    <textarea
+                        id="suspensionReason"
+                        class="moderation-textarea"
+                        maxlength="1000"
+                        placeholder="Reason for suspension..."
+                    ></textarea>
+
+                    <div class="moderation-actions">
+                        <button class="moderation-button suspend" type="button" onclick="suspendSelectedUser(1)">Suspend 1 hour</button>
+                        <button class="moderation-button suspend" type="button" onclick="suspendSelectedUser(24)">Suspend 24 hours</button>
+                        <button class="moderation-button suspend" type="button" onclick="suspendSelectedUser(48)">Suspend 48 hours</button>
+                    </div>
+                </div>
+
+                <div class="moderation-section">
+                    <div class="moderation-section-title">Account ban</div>
+
+                    <textarea
+                        id="banReason"
+                        class="moderation-textarea"
+                        maxlength="1000"
+                        placeholder="Reason for ban..."
+                    ></textarea>
+
+                    <div class="moderation-actions">
+                        <button id="banUserButton" class="moderation-button ban" type="button" onclick="banSelectedUser()">Ban account</button>
+                        <button id="unbanUserButton" class="moderation-button unban" type="button" onclick="unbanSelectedUser()">Unban account</button>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <div
+                id="resultMessage"
+                class="result-message"
+            ></div>
+
+        </section>
+
+
+        <!-- BADGE CATALOGUE -->
+
+        <aside class="card">
+
+            <h2>
+                Badge catalogue
+            </h2>
+
+            <div
+                id="badgeList"
+                class="badge-list"
+                style="margin-top:18px;"
+            >
+            </div>
+
+        </aside>
+
+
+    </div>
+
+
+    <section class="card hotel-admin-card">
+        <h2>Hotel management</h2>
+        <div class="card-subtitle">Create, edit and remove the hotel communities shown on the Lobby map.</div>
+
+        <input id="hotelEditId" type="hidden">
+
+        <div class="hotel-form-grid">
+            <div class="field"><label>Hotel name</label><input id="hotelNameInput" type="text" maxlength="80" placeholder="e.g. Verge"></div>
+            <!-- Internal routing slug.
+                 Founder does not need to manage this manually. -->
+            <input
+                id="hotelSlugInput"
+                type="hidden"
+            >
+            <div class="field full"><label>Description</label><textarea id="hotelDescriptionInput" class="hotel-textarea" maxlength="500" placeholder="Short description of this hotel..."></textarea></div>
+            <div class="field full">
+                <label>Hotel tags</label>
+                <div id="hotelTagPicker" class="hotel-tag-picker">
+                    <label class="hotel-tag-option"><input type="checkbox" value="roleplay"><span>Roleplay</span></label>
+                    <label class="hotel-tag-option"><input type="checkbox" value="chat/chill"><span>Chat/Chill</span></label>
+                    <label class="hotel-tag-option"><input type="checkbox" value="new furni"><span>New Furni</span></label>
+                    <label class="hotel-tag-option"><input type="checkbox" value="wired 2.0"><span>Wired 2.0</span></label>
+                    <label class="hotel-tag-option"><input type="checkbox" value="fashion updated"><span>Fashion Updated</span></label>
+                </div>
+
+                <div class="hotel-tag-create-row">
+                    <input
+                        id="customHotelTagInput"
+                        type="text"
+                        maxlength="40"
+                        placeholder="Type a new tag..."
+                        autocomplete="off"
+                        onkeydown="if(event.key === 'Enter'){ event.preventDefault(); addCustomHotelTag(); }"
+                    >
+                    <button
+                        class="hotel-tag-create-button"
+                        type="button"
+                        onclick="addCustomHotelTag()"
+                    >
+                        + Add tag
+                    </button>
+                </div>
+
+                <div style="margin-top:6px;color:#6f6878;font-size:8px;line-height:1.45;">
+                    Select as many tags as apply. Type a new tag above to create and select it.
+                </div>
+
+                <div class="hotel-tag-manager">
+                    <div class="hotel-tag-manager-head">
+                        <div>
+                            <strong>Manage hotel tags</strong>
+                            <span>Deleting a tag removes it from every hotel using it.</span>
+                        </div>
+                    </div>
+                    <div id="hotelTagManagerList" class="hotel-tag-manager-list">
+                        <div class="hotel-tag-manager-empty">Loading tags...</div>
+                    </div>
+                </div>
+            </div>
+            <div class="field">
+                <label>Status</label>
+
+                <input
+                    id="hotelStatusInput"
+                    type="hidden"
+                    value="online"
+                >
+
+                <div
+                    id="hotelStatusToggle"
+                    class="hotel-status-toggle"
+                >
+                    <button
+                        class="hotel-status-option active"
+                        data-status="online"
+                        type="button"
+                        onclick="setHotelFormStatus('online')"
+                    >
+                        ● Online
+                    </button>
+
+                    <button
+                        class="hotel-status-option"
+                        data-status="maintenance"
+                        type="button"
+                        onclick="setHotelFormStatus('maintenance')"
+                    >
+                        ◐ Maintenance
+                    </button>
+
+                    <button
+                        class="hotel-status-option"
+                        data-status="offline"
+                        type="button"
+                        onclick="setHotelFormStatus('offline')"
+                    >
+                        ○ Offline
+                    </button>
+                </div>
+            </div>
+            <div class="field"><label>Map X position (0–100)</label><input id="hotelMapXInput" type="number" min="0" max="100" step="0.1" value="50"></div>
+            <div class="field"><label>Map Y position (0–100)</label><input id="hotelMapYInput" type="number" min="0" max="100" step="0.1" value="50"></div>
+            <div class="field">
+                <label>Hotel logo</label>
+
+                <input
+                    id="hotelLogoInput"
+                    type="hidden"
+                >
+
+                <div class="hotel-upload">
+
+                    <div
+                        id="hotelLogoPreview"
+                        class="hotel-upload-preview logo"
+                    >
+                        <img
+                            id="hotelLogoPreviewImage"
+                            alt="Hotel logo preview"
+                        >
+                    </div>
+
+                    <input
+                        id="hotelLogoFile"
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/gif"
+                        onchange="previewHotelImage('logo')"
+                    >
+
+                    <button
+                        id="hotelLogoRemove"
+                        class="hotel-upload-remove"
+                        type="button"
+                        onclick="removeHotelImage('logo')"
+                        style="display:none;"
+                    >
+                        Remove logo
+                    </button>
+
+                </div>
+            </div>
+
+            <div class="field">
+                <label>Hotel banner</label>
+
+                <input
+                    id="hotelBannerInput"
+                    type="hidden"
+                >
+
+                <div class="hotel-upload">
+
+                    <div
+                        id="hotelBannerPreview"
+                        class="hotel-upload-preview banner"
+                    >
+                        <img
+                            id="hotelBannerPreviewImage"
+                            alt="Hotel banner preview"
+                        >
+                    </div>
+
+                    <input
+                        id="hotelBannerFile"
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/gif"
+                        onchange="previewHotelImage('banner')"
+                    >
+
+                    <button
+                        id="hotelBannerRemove"
+                        class="hotel-upload-remove"
+                        type="button"
+                        onclick="removeHotelImage('banner')"
+                        style="display:none;"
+                    >
+                        Remove banner
+                    </button>
+
+                </div>
+            </div>
+            <div class="field">
+                <label>Hotel URL</label>
+
+                <input
+                    id="hotelWebsiteInput"
+                    type="text"
+                    placeholder="e.g. vergerp.com"
+                    autocomplete="off"
+                >
+
+                <div
+                    style="
+                        margin-top:6px;
+                        color:#6f6878;
+                        font-size:8px;
+                        line-height:1.45;
+                    "
+                >
+                    This is the public hotel website users can visit from the hotel community page.
+                </div>
+            </div>
+            <div class="field"><label>Discord URL (optional)</label><input id="hotelDiscordInput" type="url" placeholder="https://..."></div>
+        </div>
+
+        <div class="hotel-admin-actions">
+            <button class="hotel-admin-button primary" id="hotelSaveButton" type="button" onclick="saveHotel()">Add hotel</button>
+            <button class="hotel-admin-button" type="button" onclick="resetHotelForm()">Clear form</button>
+            <button class="hotel-admin-button danger" id="hotelDeleteButton" type="button" onclick="deleteHotel()" style="display:none;">Remove hotel</button>
+        </div>
+
+        <div id="hotelAdminMessage" class="result-message"></div>
+        
+
+            <div class="hotel-owner-manager">
+                <h3>Hotel owners</h3>
+                <p>Assign one or more Lobby accounts as owners of a hotel. Assigned owners can later be given hotel-specific management permissions.</p>
+
+                <div class="hotel-owner-grid">
+                    <div class="field" style="margin-bottom:0;">
+                        <label>Hotel</label>
+                        <select id="hotelOwnerHotelSelect" class="hotel-existing-select" onchange="loadHotelOwnersForAdmin()">
+                            <option value="">Select a hotel</option>
+                        </select>
+                    </div>
+
+                    <div class="field" style="margin-bottom:0;">
+                        <label>Lobby user</label>
+                        <div class="hotel-owner-search-wrap">
+                            <input
+                                id="hotelOwnerUserSearch"
+                                type="text"
+                                placeholder="Search username or display name..."
+                                autocomplete="off"
+                                oninput="handleHotelOwnerUserSearch()"
+                            >
+                            <div id="hotelOwnerSearchResults" class="hotel-owner-search-results"></div>
+                        </div>
+                        <div id="hotelOwnerSelectedUser" class="hotel-owner-selected"></div>
+                    </div>
+                </div>
+
+                <div class="hotel-admin-actions">
+                    <button id="assignHotelOwnerButton" class="hotel-admin-button primary" type="button" onclick="assignSelectedHotelOwner()" disabled>
+                        Assign owner
+                    </button>
+                </div>
+
+                <div id="hotelOwnerAdminMessage" class="result-message"></div>
+                <div id="hotelOwnerList" class="hotel-owner-list">
+                    <div class="hotel-owner-empty">Select a hotel to view its owners.</div>
+                </div>
+            </div>
+
+            <div class="hotel-existing-manager">
+
+                <h3>Existing hotel status</h3>
+
+                <p>
+                    Select a hotel that already exists on Lobby and change its live status without editing the rest of its details.
+                </p>
+
+                <div class="hotel-existing-select-row">
+
+                    <select
+                        id="existingHotelStatusSelect"
+                        class="hotel-existing-select"
+                        onchange="renderExistingHotelStatusManager()"
+                    >
+                        <option value="">
+                            Select an existing hotel
+                        </option>
+                    </select>
+
+                </div>
+
+                <div
+                    id="existingHotelStatusPanel"
+                    class="hotel-existing-current"
+                    style="display:none;"
+                >
+                    <strong id="existingHotelStatusName"></strong>
+
+                    <span id="existingHotelStatusText"></span>
+
+                    <div class="hotel-existing-status-buttons">
+
+                        <button
+                            id="existingStatusOnline"
+                            type="button"
+                            onclick="setSelectedExistingHotelStatus('online')"
+                        >
+                            ● Online
+                        </button>
+
+                        <button
+                            id="existingStatusMaintenance"
+                            type="button"
+                            onclick="setSelectedExistingHotelStatus('maintenance')"
+                        >
+                            ◐ Maintenance
+                        </button>
+
+                        <button
+                            id="existingStatusOffline"
+                            type="button"
+                            onclick="setSelectedExistingHotelStatus('offline')"
+                        >
+                            ○ Offline
+                        </button>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <div style="margin-top:18px;">
+                <div style="color:#8c8595;font-size:10px;text-transform:uppercase;letter-spacing:.8px;margin-bottom:9px;">
+                    Hotel list
+                </div>
+                <div id="hotelAdminList" class="hotel-admin-list"></div>
+            </div>
+
+    </section>
+
+
+</div>
+
+
+<script>
+
+
+let currentAdminProfile = null;
+
+let badgeCatalogue = [];
+
+let selectedUser = null;
+
+let selectedUserBadges = [];
+
+let selectedUserOverview = null;
+
+let selectedUserModeration = null;
+
+let adminSearchTimer = null;
+let adminSearchVersion = 0;
+let adminSearchResults = [];
+let adminSearchActiveIndex = -1;
+
+let adminHotels = [];
+let hotelImageRemoval = { logo:false, banner:false };
+let selectedHotelOwnerUser = null;
+let hotelOwnerSearchTimer = null;
+let hotelOwnerSearchVersion = 0;
+
+
+
+
+/* ===============================
+   SECURITY CHECK
+================================ */
+
+async function checkAdminAccess() {
+
+
+    const {
+
+        data: {
+            session
+        },
+
+        error:
+            sessionError
+
+    } =
+
+    await lobbySupabase
+        .auth
+        .getSession();
+
+
+    if (
+        sessionError ||
+        !session
+    ) {
+
+        window.location.replace(
+            "login.html"
+        );
+
+        return;
+
+    }
+
+
+    const {
+
+        data:
+            profile,
+
+        error:
+            profileError
+
+    } =
+
+    await lobbySupabase
+
+        .from(
+            "profiles"
+        )
+
+        .select(`
+            id,
+            username,
+            role
+        `)
+
+        .eq(
+            "id",
+            session.user.id
+        )
+
+        .single();
+
+
+    if (
+        profileError
+    ) {
+
+        console.error(
+            profileError
+        );
+
+        window.location.replace(
+            "home.html"
+        );
+
+        return;
+
+    }
+
+
+    if (
+        profile.role !== "founder"
+    ) {
+
+        window.location.replace(
+            "home.html"
+        );
+
+        return;
+
+    }
+
+
+    currentAdminProfile =
+        profile;
+
+
+    await Promise.all([
+        loadBadgeCatalogue(),
+        loadAdminHotels()
+    ]);
+
+
+    document
+        .body
+        .classList
+        .remove(
+            "admin-auth-pending"
+        );
+
+
+    document
+        .getElementById(
+            "loadingScreen"
+        )
+        .style
+        .display =
+        "none";
+
+}
+
+
+
+/* ===============================
+   LOAD BADGE CATALOGUE
+================================ */
+
+async function loadBadgeCatalogue() {
+
+
+    const {
+
+        data,
+
+        error
+
+    } =
+
+    await lobbySupabase
+
+        .from(
+            "badges"
+        )
+
+        .select(`
+            name,
+            icon,
+            description,
+            rarity,
+            staff_only
+        `)
+
+        .order(
+            "name",
+            {
+                ascending: true
+            }
+        );
+
+
+    if (
+        error
+    ) {
+
+        console.error(
+            error
+        );
+
+        alert(
+            "Lobby couldn't load the badge catalogue."
+        );
+
+        return;
+
+    }
+
+
+    badgeCatalogue =
+        data || [];
+
+
+    renderBadgeSelect();
+
+    renderBadgeList();
+
+}
+
+
+
+/* ===============================
+   BADGE DROPDOWN
+================================ */
+
+function renderBadgeSelect() {
+
+
+    const select =
+        document.getElementById(
+            "badgeSelect"
+        );
+
+
+    select.innerHTML =
+        `
+        <option value="">
+            Select a badge
+        </option>
+        `;
+
+
+    badgeCatalogue.forEach(
+        badge => {
+
+
+            const option =
+                document.createElement(
+                    "option"
+                );
+
+
+            option.value =
+                badge.name;
+
+
+            option.textContent =
+                badge.icon +
+                " " +
+                badge.name;
+
+
+            select.appendChild(
+                option
+            );
+
+        }
+    );
+
+}
+
+
+
+/* ===============================
+   BADGE CATALOGUE DISPLAY
+================================ */
+
+function renderBadgeList() {
+
+
+    const container =
+        document.getElementById(
+            "badgeList"
+        );
+
+
+    container.innerHTML =
+        "";
+
+
+    badgeCatalogue.forEach(
+        badge => {
+
+
+            const row =
+                document.createElement(
+                    "div"
+                );
+
+
+            row.className =
+                "badge-row";
+
+
+            row.innerHTML =
+                `
+                <div class="badge-row-left">
+
+                    <div class="badge-row-icon">
+                        ${escapeHTML(badge.icon)}
+                    </div>
+
+                    <div class="badge-row-info">
+
+                        <strong>
+                            ${escapeHTML(badge.name)}
+                        </strong>
+
+                        <span>
+                            ${escapeHTML(badge.rarity)}
+                        </span>
+
+                    </div>
+
+                </div>
+
+                ${
+                    badge.staff_only
+                    ?
+                    `
+                    <div class="staff-only">
+                        Staff only
+                    </div>
+                    `
+                    :
+                    ""
+                }
+                `;
+
+
+            container.appendChild(
+                row
+            );
+
+        }
+    );
+
+}
+
+
+
+/* ===============================
+   LIVE USER SEARCH
+================================ */
+
+function handleAdminLiveSearch() {
+
+    const input =
+        document.getElementById(
+            "usernameInput"
+        );
+
+    const query =
+        input.value.trim();
+
+
+    clearTimeout(
+        adminSearchTimer
+    );
+
+
+    adminSearchActiveIndex =
+        -1;
+
+
+    if (!query) {
+
+        closeAdminSearchDropdown();
+
+        hideSelectedUser();
+
+        clearMessage();
+
+        return;
+
+    }
+
+
+    adminSearchTimer =
+        setTimeout(
+            () =>
+                searchAdminUsers(
+                    query
+                ),
+            220
+        );
+
+}
+
+
+async function searchAdminUsers(
+    rawQuery
+) {
+
+    const dropdown =
+        document.getElementById(
+            "adminSearchDropdown"
+        );
+
+    const version =
+        ++adminSearchVersion;
+
+    const query =
+        rawQuery
+            .replace(
+                /[(),]/g,
+                ""
+            )
+            .trim();
+
+
+    if (!query) {
+
+        closeAdminSearchDropdown();
+
+        return;
+
+    }
+
+
+    dropdown.classList.add(
+        "visible"
+    );
+
+    dropdown.innerHTML =
+        `
+        <div class="admin-search-message">
+            Searching...
+        </div>
+        `;
+
+
+    const {
+        data: users,
+        error
+    } =
+    await lobbySupabase
+
+        .from(
+            "profiles"
+        )
+
+        .select(`
+            id,
+            username,
+            lobby_number,
+            display_name,
+            avatar_url,
+            role
+        `)
+
+        .or(
+            `username.ilike.%${query}%,display_name.ilike.%${query}%`
+        )
+
+        .order(
+            "lobby_number",
+            {
+                ascending: true
+            }
+        )
+
+        .limit(
+            8
+        );
+
+
+    if (
+        version !==
+        adminSearchVersion
+    ) {
+        return;
+    }
+
+
+    if (error) {
+
+        console.error(error);
+
+        dropdown.innerHTML =
+            `
+            <div class="admin-search-message">
+                Lobby couldn't complete that search.
+            </div>
+            `;
+
+        return;
+
+    }
+
+
+    renderAdminSearchResults(
+        users || []
+    );
+
+}
+
+
+function renderAdminSearchResults(
+    users
+) {
+
+    const dropdown =
+        document.getElementById(
+            "adminSearchDropdown"
+        );
+
+
+    dropdown.innerHTML =
+        "";
+
+
+    adminSearchResults =
+        [];
+
+    adminSearchActiveIndex =
+        -1;
+
+
+    if (
+        users.length ===
+        0
+    ) {
+
+        dropdown.innerHTML =
+            `
+            <div class="admin-search-message">
+                No Lobby users found.
+            </div>
+            `;
+
+        dropdown.classList.add(
+            "visible"
+        );
+
+        return;
+
+    }
+
+
+    users.forEach(
+        user => {
+
+            const displayName =
+                user.display_name ||
+                user.username;
+
+            const lobbyNumber =
+                String(
+                    user.lobby_number ?? 0
+                )
+                .padStart(
+                    6,
+                    "0"
+                );
+
+
+            const avatarHTML =
+                user.avatar_url
+                ?
+                `
+                <img
+                    src="${escapeHTML(user.avatar_url)}"
+                    alt=""
+                >
+                `
+                :
+                escapeHTML(
+                    displayName
+                        .charAt(0)
+                        .toUpperCase()
+                );
+
+
+            const button =
+                document.createElement(
+                    "button"
+                );
+
+
+            button.type =
+                "button";
+
+            button.className =
+                "admin-search-user";
+
+            button.innerHTML =
+                `
+                <div class="admin-search-user-avatar">
+                    ${avatarHTML}
+                </div>
+
+                <div class="admin-search-user-copy">
+                    <strong>
+                        ${escapeHTML(displayName)}
+                    </strong>
+
+                    <span>
+                        @${escapeHTML(user.username)}
+                    </span>
+
+                    <div class="admin-search-user-number">
+                        User #${lobbyNumber}
+                    </div>
+                </div>
+
+                <div class="admin-search-arrow">
+                    →
+                </div>
+                `;
+
+
+            button.addEventListener(
+                "click",
+                () =>
+                    selectAdminSearchUser(
+                        user
+                    )
+            );
+
+
+            dropdown.appendChild(
+                button
+            );
+
+
+            adminSearchResults.push(
+                {
+                    element:
+                        button,
+
+                    user:
+                        user
+                }
+            );
+
+        }
+    );
+
+
+    dropdown.classList.add(
+        "visible"
+    );
+
+}
+
+
+async function selectAdminSearchUser(
+    user
+) {
+
+    selectedUser =
+        user;
+
+
+    document
+        .getElementById(
+            "usernameInput"
+        )
+        .value =
+        user.username;
+
+
+    closeAdminSearchDropdown();
+
+    clearMessage();
+
+
+    try {
+
+        await Promise.all([
+            loadSelectedUserBadges(),
+            loadSelectedUserOverview(),
+            loadSelectedUserModeration()
+        ]);
+
+        renderSelectedUser();
+
+        renderSelectedUserOverview();
+
+        renderSelectedUserModeration();
+
+    }
+
+    catch(error) {
+
+        console.error(error);
+
+        showMessage(
+            error.message ||
+            "Lobby couldn't load that user.",
+            "error"
+        );
+
+    }
+
+}
+
+
+function handleAdminSearchKeyboard(
+    event
+) {
+
+    if (
+        event.key ===
+        "Escape"
+    ) {
+
+        closeAdminSearchDropdown();
+
+        return;
+
+    }
+
+
+    if (
+        adminSearchResults.length ===
+        0
+    ) {
+
+        return;
+
+    }
+
+
+    if (
+        event.key ===
+        "ArrowDown"
+    ) {
+
+        event.preventDefault();
+
+        adminSearchActiveIndex++;
+
+        if (
+            adminSearchActiveIndex >=
+            adminSearchResults.length
+        ) {
+
+            adminSearchActiveIndex =
+                0;
+
+        }
+
+
+        updateAdminSearchActiveResult();
+
+    }
+
+    else if (
+        event.key ===
+        "ArrowUp"
+    ) {
+
+        event.preventDefault();
+
+        adminSearchActiveIndex--;
+
+        if (
+            adminSearchActiveIndex <
+            0
+        ) {
+
+            adminSearchActiveIndex =
+                adminSearchResults.length -
+                1;
+
+        }
+
+
+        updateAdminSearchActiveResult();
+
+    }
+
+    else if (
+        event.key ===
+        "Enter"
+    ) {
+
+        event.preventDefault();
+
+
+        if (
+            adminSearchActiveIndex >=
+            0
+        ) {
+
+            const result =
+                adminSearchResults[
+                    adminSearchActiveIndex
+                ];
+
+
+            selectAdminSearchUser(
+                result.user
+            );
+
+        }
+
+        else if (
+            adminSearchResults.length ===
+            1
+        ) {
+
+            selectAdminSearchUser(
+                adminSearchResults[0]
+                    .user
+            );
+
+        }
+
+    }
+
+}
+
+
+function updateAdminSearchActiveResult() {
+
+    adminSearchResults.forEach(
+        (
+            result,
+            index
+        ) => {
+
+            result.element
+                .classList
+                .toggle(
+                    "active",
+                    index ===
+                    adminSearchActiveIndex
+                );
+
+        }
+    );
+
+
+    if (
+        adminSearchActiveIndex >=
+        0
+    ) {
+
+        adminSearchResults[
+            adminSearchActiveIndex
+        ]
+        .element
+        .scrollIntoView(
+            {
+                block:
+                    "nearest"
+            }
+        );
+
+    }
+
+}
+
+
+function closeAdminSearchDropdown() {
+
+    const dropdown =
+        document.getElementById(
+            "adminSearchDropdown"
+        );
+
+
+    if (!dropdown) {
+        return;
+    }
+
+
+    dropdown
+        .classList
+        .remove(
+            "visible"
+        );
+
+
+    dropdown.innerHTML =
+        "";
+
+
+    adminSearchResults =
+        [];
+
+    adminSearchActiveIndex =
+        -1;
+
+}
+
+
+document.addEventListener(
+    "click",
+    event => {
+
+        if (
+            !event.target.closest(
+                ".admin-live-search-wrap"
+            )
+        ) {
+
+            closeAdminSearchDropdown();
+
+        }
+
+    }
+);
+
+
+
+
+
+/* ===============================
+   LOAD USER OVERVIEW
+================================ */
+
+async function loadSelectedUserOverview() {
+
+    if (!selectedUser) {
+        selectedUserOverview = null;
+        return;
+    }
+
+    const overviewBox =
+        document.getElementById("userOverview");
+
+    const overviewContent =
+        document.getElementById("userOverviewContent");
+
+    overviewBox.classList.add("visible");
+
+    overviewContent.innerHTML =
+        `<div class="user-overview-loading">
+            Loading account overview...
+        </div>`;
+
+    const {
+        data,
+        error
+    } =
+    await lobbySupabase
+        .rpc(
+            "admin_get_user_overview",
+            {
+                target_user_id:
+                    selectedUser.id
+            }
+        );
+
+    if (error) {
+
+        selectedUserOverview = null;
+
+        console.error(error);
+
+        overviewContent.innerHTML =
+            `<div class="user-overview-error">
+                Lobby couldn't load this user's overview.
+            </div>`;
+
+        throw error;
+    }
+
+    selectedUserOverview =
+        Array.isArray(data)
+        ? (data[0] || null)
+        : data;
+}
+
+
+function renderSelectedUserOverview() {
+
+    const overviewBox =
+        document.getElementById("userOverview");
+
+    const overviewContent =
+        document.getElementById("userOverviewContent");
+
+    if (
+        !selectedUser ||
+        !selectedUserOverview
+    ) {
+        overviewBox.classList.remove("visible");
+        return;
+    }
+
+    const data =
+        selectedUserOverview;
+
+    const joinedDate =
+        data.created_at
+        ? new Date(data.created_at)
+            .toLocaleDateString(
+                "en-GB",
+                {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric"
+                }
+            )
+        : "Unknown";
+
+    const lobbyNumber =
+        String(data.lobby_number ?? 0)
+            .padStart(6, "0");
+
+    overviewContent.innerHTML = `
+        <div class="user-overview-grid">
+
+            <div class="user-overview-stat">
+                <strong>${Number(data.posts_count || 0).toLocaleString()}</strong>
+                <span>Posts</span>
+            </div>
+
+            <div class="user-overview-stat">
+                <strong>${Number(data.comments_count || 0).toLocaleString()}</strong>
+                <span>Comments</span>
+            </div>
+
+            <div class="user-overview-stat">
+                <strong>${Number(data.profile_views_count || 0).toLocaleString()}</strong>
+                <span>Profile views</span>
+            </div>
+
+            <div class="user-overview-stat">
+                <strong>${Number(data.followers_count || 0).toLocaleString()}</strong>
+                <span>Followers</span>
+            </div>
+
+            <div class="user-overview-stat">
+                <strong>${Number(data.following_count || 0).toLocaleString()}</strong>
+                <span>Following</span>
+            </div>
+
+            <div class="user-overview-stat">
+                <strong>#${lobbyNumber}</strong>
+                <span>User number</span>
+            </div>
+
+        </div>
+
+        <div class="user-overview-meta">
+
+            <div class="user-overview-meta-item">
+                <span>Joined Lobby</span>
+                <strong>${escapeHTML(joinedDate)}</strong>
+            </div>
+
+            <div class="user-overview-meta-item">
+                <span>Account role</span>
+                <strong>${escapeHTML(data.role || "member")}</strong>
+            </div>
+
+        </div>
+    `;
+}
+
+
+
+/* ===============================
+   MODERATION
+================================ */
+
+async function loadSelectedUserModeration() {
+
+    if (!selectedUser) {
+        selectedUserModeration = null;
+        return;
+    }
+
+    const { data, error } =
+    await lobbySupabase.rpc(
+        "founder_get_user_moderation",
+        {
+            target_user_id:
+                selectedUser.id
+        }
+    );
+
+    if (error) {
+        console.error(
+            "Lobby moderation status could not load.",
+            error
+        );
+
+        selectedUserModeration = {
+            is_banned: false,
+            suspended_until: null,
+            ban_reason: null,
+            suspension_reason: null
+        };
+
+        return;
+    }
+
+    selectedUserModeration =
+        Array.isArray(data)
+        ? (data[0] || null)
+        : data;
+}
+
+
+function renderSelectedUserModeration() {
+
+    const area =
+        document.getElementById("moderationArea");
+
+    const statusValue =
+        document.getElementById("moderationStatusValue");
+
+    const statusMeta =
+        document.getElementById("moderationStatusMeta");
+
+    const banButton =
+        document.getElementById("banUserButton");
+
+    const unbanButton =
+        document.getElementById("unbanUserButton");
+
+    if (!selectedUser || !area) {
+        return;
+    }
+
+    area.classList.add("visible");
+
+    const data =
+        selectedUserModeration || {};
+
+    const isBanned =
+        Boolean(data.is_banned);
+
+    const suspendedUntil =
+        data.suspended_until
+        ? new Date(data.suspended_until)
+        : null;
+
+    const isSuspended =
+        Boolean(
+            suspendedUntil &&
+            suspendedUntil > new Date()
+        );
+
+    statusValue.className =
+        "moderation-status-value";
+
+    if (isBanned) {
+
+        statusValue.innerText =
+            "Banned";
+
+        statusValue.classList.add(
+            "banned"
+        );
+
+        statusMeta.innerText =
+            data.ban_reason
+            ? "Reason: " + data.ban_reason
+            : "This account is blocked from Lobby.";
+
+    } else if (isSuspended) {
+
+        statusValue.innerText =
+            "Suspended";
+
+        statusValue.classList.add(
+            "suspended"
+        );
+
+        statusMeta.innerText =
+            "Until " +
+            suspendedUntil.toLocaleString("en-GB") +
+            (
+                data.suspension_reason
+                ? " · " + data.suspension_reason
+                : ""
+            );
+
+    } else {
+
+        statusValue.innerText =
+            "Active";
+
+        statusMeta.innerText =
+            "No active moderation restriction.";
+
+    }
+
+    if (banButton) {
+        banButton.disabled =
+            isBanned;
+    }
+
+    if (unbanButton) {
+        unbanButton.disabled =
+            !isBanned;
+    }
+}
+
+
+function getModerationReason(
+    fieldId,
+    actionName
+) {
+
+    const field =
+        document.getElementById(fieldId);
+
+    const reason =
+        field
+        ? field.value.trim()
+        : "";
+
+    if (!reason) {
+
+        showMessage(
+            `Enter a reason before you ${actionName}.`,
+            "error"
+        );
+
+        return null;
+    }
+
+    return reason;
+}
+
+
+async function warnSelectedUser() {
+
+    if (!selectedUser) {
+        showMessage("Select a user first.", "error");
+        return;
+    }
+
+    const reason =
+        getModerationReason(
+            "warningReason",
+            "send a warning"
+        );
+
+    if (!reason) {
+        return;
+    }
+
+    if (!confirm(
+        `Send a private warning to @${selectedUser.username}?`
+    )) {
+        return;
+    }
+
+    setModerationButtonsDisabled(true);
+
+    const {
+        error: warningError
+    } =
+    await lobbySupabase.rpc(
+        "founder_warn_user",
+        {
+            target_user_id:
+                selectedUser.id,
+
+            warning_reason:
+                reason
+        }
+    );
+
+    if (warningError) {
+
+        console.error(
+            warningError
+        );
+
+        showMessage(
+            warningError.message ||
+            "Lobby couldn't send that warning.",
+            "error"
+        );
+
+        setModerationButtonsDisabled(false);
+        return;
+    }
+
+
+    /*
+        The moderation warning above remains the official
+        moderation action and notification.
+
+        This second founder-only RPC mirrors the same warning
+        into the real Lobby DM conversation so the recipient
+        can reopen and read it later.
+    */
+    const {
+        error: dmError
+    } =
+    await lobbySupabase.rpc(
+        "founder_send_warning_dm",
+        {
+            target_user_id:
+                selectedUser.id,
+
+            warning_reason:
+                reason
+        }
+    );
+
+
+    if (dmError) {
+
+        console.error(
+            "Warning was recorded, but Lobby couldn't add it to DMs:",
+            dmError
+        );
+
+        showMessage(
+            `Warning sent to @${selectedUser.username}, but the DM copy could not be delivered.`,
+            "error"
+        );
+
+        setModerationButtonsDisabled(false);
+        return;
+    }
+
+
+    document.getElementById(
+        "warningReason"
+    ).value = "";
+
+    showMessage(
+        `Private warning sent to @${selectedUser.username} and delivered to DMs ✓`,
+        "success"
+    );
+
+    setModerationButtonsDisabled(false);
+}
+
+
+async function suspendSelectedUser(hours) {
+
+    if (!selectedUser) {
+        showMessage("Select a user first.", "error");
+        return;
+    }
+
+    const reason =
+        getModerationReason(
+            "suspensionReason",
+            "suspend this account"
+        );
+
+    if (!reason) {
+        return;
+    }
+
+    if (![1,24,48].includes(Number(hours))) {
+        showMessage(
+            "Invalid suspension duration.",
+            "error"
+        );
+        return;
+    }
+
+    if (!confirm(
+        `Suspend @${selectedUser.username} for ${hours} hour${hours === 1 ? "" : "s"}?`
+    )) {
+        return;
+    }
+
+    setModerationButtonsDisabled(true);
+
+    const { error } =
+    await lobbySupabase.rpc(
+        "founder_suspend_user",
+        {
+            target_user_id:
+                selectedUser.id,
+
+            suspension_hours:
+                Number(hours),
+
+            suspension_reason:
+                reason
+        }
+    );
+
+    if (error) {
+
+        console.error(error);
+
+        showMessage(
+            error.message ||
+            "Lobby couldn't suspend that account.",
+            "error"
+        );
+
+        setModerationButtonsDisabled(false);
+        return;
+    }
+
+    document.getElementById(
+        "suspensionReason"
+    ).value = "";
+
+    await loadSelectedUserModeration();
+    renderSelectedUserModeration();
+
+    showMessage(
+        `@${selectedUser.username} suspended for ${hours} hour${hours === 1 ? "" : "s"} ✓`,
+        "success"
+    );
+
+    setModerationButtonsDisabled(false);
+}
+
+
+async function banSelectedUser() {
+
+    if (!selectedUser) {
+        showMessage("Select a user first.", "error");
+        return;
+    }
+
+    const reason =
+        getModerationReason(
+            "banReason",
+            "ban this account"
+        );
+
+    if (!reason) {
+        return;
+    }
+
+    if (!confirm(
+        `Ban @${selectedUser.username}? This blocks the account from Lobby.`
+    )) {
+        return;
+    }
+
+    setModerationButtonsDisabled(true);
+
+    const { error } =
+    await lobbySupabase.rpc(
+        "founder_ban_user",
+        {
+            target_user_id:
+                selectedUser.id,
+
+            ban_reason:
+                reason
+        }
+    );
+
+    if (error) {
+
+        console.error(error);
+
+        showMessage(
+            error.message ||
+            "Lobby couldn't ban that account.",
+            "error"
+        );
+
+        setModerationButtonsDisabled(false);
+        return;
+    }
+
+    document.getElementById(
+        "banReason"
+    ).value = "";
+
+    await loadSelectedUserModeration();
+    renderSelectedUserModeration();
+
+    showMessage(
+        `@${selectedUser.username} has been banned ✓`,
+        "success"
+    );
+
+    setModerationButtonsDisabled(false);
+}
+
+
+async function unbanSelectedUser() {
+
+    if (!selectedUser) {
+        showMessage("Select a user first.", "error");
+        return;
+    }
+
+    if (!confirm(
+        `Unban @${selectedUser.username}?`
+    )) {
+        return;
+    }
+
+    setModerationButtonsDisabled(true);
+
+    const { error } =
+    await lobbySupabase.rpc(
+        "founder_unban_user",
+        {
+            target_user_id:
+                selectedUser.id
+        }
+    );
+
+    if (error) {
+
+        console.error(error);
+
+        showMessage(
+            error.message ||
+            "Lobby couldn't unban that account.",
+            "error"
+        );
+
+        setModerationButtonsDisabled(false);
+        return;
+    }
+
+    await loadSelectedUserModeration();
+    renderSelectedUserModeration();
+
+    showMessage(
+        `@${selectedUser.username} has been unbanned ✓`,
+        "success"
+    );
+
+    setModerationButtonsDisabled(false);
+}
+
+
+function setModerationButtonsDisabled(
+    disabled
+) {
+
+    document
+        .querySelectorAll(
+            ".moderation-button"
+        )
+        .forEach(
+            button => {
+                button.disabled = disabled;
+            }
+        );
+}
+
+
+/* ===============================
+   LOAD USER'S BADGES
+================================ */
+
+async function loadSelectedUserBadges() {
+
+
+    if (
+        !selectedUser
+    ) {
+
+        return;
+
+    }
+
+
+    const {
+
+        data,
+
+        error
+
+    } =
+
+    await lobbySupabase
+
+        .from(
+            "user_badges"
+        )
+
+        .select(`
+            badge_name,
+            awarded_at
+        `)
+
+        .eq(
+            "user_id",
+            selectedUser.id
+        )
+
+        .order(
+            "awarded_at",
+            {
+                ascending: true
+            }
+        );
+
+
+    if (
+        error
+    ) {
+
+        throw error;
+
+    }
+
+
+    selectedUserBadges =
+        (data || [])
+        .map(
+            row => {
+
+
+                const badge =
+                    badgeCatalogue.find(
+                        catalogueBadge =>
+                            catalogueBadge.name ===
+                            row.badge_name
+                    );
+
+
+                if (
+                    !badge
+                ) {
+
+                    return null;
+
+                }
+
+
+                return {
+
+                    ...badge,
+
+                    awarded_at:
+                        row.awarded_at
+
+                };
+
+            }
+        )
+        .filter(Boolean);
+
+}
+
+
+
+/* ===============================
+   RENDER FOUND USER
+================================ */
+
+function renderSelectedUser() {
+
+
+    if (
+        !selectedUser
+    ) {
+
+        return;
+
+    }
+
+
+    const displayName =
+        selectedUser.display_name ||
+        selectedUser.username;
+
+
+    const lobbyNumber =
+        String(
+            selectedUser.lobby_number ?? 0
+        )
+        .padStart(
+            6,
+            "0"
+        );
+
+
+    document
+        .getElementById(
+            "foundDisplayName"
+        )
+        .innerText =
+        displayName;
+
+
+    document
+        .getElementById(
+            "foundUsername"
+        )
+        .innerText =
+        "@" +
+        selectedUser.username;
+
+
+    document
+        .getElementById(
+            "foundLobbyNumber"
+        )
+        .innerText =
+        "Lobby #" +
+        lobbyNumber;
+
+
+    document
+        .getElementById(
+            "foundRole"
+        )
+        .innerText =
+        selectedUser.role ||
+        "member";
+
+
+    renderSelectedUserAvatar(
+        displayName
+    );
+
+
+    renderSelectedUserBadges();
+
+
+    document
+        .getElementById(
+            "userResult"
+        )
+        .classList
+        .add(
+            "visible"
+        );
+
+
+    document
+        .getElementById(
+            "manageArea"
+        )
+        .classList
+        .add(
+            "visible"
+        );
+
+}
+
+
+
+/* ===============================
+   USER AVATAR
+================================ */
+
+function renderSelectedUserAvatar(
+    displayName
+) {
+
+
+    const container =
+        document.getElementById(
+            "userAvatar"
+        );
+
+
+    container.innerHTML =
+        "";
+
+
+    if (
+        selectedUser.avatar_url
+    ) {
+
+
+        const image =
+            document.createElement(
+                "img"
+            );
+
+
+        image.src =
+            selectedUser.avatar_url;
+
+
+        image.alt =
+            "";
+
+
+        container.appendChild(
+            image
+        );
+
+
+        return;
+
+    }
+
+
+    const initial =
+        document.createElement(
+            "span"
+        );
+
+
+    initial.innerText =
+        displayName
+        .charAt(0)
+        .toUpperCase();
+
+
+    container.appendChild(
+        initial
+    );
+
+}
+
+
+
+/* ===============================
+   USER'S OWNED BADGES
+================================ */
+
+function renderSelectedUserBadges() {
+
+
+    const container =
+        document.getElementById(
+            "ownedBadges"
+        );
+
+
+    container.innerHTML =
+        "";
+
+
+    if (
+        selectedUserBadges.length === 0
+    ) {
+
+
+        const message =
+            document.createElement(
+                "div"
+            );
+
+
+        message.className =
+            "no-owned-badges";
+
+
+        message.innerText =
+            "This user has no badges yet.";
+
+
+        container.appendChild(
+            message
+        );
+
+
+        return;
+
+    }
+
+
+    selectedUserBadges.forEach(
+        badge => {
+
+
+            const element =
+                document.createElement(
+                    "div"
+                );
+
+
+            element.className =
+                "owned-badge";
+
+
+            element.innerHTML =
+                `
+                <span>
+                    ${escapeHTML(badge.icon)}
+                </span>
+
+                <span>
+                    ${escapeHTML(badge.name)}
+                </span>
+                `;
+
+
+            container.appendChild(
+                element
+            );
+
+        }
+    );
+
+}
+
+
+
+/* ===============================
+   HIDE USER RESULT
+================================ */
+
+function hideSelectedUser() {
+
+
+    selectedUser =
+        null;
+
+
+    selectedUserModeration =
+        null;
+
+
+    const moderationArea =
+        document.getElementById(
+            "moderationArea"
+        );
+
+
+    if (moderationArea) {
+        moderationArea.classList.remove(
+            "visible"
+        );
+    }
+
+
+    selectedUserBadges =
+        [];
+
+
+    selectedUserOverview =
+        null;
+
+
+    const overviewBox =
+        document.getElementById(
+            "userOverview"
+        );
+
+
+    if (overviewBox) {
+        overviewBox
+            .classList
+            .remove(
+                "visible"
+            );
+    }
+
+
+    document
+        .getElementById(
+            "userResult"
+        )
+        .classList
+        .remove(
+            "visible"
+        );
+
+
+    document
+        .getElementById(
+            "manageArea"
+        )
+        .classList
+        .remove(
+            "visible"
+        );
+
+}
+
+
+
+/* ===============================
+   AWARD BADGE
+================================ */
+
+async function awardBadge() {
+
+
+    if (
+        !selectedUser
+    ) {
+
+        showMessage(
+            "Find a user first.",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    const badge =
+        document
+        .getElementById(
+            "badgeSelect"
+        )
+        .value;
+
+
+    if (
+        !badge
+    ) {
+
+        showMessage(
+            "Select a badge first.",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    const alreadyOwned =
+        selectedUserBadges.some(
+            owned =>
+                owned.name ===
+                badge
+        );
+
+
+    if (
+        alreadyOwned
+    ) {
+
+        showMessage(
+            `@${selectedUser.username} already has the ${badge} badge.`,
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    setButtonsDisabled(
+        true
+    );
+
+
+    const {
+
+        error
+
+    } =
+
+    await lobbySupabase
+
+        .rpc(
+            "admin_award_badge",
+            {
+
+                target_username:
+                    selectedUser.username,
+
+                target_badge:
+                    badge
+
+            }
+        );
+
+
+    if (
+        error
+    ) {
+
+
+        setButtonsDisabled(
+            false
+        );
+
+
+        console.error(
+            error
+        );
+
+
+        showMessage(
+            error.message,
+            "error"
+        );
+
+
+        return;
+
+    }
+
+
+    try {
+
+
+        await loadSelectedUserBadges();
+
+
+        renderSelectedUserBadges();
+
+
+        showMessage(
+            `${badge} awarded to @${selectedUser.username} ✓`,
+            "success"
+        );
+
+
+    }
+
+    catch(error) {
+
+
+        console.error(
+            error
+        );
+
+
+        showMessage(
+            "Badge was awarded, but the badge list could not refresh.",
+            "error"
+        );
+
+    }
+
+
+    setButtonsDisabled(
+        false
+    );
+
+}
+
+
+
+/* ===============================
+   REMOVE BADGE
+================================ */
+
+async function removeBadge() {
+
+
+    if (
+        !selectedUser
+    ) {
+
+        showMessage(
+            "Find a user first.",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    const badge =
+        document
+        .getElementById(
+            "badgeSelect"
+        )
+        .value;
+
+
+    if (
+        !badge
+    ) {
+
+        showMessage(
+            "Select a badge first.",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    const ownsBadge =
+        selectedUserBadges.some(
+            owned =>
+                owned.name ===
+                badge
+        );
+
+
+    if (
+        !ownsBadge
+    ) {
+
+        showMessage(
+            `@${selectedUser.username} does not have the ${badge} badge.`,
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    const confirmed =
+        confirm(
+            `Remove ${badge} from @${selectedUser.username}?`
+        );
+
+
+    if (
+        !confirmed
+    ) {
+
+        return;
+
+    }
+
+
+    setButtonsDisabled(
+        true
+    );
+
+
+    const {
+
+        error
+
+    } =
+
+    await lobbySupabase
+
+        .rpc(
+            "admin_remove_badge",
+            {
+
+                target_username:
+                    selectedUser.username,
+
+                target_badge:
+                    badge
+
+            }
+        );
+
+
+    if (
+        error
+    ) {
+
+
+        setButtonsDisabled(
+            false
+        );
+
+
+        console.error(
+            error
+        );
+
+
+        showMessage(
+            error.message,
+            "error"
+        );
+
+
+        return;
+
+    }
+
+
+    try {
+
+
+        await loadSelectedUserBadges();
+
+
+        renderSelectedUserBadges();
+
+
+        showMessage(
+            `${badge} removed from @${selectedUser.username} ✓`,
+            "success"
+        );
+
+
+    }
+
+    catch(error) {
+
+
+        console.error(
+            error
+        );
+
+
+        showMessage(
+            "Badge was removed, but the badge list could not refresh.",
+            "error"
+        );
+
+    }
+
+
+    setButtonsDisabled(
+        false
+    );
+
+}
+
+
+
+/* ===============================
+   BUTTON STATE
+================================ */
+
+function setButtonsDisabled(
+    disabled
+) {
+
+
+    document
+        .getElementById(
+            "awardButton"
+        )
+        .disabled =
+        disabled;
+
+
+    document
+        .getElementById(
+            "removeButton"
+        )
+        .disabled =
+        disabled;
+
+}
+
+
+
+/* ===============================
+   MESSAGES
+================================ */
+
+function showMessage(
+    message,
+    type
+) {
+
+
+    const box =
+        document.getElementById(
+            "resultMessage"
+        );
+
+
+    box.className =
+        "result-message " +
+        type;
+
+
+    box.innerText =
+        message;
+
+}
+
+
+function clearMessage() {
+
+
+    const box =
+        document.getElementById(
+            "resultMessage"
+        );
+
+
+    box.className =
+        "result-message";
+
+
+    box.innerText =
+        "";
+
+}
+
+
+
+/* ===============================
+   HTML SAFETY
+================================ */
+
+function escapeHTML(
+    value
+) {
+
+
+    return String(
+        value ?? ""
+    )
+
+    .replaceAll(
+        "&",
+        "&amp;"
+    )
+
+    .replaceAll(
+        "<",
+        "&lt;"
+    )
+
+    .replaceAll(
+        ">",
+        "&gt;"
+    )
+
+    .replaceAll(
+        '"',
+        "&quot;"
+    )
+
+    .replaceAll(
+        "'",
+        "&#039;"
+    );
+
+}
+
+
+
+/* ===============================
+   HOTEL MANAGEMENT
+================================ */
+async function loadAdminHotels() {
+    const { data, error } = await lobbySupabase.from("hotels").select("id,name,slug,description,owner_user_id,logo_url,banner_url,status,map_x,map_y,website_url,discord_url,tags,created_at").order("name",{ascending:true});
+    if (error) { console.error(error); showHotelAdminMessage("Lobby couldn't load hotels.","error"); return; }
+    adminHotels = data || [];
+    renderHotelTagCatalogue();
+    renderAdminHotels();
+}
+
+function renderAdminHotels() {
+
+    populateExistingHotelStatusSelect();
+    populateHotelOwnerHotelSelect();
+
+    const box =
+        document.getElementById(
+            "hotelAdminList"
+        );
+
+    if (!box) {
+        return;
+    }
+
+    box.innerHTML =
+        "";
+
+    if (!adminHotels.length) {
+
+        box.innerHTML =
+            '<div style="color:#746d7d;font-size:10px;">No hotels have been added yet.</div>';
+
+        return;
+    }
+
+
+    adminHotels.forEach(
+        h => {
+
+            const row =
+                document.createElement(
+                    "div"
+                );
+
+            row.className =
+                "hotel-admin-row";
+
+
+            row.innerHTML = `
+                <div style="min-width:0;flex:1;">
+                    <strong>
+                        ${escapeHTML(h.name)}
+                    </strong>
+
+                    <span>
+                        ${escapeHTML(h.website_url || "No URL")}
+                        ·
+                        ${escapeHTML(formatAdminHotelStatus(h.status))}
+                        ·
+                        map ${Number(h.map_x)}, ${Number(h.map_y)}
+                    </span>
+
+                    <div class="hotel-admin-tags">
+                        ${
+                            (h.tags || [])
+                                .map(
+                                    tag =>
+                                        `<span class="hotel-admin-tag">${escapeHTML(formatHotelTagLabel(tag))}</span>`
+                                )
+                                .join("")
+                        }
+                    </div>
+                </div>
+
+                <div class="hotel-row-actions">
+
+                    <div
+                        class="hotel-quick-status"
+                        aria-label="Hotel status"
+                    >
+
+                        <button
+                            type="button"
+                            class="${h.status === "online" ? "active online" : ""}"
+                            title="Set Online"
+                            onclick="event.stopPropagation();quickSetHotelStatus(${Number(h.id)},'online')"
+                        >
+                            ●
+                        </button>
+
+                        <button
+                            type="button"
+                            class="${h.status === "maintenance" ? "active maintenance" : ""}"
+                            title="Set Maintenance"
+                            onclick="event.stopPropagation();quickSetHotelStatus(${Number(h.id)},'maintenance')"
+                        >
+                            ◐
+                        </button>
+
+                        <button
+                            type="button"
+                            class="${h.status === "offline" ? "active offline" : ""}"
+                            title="Set Offline"
+                            onclick="event.stopPropagation();quickSetHotelStatus(${Number(h.id)},'offline')"
+                        >
+                            ○
+                        </button>
+
+                    </div>
+
+                    <button
+                        type="button"
+                        onclick="editHotel(${Number(h.id)})"
+                    >
+                        Edit
+                    </button>
+
+                </div>
+            `;
+
+
+            box.appendChild(
+                row
+            );
+
+        }
+    );
+}
+
+
+
+function populateExistingHotelStatusSelect() {
+
+    const select =
+        document.getElementById(
+            "existingHotelStatusSelect"
+        );
+
+
+    if (!select) {
+        return;
+    }
+
+
+    const selectedValue =
+        select.value;
+
+
+    select.innerHTML =
+        `
+        <option value="">
+            Select an existing hotel
+        </option>
+        `;
+
+
+    adminHotels.forEach(
+        hotel => {
+
+            const option =
+                document.createElement(
+                    "option"
+                );
+
+
+            option.value =
+                String(
+                    hotel.id
+                );
+
+
+            option.textContent =
+                `${hotel.name} · ${formatAdminHotelStatus(hotel.status)}`;
+
+
+            select.appendChild(
+                option
+            );
+
+        }
+    );
+
+
+    if (
+        selectedValue &&
+        adminHotels.some(
+            hotel =>
+                String(hotel.id) ===
+                String(selectedValue)
+        )
+    ) {
+        select.value =
+            selectedValue;
+    }
+
+
+    renderExistingHotelStatusManager();
+}
+
+
+function getSelectedExistingHotel() {
+
+    const select =
+        document.getElementById(
+            "existingHotelStatusSelect"
+        );
+
+
+    if (
+        !select ||
+        !select.value
+    ) {
+        return null;
+    }
+
+
+    return (
+        adminHotels.find(
+            hotel =>
+                String(hotel.id) ===
+                String(select.value)
+        ) ||
+        null
+    );
+}
+
+
+function renderExistingHotelStatusManager() {
+
+    const panel =
+        document.getElementById(
+            "existingHotelStatusPanel"
+        );
+
+
+    if (!panel) {
+        return;
+    }
+
+
+    const hotel =
+        getSelectedExistingHotel();
+
+
+    if (!hotel) {
+
+        panel.style.display =
+            "none";
+
+        return;
+    }
+
+
+    panel.style.display =
+        "block";
+
+
+    document
+        .getElementById(
+            "existingHotelStatusName"
+        )
+        .innerText =
+        hotel.name;
+
+
+    document
+        .getElementById(
+            "existingHotelStatusText"
+        )
+        .innerText =
+        `Current status: ${formatAdminHotelStatus(hotel.status)}`;
+
+
+    const map = {
+        online:
+            "existingStatusOnline",
+
+        maintenance:
+            "existingStatusMaintenance",
+
+        offline:
+            "existingStatusOffline"
+    };
+
+
+    Object.entries(
+        map
+    )
+    .forEach(
+        ([status,id]) => {
+
+            const button =
+                document.getElementById(
+                    id
+                );
+
+
+            button.className =
+                "";
+
+
+            if (
+                hotel.status ===
+                status
+            ) {
+
+                button.classList.add(
+                    "active",
+                    status
+                );
+
+            }
+
+        }
+    );
+}
+
+
+async function setSelectedExistingHotelStatus(
+    status
+) {
+
+    const hotel =
+        getSelectedExistingHotel();
+
+
+    if (!hotel) {
+
+        showHotelAdminMessage(
+            "Select an existing hotel first.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    await quickSetHotelStatus(
+        hotel.id,
+        status
+    );
+
+
+    renderExistingHotelStatusManager();
+}
+
+function formatAdminHotelStatus(status) {
+
+    if (status === "maintenance") {
+        return "Maintenance";
+    }
+
+    if (status === "offline") {
+        return "Offline";
+    }
+
+    return "Online";
+}
+
+
+function setHotelFormStatus(status) {
+
+    if (
+        !["online","maintenance","offline"]
+            .includes(status)
+    ) {
+        return;
+    }
+
+    document
+        .getElementById(
+            "hotelStatusInput"
+        )
+        .value =
+        status;
+
+
+    document
+        .querySelectorAll(
+            ".hotel-status-option"
+        )
+        .forEach(
+            button => {
+
+                button.classList.toggle(
+                    "active",
+                    button.dataset.status ===
+                    status
+                );
+
+            }
+        );
+}
+
+
+async function quickSetHotelStatus(
+    hotelId,
+    status
+) {
+
+    const hotel =
+        adminHotels.find(
+            item =>
+                Number(item.id) ===
+                Number(hotelId)
+        );
+
+
+    if (!hotel) {
+        return;
+    }
+
+
+    if (
+        !["online","maintenance","offline"]
+            .includes(status)
+    ) {
+        return;
+    }
+
+
+    try {
+
+        const {
+            error
+        } =
+        await lobbySupabase.rpc(
+            "founder_update_hotel",
+            {
+                hotel_id:
+                    Number(hotel.id),
+
+                hotel_name:
+                    hotel.name,
+
+                hotel_slug:
+                    hotel.slug,
+
+                hotel_description:
+                    hotel.description ||
+                    null,
+
+                hotel_owner_user_id:
+                    hotel.owner_user_id ||
+                    null,
+
+                hotel_logo_url:
+                    hotel.logo_url ||
+                    null,
+
+                hotel_banner_url:
+                    hotel.banner_url ||
+                    null,
+
+                hotel_status:
+                    status,
+
+                hotel_map_x:
+                    Number(hotel.map_x),
+
+                hotel_map_y:
+                    Number(hotel.map_y),
+
+                hotel_website_url:
+                    hotel.website_url ||
+                    null,
+
+                hotel_discord_url:
+                    hotel.discord_url ||
+                    null
+            }
+        );
+
+
+        if (error) {
+            throw error;
+        }
+
+
+        hotel.status =
+            status;
+
+
+        renderAdminHotels();
+
+
+        showHotelAdminMessage(
+            `${hotel.name} is now ${formatAdminHotelStatus(status)} ✓`,
+            "success"
+        );
+
+    }
+
+    catch(error) {
+
+        console.error(
+            error
+        );
+
+        showHotelAdminMessage(
+            error.message ||
+            "Lobby couldn't update that hotel's status.",
+            "error"
+        );
+
+    }
+}
+
+
+function previewHotelImage(kind) {
+
+    const fileInput =
+        document.getElementById(
+            kind === "logo"
+            ? "hotelLogoFile"
+            : "hotelBannerFile"
+        );
+
+    const preview =
+        document.getElementById(
+            kind === "logo"
+            ? "hotelLogoPreview"
+            : "hotelBannerPreview"
+        );
+
+    const image =
+        document.getElementById(
+            kind === "logo"
+            ? "hotelLogoPreviewImage"
+            : "hotelBannerPreviewImage"
+        );
+
+    const removeButton =
+        document.getElementById(
+            kind === "logo"
+            ? "hotelLogoRemove"
+            : "hotelBannerRemove"
+        );
+
+
+    const file =
+        fileInput.files[0];
+
+
+    if (!file) {
+        return;
+    }
+
+
+    if (
+        !file.type.startsWith(
+            "image/"
+        )
+    ) {
+
+        alert(
+            "Please choose an image file."
+        );
+
+        fileInput.value =
+            "";
+
+        return;
+    }
+
+
+    if (
+        file.size >
+        8 * 1024 * 1024
+    ) {
+
+        alert(
+            "Hotel images must be 8 MB or smaller."
+        );
+
+        fileInput.value =
+            "";
+
+        return;
+    }
+
+
+    hotelImageRemoval[
+        kind
+    ] =
+        false;
+
+
+    image.src =
+        URL.createObjectURL(
+            file
+        );
+
+
+    preview.classList.add(
+        "visible"
+    );
+
+
+    removeButton.style.display =
+        "inline-block";
+}
+
+
+function removeHotelImage(kind) {
+
+    const hiddenInput =
+        document.getElementById(
+            kind === "logo"
+            ? "hotelLogoInput"
+            : "hotelBannerInput"
+        );
+
+    const fileInput =
+        document.getElementById(
+            kind === "logo"
+            ? "hotelLogoFile"
+            : "hotelBannerFile"
+        );
+
+    const preview =
+        document.getElementById(
+            kind === "logo"
+            ? "hotelLogoPreview"
+            : "hotelBannerPreview"
+        );
+
+    const image =
+        document.getElementById(
+            kind === "logo"
+            ? "hotelLogoPreviewImage"
+            : "hotelBannerPreviewImage"
+        );
+
+    const removeButton =
+        document.getElementById(
+            kind === "logo"
+            ? "hotelLogoRemove"
+            : "hotelBannerRemove"
+        );
+
+
+    hotelImageRemoval[
+        kind
+    ] =
+        true;
+
+
+    hiddenInput.value =
+        "";
+
+    fileInput.value =
+        "";
+
+    image.removeAttribute(
+        "src"
+    );
+
+    preview.classList.remove(
+        "visible"
+    );
+
+    removeButton.style.display =
+        "none";
+}
+
+
+function setHotelImagePreview(
+    kind,
+    url
+) {
+
+    const hiddenInput =
+        document.getElementById(
+            kind === "logo"
+            ? "hotelLogoInput"
+            : "hotelBannerInput"
+        );
+
+    const preview =
+        document.getElementById(
+            kind === "logo"
+            ? "hotelLogoPreview"
+            : "hotelBannerPreview"
+        );
+
+    const image =
+        document.getElementById(
+            kind === "logo"
+            ? "hotelLogoPreviewImage"
+            : "hotelBannerPreviewImage"
+        );
+
+    const removeButton =
+        document.getElementById(
+            kind === "logo"
+            ? "hotelLogoRemove"
+            : "hotelBannerRemove"
+        );
+
+
+    hiddenInput.value =
+        url ||
+        "";
+
+
+    if (url) {
+
+        image.src =
+            url;
+
+        preview.classList.add(
+            "visible"
+        );
+
+        removeButton.style.display =
+            "inline-block";
+
+    } else {
+
+        image.removeAttribute(
+            "src"
+        );
+
+        preview.classList.remove(
+            "visible"
+        );
+
+        removeButton.style.display =
+            "none";
+    }
+}
+
+
+async function uploadHotelImage(
+    kind,
+    slug
+) {
+
+    const fileInput =
+        document.getElementById(
+            kind === "logo"
+            ? "hotelLogoFile"
+            : "hotelBannerFile"
+        );
+
+    const file =
+        fileInput.files[0];
+
+
+    if (!file) {
+
+        if (
+            hotelImageRemoval[
+                kind
+            ]
+        ) {
+            return null;
+        }
+
+
+        return (
+            document.getElementById(
+                kind === "logo"
+                ? "hotelLogoInput"
+                : "hotelBannerInput"
+            ).value.trim() ||
+            null
+        );
+    }
+
+
+    const extension =
+        (
+            file.name
+                .split(".")
+                .pop() ||
+            "jpg"
+        )
+        .toLowerCase()
+        .replace(
+            /[^a-z0-9]/g,
+            ""
+        );
+
+
+    const path =
+        `${slug}/${kind}-${Date.now()}.${extension}`;
+
+
+    const {
+        error
+    } =
+    await lobbySupabase
+        .storage
+        .from(
+            "hotel_media"
+        )
+        .upload(
+            path,
+            file,
+            {
+                cacheControl:
+                    "3600",
+
+                upsert:
+                    false
+            }
+        );
+
+
+    if (error) {
+        throw error;
+    }
+
+
+    const {
+        data
+    } =
+    lobbySupabase
+        .storage
+        .from(
+            "hotel_media"
+        )
+        .getPublicUrl(
+            path
+        );
+
+
+    return (
+        data.publicUrl ||
+        null
+    );
+}
+
+
+function normaliseHotelSlug(value){ return String(value||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,""); }
+
+
+function normaliseHotelWebsiteURL(value) {
+
+    const cleaned =
+        String(
+            value || ""
+        )
+        .trim();
+
+
+    if (!cleaned) {
+        return null;
+    }
+
+
+    if (
+        /^https?:\/\//i
+            .test(cleaned)
+    ) {
+        return cleaned;
+    }
+
+
+    return (
+        "https://" +
+        cleaned
+    );
+}
+
+
+
+function cleanHotelTag(value) {
+    return String(value || "")
+        .trim()
+        .replace(/\s+/g, " ");
+}
+
+function hotelTagKey(value) {
+    return cleanHotelTag(value).toLowerCase();
+}
+
+function hotelTagDisplayLabel(tag) {
+    const cleaned = cleanHotelTag(tag);
+    const key = hotelTagKey(cleaned);
+
+    const fixedLabels = {
+        "roleplay":"Roleplay",
+        "chat/chill":"Chat/Chill",
+        "new furni":"New Furni",
+        "wired 2.0":"Wired 2.0",
+        "fashion updated":"Fashion Updated"
+    };
+
+    return fixedLabels[key] || cleaned;
+}
+
+function ensureHotelTagOption(tag, checked = false) {
+    const picker = document.getElementById("hotelTagPicker");
+    if (!picker) return null;
+
+    const cleaned = cleanHotelTag(tag);
+    const key = hotelTagKey(cleaned);
+    if (!cleaned) return null;
+
+    const fixedKeys = new Set([
+        "roleplay",
+        "chat/chill",
+        "new furni",
+        "wired 2.0",
+        "fashion updated"
+    ]);
+
+    const existing = Array.from(
+        picker.querySelectorAll("input[type='checkbox']")
+    ).find(input => hotelTagKey(input.value) === key);
+
+    if (existing) {
+        if (!fixedKeys.has(key)) {
+            existing.value = cleaned;
+            const span = existing.nextElementSibling;
+            if (span) span.textContent = cleaned;
+        }
+
+        if (checked) existing.checked = true;
+        return existing;
+    }
+
+    const label = document.createElement("label");
+    label.className = "hotel-tag-option";
+
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = cleaned;
+    input.checked = checked;
+
+    const span = document.createElement("span");
+    span.textContent = hotelTagDisplayLabel(cleaned);
+
+    label.appendChild(input);
+    label.appendChild(span);
+    picker.appendChild(label);
+
+    return input;
+}
+
+function addCustomHotelTag() {
+    const input = document.getElementById("customHotelTagInput");
+    if (!input) return;
+
+    const value = cleanHotelTag(input.value);
+
+    if (!value) {
+        showHotelAdminMessage("Type a tag name first.", "error");
+        return;
+    }
+
+    if (value.length > 40) {
+        showHotelAdminMessage("Hotel tags must be 40 characters or fewer.", "error");
+        return;
+    }
+
+    ensureHotelTagOption(value, true);
+    input.value = "";
+    clearHotelAdminMessage();
+}
+
+
+function getAllHotelTags() {
+    const byKey = new Map();
+
+    (adminHotels || []).forEach(hotel => {
+        (hotel.tags || []).forEach(tag => {
+            const cleaned = cleanHotelTag(tag);
+            const key = hotelTagKey(cleaned);
+
+            if (cleaned && !byKey.has(key)) {
+                byKey.set(key, cleaned);
+            }
+        });
+    });
+
+    return Array.from(byKey.values())
+        .sort((a, b) => a.localeCompare(b, undefined, { sensitivity:"base" }));
+}
+
+function renderHotelTagCatalogue() {
+    const picker = document.getElementById("hotelTagPicker");
+    if (!picker) return;
+
+    const selectedBefore = new Map();
+
+    picker
+        .querySelectorAll("input[type='checkbox']:checked")
+        .forEach(input => {
+            selectedBefore.set(hotelTagKey(input.value), cleanHotelTag(input.value));
+        });
+
+    picker.innerHTML = "";
+
+    getAllHotelTags().forEach(tag => {
+        ensureHotelTagOption(tag, selectedBefore.has(hotelTagKey(tag)));
+    });
+
+    // Keep any unsaved/custom selections currently in the form.
+    selectedBefore.forEach(tag => ensureHotelTagOption(tag, true));
+
+    renderHotelTagManager();
+}
+
+function getHotelTagUsageCount(tag) {
+    const key = hotelTagKey(tag);
+
+    return (adminHotels || []).reduce((count, hotel) => {
+        const usesTag = (hotel.tags || []).some(
+            hotelTag => hotelTagKey(hotelTag) === key
+        );
+
+        return count + (usesTag ? 1 : 0);
+    }, 0);
+}
+
+function renderHotelTagManager() {
+    const box = document.getElementById("hotelTagManagerList");
+    if (!box) return;
+
+    const tags = getAllHotelTags();
+
+    if (!tags.length) {
+        box.innerHTML =
+            '<div class="hotel-tag-manager-empty">No hotel tags exist yet.</div>';
+        return;
+    }
+
+    box.innerHTML = "";
+
+    tags.forEach(tag => {
+        const chip = document.createElement("div");
+        chip.className = "hotel-tag-manage-chip";
+
+        const label = document.createElement("span");
+        label.textContent = formatHotelTagLabel(tag);
+
+        const count = document.createElement("span");
+        count.className = "hotel-tag-manage-count";
+        const usage = getHotelTagUsageCount(tag);
+        count.textContent = `${usage} hotel${usage === 1 ? "" : "s"}`;
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "hotel-tag-delete-button";
+        remove.title = `Delete ${formatHotelTagLabel(tag)} everywhere`;
+        remove.setAttribute("aria-label", `Delete ${formatHotelTagLabel(tag)} tag`);
+        remove.textContent = "×";
+        remove.onclick = () => deleteHotelTagEverywhere(tag);
+
+        chip.appendChild(label);
+        chip.appendChild(count);
+        chip.appendChild(remove);
+        box.appendChild(chip);
+    });
+}
+
+async function deleteHotelTagEverywhere(tag) {
+    const cleaned = cleanHotelTag(tag);
+    if (!cleaned) return;
+
+    const usage = getHotelTagUsageCount(cleaned);
+
+    const confirmed = confirm(
+        `Delete the "${formatHotelTagLabel(cleaned)}" tag entirely?\n\n` +
+        `It will be removed from ${usage} hotel${usage === 1 ? "" : "s"} and disappear from their hotel pages.`
+    );
+
+    if (!confirmed) return;
+
+    const selectedBefore = getSelectedHotelTags()
+        .filter(selectedTag => hotelTagKey(selectedTag) !== hotelTagKey(cleaned));
+
+    clearHotelAdminMessage();
+
+    const { error } = await lobbySupabase.rpc(
+        "founder_delete_hotel_tag",
+        {
+            tag_to_delete: cleaned
+        }
+    );
+
+    if (error) {
+        console.error(error);
+        showHotelAdminMessage(
+            error.message || "Lobby couldn't delete that hotel tag.",
+            "error"
+        );
+        return;
+    }
+
+    await loadAdminHotels();
+    setSelectedHotelTags(selectedBefore);
+
+    showHotelAdminMessage(
+        `"${formatHotelTagLabel(cleaned)}" deleted from all hotels ✓`,
+        "success"
+    );
+}
+
+function getSelectedHotelTags() {
+    const seen = new Set();
+    const tags = [];
+
+    document
+        .querySelectorAll("#hotelTagPicker input[type='checkbox']:checked")
+        .forEach(input => {
+            const cleaned = cleanHotelTag(input.value);
+            const key = hotelTagKey(cleaned);
+
+            if (cleaned && !seen.has(key)) {
+                seen.add(key);
+                tags.push(cleaned);
+            }
+        });
+
+    return tags;
+}
+
+function setSelectedHotelTags(tags) {
+    const selected = Array.isArray(tags)
+        ? tags.map(cleanHotelTag).filter(Boolean)
+        : [];
+
+    selected.forEach(tag => ensureHotelTagOption(tag, true));
+
+    const selectedKeys = new Set(selected.map(hotelTagKey));
+
+    document
+        .querySelectorAll("#hotelTagPicker input[type='checkbox']")
+        .forEach(input => {
+            input.checked = selectedKeys.has(hotelTagKey(input.value));
+        });
+}
+
+function formatHotelTagLabel(tag) {
+    return hotelTagDisplayLabel(tag);
+}
+
+async function saveHotelTags(slug,tags) {
+    const { error } = await lobbySupabase.rpc(
+        "founder_set_hotel_tags",
+        {
+            hotel_slug: slug,
+            hotel_tags: tags
+        }
+    );
+    if (error) throw error;
+}
+
+
+function getHotelFormPayload(){
+
+    const name =
+        document
+            .getElementById(
+                "hotelNameInput"
+            )
+            .value
+            .trim();
+
+    /*
+        Slug is still required internally for hotel.html routing,
+        but it is generated automatically instead of being shown
+        as a Founder-facing form field.
+    */
+    const existingSlug =
+        document
+            .getElementById(
+                "hotelSlugInput"
+            )
+            .value
+            .trim();
+
+
+    const slug =
+        existingSlug ||
+        normaliseHotelSlug(
+            name
+        );
+
+    const mapX =
+        Number(
+            document
+                .getElementById(
+                    "hotelMapXInput"
+                )
+                .value
+        );
+
+    const mapY =
+        Number(
+            document
+                .getElementById(
+                    "hotelMapYInput"
+                )
+                .value
+        );
+
+
+    if (!name) {
+        throw new Error(
+            "Enter a hotel name."
+        );
+    }
+
+
+    if (!slug) {
+        throw new Error(
+            "Enter a valid hotel slug."
+        );
+    }
+
+
+    if (
+        !Number.isFinite(mapX) ||
+        mapX < 0 ||
+        mapX > 100 ||
+        !Number.isFinite(mapY) ||
+        mapY < 0 ||
+        mapY > 100
+    ) {
+        throw new Error(
+            "Map X and Y must be between 0 and 100."
+        );
+    }
+
+
+    return {
+        hotel_name:
+            name,
+
+        hotel_slug:
+            slug,
+
+        hotel_description:
+            document
+                .getElementById(
+                    "hotelDescriptionInput"
+                )
+                .value
+                .trim() ||
+            null,
+
+        hotel_owner_user_id:
+            null,
+
+        hotel_status:
+            document
+                .getElementById(
+                    "hotelStatusInput"
+                )
+                .value,
+
+        hotel_map_x:
+            mapX,
+
+        hotel_map_y:
+            mapY,
+
+        hotel_website_url:
+            normaliseHotelWebsiteURL(
+                document
+                    .getElementById(
+                        "hotelWebsiteInput"
+                    )
+                    .value
+            ),
+
+        hotel_discord_url:
+            document
+                .getElementById(
+                    "hotelDiscordInput"
+                )
+                .value
+                .trim() ||
+            null,
+
+        hotel_tags:
+            getSelectedHotelTags()
+    };
+}
+
+async function saveHotel(){
+
+    const btn =
+        document.getElementById(
+            "hotelSaveButton"
+        );
+
+
+    try {
+
+        const payload =
+            getHotelFormPayload();
+
+
+        const editId =
+            document
+                .getElementById(
+                    "hotelEditId"
+                )
+                .value;
+
+
+        btn.disabled =
+            true;
+
+
+        clearHotelAdminMessage();
+
+
+        btn.innerText =
+            "Uploading & saving...";
+
+
+        const [
+            logoUrl,
+            bannerUrl
+        ] =
+        await Promise.all([
+            uploadHotelImage(
+                "logo",
+                payload.hotel_slug
+            ),
+
+            uploadHotelImage(
+                "banner",
+                payload.hotel_slug
+            )
+        ]);
+
+
+        payload.hotel_logo_url =
+            logoUrl;
+
+        payload.hotel_banner_url =
+            bannerUrl;
+
+
+        const fn =
+            editId
+            ?
+            "founder_update_hotel"
+            :
+            "founder_create_hotel";
+
+
+        const {
+            hotel_tags,
+            ...hotelPayload
+        } =
+        payload;
+
+
+        const args =
+            editId
+            ?
+            {
+                hotel_id:
+                    Number(editId),
+
+                ...hotelPayload
+            }
+            :
+            hotelPayload;
+
+
+        const {
+            error
+        } =
+        await lobbySupabase.rpc(
+            fn,
+            args
+        );
+
+
+        if (error) {
+            throw error;
+        }
+
+
+        await saveHotelTags(
+            payload.hotel_slug,
+            hotel_tags
+        );
+
+
+        showHotelAdminMessage(
+            editId
+            ?
+            "Hotel updated ✓"
+            :
+            "Hotel added to Lobby ✓",
+            "success"
+        );
+
+
+        resetHotelForm(
+            false
+        );
+
+
+        await loadAdminHotels();
+
+    }
+
+    catch(error) {
+
+        console.error(
+            error
+        );
+
+
+        showHotelAdminMessage(
+            error.message ||
+            "Lobby couldn't save that hotel.",
+            "error"
+        );
+
+    }
+
+    finally {
+
+        btn.disabled =
+            false;
+
+
+        btn.innerText =
+            document
+                .getElementById(
+                    "hotelEditId"
+                )
+                .value
+            ?
+            "Save changes"
+            :
+            "Add hotel";
+
+    }
+}
+
+function editHotel(id){
+
+    const h =
+        adminHotels.find(
+            x =>
+                String(x.id) ===
+                String(id)
+        );
+
+
+    if (!h) {
+        return;
+    }
+
+
+    document
+        .getElementById(
+            "hotelEditId"
+        )
+        .value =
+        h.id;
+
+
+    document
+        .getElementById(
+            "hotelNameInput"
+        )
+        .value =
+        h.name ||
+        "";
+
+
+    document
+        .getElementById(
+            "hotelSlugInput"
+        )
+        .value =
+        h.slug ||
+        "";
+
+
+    document
+        .getElementById(
+            "hotelDescriptionInput"
+        )
+        .value =
+        h.description ||
+        "";
+
+    setSelectedHotelTags(
+        h.tags ||
+        []
+    );
+
+
+    
+
+
+    setHotelImagePreview(
+        "logo",
+        h.logo_url ||
+        ""
+    );
+
+
+    setHotelImagePreview(
+        "banner",
+        h.banner_url ||
+        ""
+    );
+
+
+    document
+        .getElementById(
+            "hotelLogoFile"
+        )
+        .value =
+        "";
+
+
+    document
+        .getElementById(
+            "hotelBannerFile"
+        )
+        .value =
+        "";
+
+
+    hotelImageRemoval =
+        {
+            logo:
+                false,
+
+            banner:
+                false
+        };
+
+
+    setHotelFormStatus(
+        h.status ||
+        "online"
+    );
+
+
+    document
+        .getElementById(
+            "hotelMapXInput"
+        )
+        .value =
+        h.map_x ??
+        50;
+
+
+    document
+        .getElementById(
+            "hotelMapYInput"
+        )
+        .value =
+        h.map_y ??
+        50;
+
+
+    document
+        .getElementById(
+            "hotelWebsiteInput"
+        )
+        .value =
+        h.website_url ||
+        "";
+
+
+    document
+        .getElementById(
+            "hotelDiscordInput"
+        )
+        .value =
+        h.discord_url ||
+        "";
+
+
+    document
+        .getElementById(
+            "hotelSaveButton"
+        )
+        .innerText =
+        "Save changes";
+
+
+    document
+        .getElementById(
+            "hotelDeleteButton"
+        )
+        .style
+        .display =
+        "inline-block";
+
+
+    document
+        .querySelector(
+            ".hotel-admin-card"
+        )
+        .scrollIntoView({
+            behavior:
+                "smooth",
+
+            block:
+                "start"
+        });
+}
+
+async function deleteHotel(){
+    const id=document.getElementById("hotelEditId").value; const h=adminHotels.find(x=>String(x.id)===String(id));
+    if(!id||!h)return; if(!confirm(`Remove ${h.name} from Lobby? Its hotel memberships will also be removed.`))return;
+    const {error}=await lobbySupabase.rpc("founder_delete_hotel",{hotel_id:Number(id)});
+    if(error){console.error(error);showHotelAdminMessage(error.message || "Lobby couldn't remove that hotel.","error");return;}
+    resetHotelForm(false); showHotelAdminMessage("Hotel removed ✓","success"); await loadAdminHotels();
+}
+
+function resetHotelForm(
+    clearMessage = true
+) {
+
+    setSelectedHotelTags(
+        []
+    );
+
+    const customTagInput = document.getElementById("customHotelTagInput");
+    if (customTagInput) customTagInput.value = "";
+
+
+    [
+        "hotelEditId",
+        "hotelNameInput",
+        "hotelSlugInput",
+        "hotelDescriptionInput",
+        "hotelLogoInput",
+        "hotelBannerInput",
+        "hotelWebsiteInput",
+        "hotelDiscordInput"
+    ]
+    .forEach(
+        id =>
+            document
+                .getElementById(
+                    id
+                )
+                .value =
+                ""
+    );
+
+
+    document
+        .getElementById(
+            "hotelLogoFile"
+        )
+        .value =
+        "";
+
+
+    document
+        .getElementById(
+            "hotelBannerFile"
+        )
+        .value =
+        "";
+
+
+    setHotelImagePreview(
+        "logo",
+        ""
+    );
+
+
+    setHotelImagePreview(
+        "banner",
+        ""
+    );
+
+
+    hotelImageRemoval =
+        {
+            logo:
+                false,
+
+            banner:
+                false
+        };
+
+
+    setHotelFormStatus(
+        "online"
+    );
+
+
+    document
+        .getElementById(
+            "hotelMapXInput"
+        )
+        .value =
+        50;
+
+
+    document
+        .getElementById(
+            "hotelMapYInput"
+        )
+        .value =
+        50;
+
+
+    document
+        .getElementById(
+            "hotelSaveButton"
+        )
+        .innerText =
+        "Add hotel";
+
+
+    document
+        .getElementById(
+            "hotelDeleteButton"
+        )
+        .style
+        .display =
+        "none";
+
+
+    if (
+        clearMessage
+    ) {
+        clearHotelAdminMessage();
+    }
+}
+
+function showHotelAdminMessage(message,type){const b=document.getElementById("hotelAdminMessage");if(!b)return;b.className="result-message "+type;b.innerText=message;}
+function clearHotelAdminMessage(){const b=document.getElementById("hotelAdminMessage");if(!b)return;b.className="result-message";b.innerText="";}
+
+
+/* ===============================
+   START
+================================ */
+
+checkAdminAccess();
+
+
+
+/* ===============================
+   MULTI HOTEL OWNER MANAGEMENT
+================================ */
+
+function populateHotelOwnerHotelSelect() {
+    const select = document.getElementById("hotelOwnerHotelSelect");
+    if (!select) return;
+
+    const previous = select.value;
+
+    select.innerHTML = `<option value="">Select a hotel</option>`;
+
+    adminHotels.forEach(hotel => {
+        const option = document.createElement("option");
+        option.value = hotel.id;
+        option.textContent = hotel.name;
+        select.appendChild(option);
+    });
+
+    if (previous && adminHotels.some(h => String(h.id) === String(previous))) {
+        select.value = previous;
+    }
+}
+
+function handleHotelOwnerUserSearch() {
+    const input = document.getElementById("hotelOwnerUserSearch");
+    const query = input.value.trim();
+
+    clearTimeout(hotelOwnerSearchTimer);
+    selectedHotelOwnerUser = null;
+    renderSelectedHotelOwnerUser();
+
+    if (!query) {
+        closeHotelOwnerSearchResults();
+        return;
+    }
+
+    hotelOwnerSearchTimer = setTimeout(() => searchHotelOwnerUsers(query), 220);
+}
+
+async function searchHotelOwnerUsers(rawQuery) {
+    const box = document.getElementById("hotelOwnerSearchResults");
+    const version = ++hotelOwnerSearchVersion;
+    const query = rawQuery.replace(/[(),]/g, "").trim();
+
+    if (!query) return;
+
+    box.classList.add("visible");
+    box.innerHTML = `<div class="hotel-owner-empty">Searching...</div>`;
+
+    const { data, error } = await lobbySupabase
+        .from("profiles")
+        .select("id,username,display_name,avatar_url,lobby_number")
+        .or(`username.ilike.%${query}%,display_name.ilike.%${query}%`)
+        .order("lobby_number", { ascending:true })
+        .limit(8);
+
+    if (version !== hotelOwnerSearchVersion) return;
+
+    if (error) {
+        console.error(error);
+        box.innerHTML = `<div class="hotel-owner-empty">Couldn't search Lobby users.</div>`;
+        return;
+    }
+
+    if (!data?.length) {
+        box.innerHTML = `<div class="hotel-owner-empty">No Lobby users found.</div>`;
+        return;
+    }
+
+    box.innerHTML = data.map((user, index) => {
+        const name = user.display_name || user.username || "Lobby user";
+        const avatar = user.avatar_url
+            ? `<img src="${escapeHTML(user.avatar_url)}" alt="">`
+            : escapeHTML(name.charAt(0).toUpperCase());
+
+        return `
+            <button class="hotel-owner-search-result" type="button" onclick="selectHotelOwnerSearchUser(${index})">
+                <div class="hotel-owner-search-avatar">${avatar}</div>
+                <div class="hotel-owner-search-copy">
+                    <strong>${escapeHTML(name)}</strong>
+                    <span>@${escapeHTML(user.username || "")}</span>
+                </div>
+            </button>
+        `;
+    }).join("");
+
+    box._results = data;
+}
+
+function selectHotelOwnerSearchUser(index) {
+    const box = document.getElementById("hotelOwnerSearchResults");
+    selectedHotelOwnerUser = box._results?.[index] || null;
+
+    if (selectedHotelOwnerUser) {
+        document.getElementById("hotelOwnerUserSearch").value =
+            selectedHotelOwnerUser.username || selectedHotelOwnerUser.display_name || "";
+    }
+
+    closeHotelOwnerSearchResults();
+    renderSelectedHotelOwnerUser();
+}
+
+function closeHotelOwnerSearchResults() {
+    const box = document.getElementById("hotelOwnerSearchResults");
+    if (!box) return;
+    box.classList.remove("visible");
+    box.innerHTML = "";
+    box._results = [];
+}
+
+function renderSelectedHotelOwnerUser() {
+    const box = document.getElementById("hotelOwnerSelectedUser");
+    const button = document.getElementById("assignHotelOwnerButton");
+    const hotelId = document.getElementById("hotelOwnerHotelSelect")?.value;
+
+    if (!box || !button) return;
+
+    if (!selectedHotelOwnerUser) {
+        box.classList.remove("visible");
+        box.innerHTML = "";
+        button.disabled = true;
+        return;
+    }
+
+    const name = selectedHotelOwnerUser.display_name || selectedHotelOwnerUser.username || "Lobby user";
+    box.innerHTML = `Selected: <strong>${escapeHTML(name)}</strong> · @${escapeHTML(selectedHotelOwnerUser.username || "")}`;
+    box.classList.add("visible");
+    button.disabled = !hotelId;
+}
+
+async function loadHotelOwnersForAdmin() {
+    selectedHotelOwnerUser = null;
+    document.getElementById("hotelOwnerUserSearch").value = "";
+    renderSelectedHotelOwnerUser();
+    closeHotelOwnerSearchResults();
+
+    const hotelId = document.getElementById("hotelOwnerHotelSelect").value;
+    const list = document.getElementById("hotelOwnerList");
+
+    if (!hotelId) {
+        list.innerHTML = `<div class="hotel-owner-empty">Select a hotel to view its owners.</div>`;
+        return;
+    }
+
+    list.innerHTML = `<div class="hotel-owner-empty">Loading owners...</div>`;
+
+    const { data, error } = await lobbySupabase
+        .from("hotel_owners")
+        .select(`
+            user_id,
+            profiles:user_id (
+                id,
+                username,
+                display_name,
+                avatar_url
+            )
+        `)
+        .eq("hotel_id", hotelId);
+
+    if (error) {
+        console.error(error);
+        list.innerHTML = `<div class="hotel-owner-empty">Couldn't load hotel owners.</div>`;
+        return;
+    }
+
+    if (!data?.length) {
+        list.innerHTML = `<div class="hotel-owner-empty">No owners assigned yet.</div>`;
+        return;
+    }
+
+    list.innerHTML = data.map(row => {
+        const user = row.profiles || {};
+        const name = user.display_name || user.username || "Lobby user";
+        const avatar = user.avatar_url
+            ? `<img src="${escapeHTML(user.avatar_url)}" alt="">`
+            : escapeHTML(name.charAt(0).toUpperCase());
+
+        return `
+            <div class="hotel-owner-row">
+                <div class="hotel-owner-row-avatar">${avatar}</div>
+                <div class="hotel-owner-row-copy">
+                    <strong>${escapeHTML(name)}</strong>
+                    <span>@${escapeHTML(user.username || "")}</span>
+                </div>
+                <button class="hotel-owner-remove" type="button" onclick="removeHotelOwner('${escapeJSAdminValue(row.user_id)}')">
+                    Remove
+                </button>
+            </div>
+        `;
+    }).join("");
+}
+
+async function assignSelectedHotelOwner() {
+    const hotelId = document.getElementById("hotelOwnerHotelSelect").value;
+    const button = document.getElementById("assignHotelOwnerButton");
+
+    if (!hotelId || !selectedHotelOwnerUser) return;
+
+    button.disabled = true;
+    button.textContent = "Assigning...";
+
+    const { error } = await lobbySupabase
+        .from("hotel_owners")
+        .insert({
+            hotel_id: hotelId,
+            user_id: selectedHotelOwnerUser.id
+        });
+
+    if (error) {
+        if (error.code === "23505") {
+            showHotelOwnerAdminMessage("That user is already an owner of this hotel.", "error");
+        } else {
+            console.error(error);
+            showHotelOwnerAdminMessage("Lobby couldn't assign this hotel owner.", "error");
+        }
+    } else {
+        showHotelOwnerAdminMessage("Hotel owner assigned.", "success");
+        selectedHotelOwnerUser = null;
+        document.getElementById("hotelOwnerUserSearch").value = "";
+        renderSelectedHotelOwnerUser();
+        await loadHotelOwnersForAdmin();
+    }
+
+    button.textContent = "Assign owner";
+    renderSelectedHotelOwnerUser();
+}
+
+async function removeHotelOwner(userId) {
+    const hotelId = document.getElementById("hotelOwnerHotelSelect").value;
+    if (!hotelId || !userId) return;
+
+    const { error } = await lobbySupabase
+        .from("hotel_owners")
+        .delete()
+        .eq("hotel_id", hotelId)
+        .eq("user_id", userId);
+
+    if (error) {
+        console.error(error);
+        showHotelOwnerAdminMessage("Lobby couldn't remove this hotel owner.", "error");
+        return;
+    }
+
+    showHotelOwnerAdminMessage("Hotel owner removed.", "success");
+    await loadHotelOwnersForAdmin();
+}
+
+function showHotelOwnerAdminMessage(message, type) {
+    const box = document.getElementById("hotelOwnerAdminMessage");
+    box.className = `result-message ${type}`;
+    box.textContent = message;
+}
+
+function escapeJSAdminValue(value) {
+    return String(value ?? "")
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'");
+}
+
+document.addEventListener("click", event => {
+    if (!event.target.closest(".hotel-owner-search-wrap")) {
+        closeHotelOwnerSearchResults();
+    }
+});
+
+
+</script>
+
+
+</body>
+
+</html>

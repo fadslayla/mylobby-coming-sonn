@@ -1,0 +1,6601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hotel Community | Lobby</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;font-family:Arial,Helvetica,sans-serif;color:#fff;background:#090712}
+.wrap{max-width:1050px;margin:auto;padding:28px}
+.back{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    margin-bottom:18px;
+    padding:9px 12px;
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:11px;
+    background:rgba(255,255,255,.035);
+    color:#a59dac;
+    font-size:11px;
+    font-weight:800;
+    transition:
+        background .16s ease,
+        border-color .16s ease,
+        color .16s ease,
+        transform .16s ease,
+        box-shadow .16s ease;
+}
+
+.back:hover{
+    color:#fff;
+    background:rgba(139,82,255,.11);
+    border-color:rgba(158,98,255,.20);
+    transform:translateX(-2px);
+    box-shadow:0 8px 24px rgba(0,0,0,.18);
+}
+
+.back:active{
+    transform:translateX(-1px) scale(.98);
+}
+.hero{position:relative;overflow:hidden;min-height:245px;padding:28px;border:1px solid rgba(255,255,255,.07);border-radius:22px;background:radial-gradient(circle at 75% 20%,rgba(64,196,230,.15),transparent 28%),linear-gradient(145deg,#151125,#0e0c17)}
+.hero:after{content:"";position:absolute;width:330px;height:330px;border-radius:50%;right:-90px;top:-120px;border:1px solid rgba(166,101,255,.15)}
+.logo{width:70px;height:70px;display:grid;place-items:center;border-radius:20px;background:linear-gradient(145deg,#754cff,#c44ed0,#2baed3);font-size:28px;font-weight:900}
+.hero h1{margin-top:18px;font-size:30px}
+.hero p{margin-top:8px;color:#91899d;font-size:11px}
+.hero-actions{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-top:14px;
+    flex-wrap:wrap;
+}
+
+.badge{
+    display:inline-flex;
+    align-items:center;
+    min-height:34px;
+    padding:0 12px;
+    border-radius:9px;
+    background:rgba(91,236,161,.08);
+    color:#73e4aa;
+    font-size:8px;
+    font-weight:900;
+}
+.tabs{
+    display:flex;
+    gap:6px;
+    margin:18px 0;
+    padding:4px;
+    width:fit-content;
+    max-width:100%;
+    overflow-x:auto;
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:12px;
+    background:#100e19;
+    scrollbar-width:none;
+}
+
+.tabs::-webkit-scrollbar{
+    display:none;
+}
+
+.tab{
+    border:1px solid transparent;
+    border-radius:8px;
+    padding:8px 11px;
+    background:transparent;
+    color:#7f778a;
+    font-size:9px;
+    font-weight:900;
+    transition:
+        color .15s ease,
+        background .15s ease,
+        border-color .15s ease,
+        transform .15s ease;
+}
+
+.tab:hover{
+    color:#ddd7e5;
+    background:rgba(255,255,255,.035);
+    border-color:rgba(255,255,255,.05);
+    transform:translateY(-1px);
+}
+
+.tab:active{
+    transform:translateY(0) scale(.98);
+}
+
+.tab.active{
+    color:#fff;
+    background:rgba(130,77,255,.15);
+    border-color:rgba(158,98,255,.16);
+}
+
+.hotel-tab-view{
+    display:none;
+}
+
+.hotel-tab-view.active{
+    display:block;
+}
+
+.hotel-tab-placeholder{
+    padding:18px;
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:16px;
+    background:#11101b;
+}
+
+.hotel-tab-placeholder h2{
+    font-size:14px;
+    margin-bottom:8px;
+}
+
+.hotel-tab-placeholder p{
+    color:#827a8c;
+    font-size:10px;
+    line-height:1.6;
+}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+#hotelTab-overview > .grid{margin-top:28px}
+.panel{padding:18px;border:1px solid rgba(255,255,255,.07);border-radius:16px;background:#11101b}
+.panel h2{font-size:14px;margin-bottom:10px}.panel p{color:#827a8c;font-size:10px;line-height:1.6}
+.member-placeholder{display:flex;gap:8px;margin-top:14px}
+.member{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#5f43ad,#a64ab8);display:grid;place-items:center;font-size:10px;font-weight:900}
+.notice{margin-top:14px;padding:12px;border-radius:11px;background:rgba(255,255,255,.025);color:#776f81;font-size:9px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.wrap{padding:14px}}
+
+.hotel-visit-link {
+    display:none;
+    align-items:center;
+    gap:7px;
+    min-height:34px;
+    width:fit-content;
+    margin:0;
+    padding:0 12px;
+    border-radius:9px;
+    border:1px solid rgba(139,82,255,.18);
+    background:rgba(139,82,255,.10);
+    color:#d9c8ff;
+    font-size:8px;
+    font-weight:900;
+    text-decoration:none;
+    transition:
+        background .16s ease,
+        border-color .16s ease,
+        transform .16s ease;
+}
+
+.hotel-visit-link:hover {
+    background:rgba(139,82,255,.17);
+    border-color:rgba(139,82,255,.28);
+    transform:translateY(-1px);
+}
+
+.hotel-visit-url {
+    display:inline;
+    margin:0;
+    color:#9b91a7;
+    font-size:8px;
+    font-weight:700;
+}
+
+.hotel-visit-arrow{
+    color:#756d80;
+}
+
+
+.full-members-list{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:10px;
+    margin-top:14px;
+}
+
+.full-member-card{
+    display:flex;
+    align-items:center;
+    gap:11px;
+    width:100%;
+    padding:11px;
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:13px;
+    background:rgba(255,255,255,.025);
+    color:#fff;
+    text-align:left;
+    transition:
+        background .15s ease,
+        border-color .15s ease,
+        transform .15s ease;
+}
+
+.full-member-card:hover{
+    background:rgba(139,82,255,.08);
+    border-color:rgba(158,98,255,.16);
+    transform:translateY(-1px);
+}
+
+.full-member-avatar{
+    width:42px;
+    height:42px;
+    flex:0 0 42px;
+    overflow:hidden;
+    display:grid;
+    place-items:center;
+    border-radius:13px;
+    background:linear-gradient(145deg,#5f43ad,#a64ab8);
+    font-size:12px;
+    font-weight:900;
+}
+
+.full-member-avatar img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.full-member-info{
+    min-width:0;
+}
+
+.full-member-name{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    font-size:10px;
+    font-weight:900;
+}
+
+.full-member-username{
+    margin-top:3px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    color:#827a8c;
+    font-size:9px;
+}
+
+.full-member-role{
+    margin-top:5px;
+    color:#9f83e9;
+    font-size:8px;
+    font-weight:800;
+}
+
+
+/* ===============================
+   HOTEL UPDATES — SOCIAL FEED
+================================ */
+.hotel-updates-section{
+    margin-top:16px;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.065);
+    border-radius:18px;
+    background:rgba(255,255,255,.018);
+}
+
+.hotel-updates-heading{
+    padding:14px 16px;
+    border-bottom:1px solid rgba(255,255,255,.055);
+    color:#f0ebf5;
+    font-size:12px;
+    font-weight:900;
+}
+
+.hotel-post-composer{
+    display:none;
+    padding:14px 16px 12px;
+    border-bottom:1px solid rgba(255,255,255,.055);
+    background:linear-gradient(180deg,rgba(139,82,255,.035),rgba(139,82,255,.01));
+}
+
+.hotel-post-composer-main{
+    display:grid;
+    grid-template-columns:42px minmax(0,1fr);
+    gap:11px;
+}
+
+.hotel-post-composer-logo{
+    width:42px;
+    height:42px;
+    overflow:hidden;
+    display:grid;
+    place-items:center;
+    border-radius:12px;
+    background:linear-gradient(145deg,#6d49d8,#b64fdb 58%,#267da8);
+    color:white;
+    font-size:14px;
+    font-weight:900;
+}
+
+.hotel-post-composer-logo img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.hotel-post-composer-body{
+    min-width:0;
+}
+
+.hotel-post-composer textarea{
+    width:100%;
+    min-height:54px;
+    resize:none;
+    border:0;
+    padding:4px 0 8px;
+    outline:none;
+    background:transparent;
+    color:#f2edf7;
+    font-size:13px;
+    line-height:1.55;
+}
+
+.hotel-post-composer textarea::placeholder{
+    color:#756e7d;
+}
+
+.hotel-post-image-preview{
+    display:none;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:6px;
+    margin:5px 0 10px;
+    max-width:520px;
+}
+
+.hotel-post-image-preview.visible{
+    display:grid;
+}
+
+.hotel-post-preview-item{
+    position:relative;
+    aspect-ratio:1.45;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:10px;
+    background:#090811;
+}
+
+.hotel-post-preview-item img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.hotel-post-preview-remove{
+    position:absolute;
+    top:5px;
+    right:5px;
+    width:22px;
+    height:22px;
+    display:grid;
+    place-items:center;
+    border:1px solid rgba(255,255,255,.10);
+    border-radius:7px;
+    background:rgba(8,7,14,.82);
+    color:#ddd5e5;
+    font-size:10px;
+    font-weight:900;
+}
+
+.hotel-post-composer-footer{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    padding-top:8px;
+    border-top:1px solid rgba(255,255,255,.045);
+}
+
+.hotel-post-media-button{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    border:1px solid rgba(255,255,255,.05);
+    border-radius:9px;
+    padding:7px 9px;
+    background:rgba(255,255,255,.025);
+    color:#a98ae9;
+    font-size:8px;
+    font-weight:900;
+}
+
+.hotel-post-media-button:hover{
+    background:rgba(139,82,255,.08);
+    color:#d3beff;
+}
+
+.hotel-post-media-input{
+    display:none;
+}
+
+.hotel-post-status{
+    flex:1;
+    min-width:0;
+    color:#7e7688;
+    font-size:8px;
+}
+
+.hotel-post-submit{
+    border:0;
+    border-radius:999px;
+    padding:8px 13px;
+    background:linear-gradient(90deg,#754cff,#ad4dff);
+    color:white;
+    font-size:8px;
+    font-weight:900;
+}
+
+.hotel-post-submit:disabled{
+    opacity:.55;
+    cursor:not-allowed;
+}
+
+
+.hotel-post-list{
+    display:block;
+}
+
+.hotel-post-card{
+    padding:15px 16px 13px;
+    border-bottom:1px solid rgba(255,255,255,.055);
+    background:transparent;
+    transition:background .14s ease;
+}
+
+.hotel-post-card:last-child{
+    border-bottom:0;
+}
+
+.hotel-post-card:hover{
+    background:rgba(255,255,255,.012);
+}
+
+.hotel-post-topline{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-width:0;
+}
+
+.hotel-post-avatar{
+    width:40px;
+    height:40px;
+    flex:0 0 40px;
+    overflow:hidden;
+    display:grid;
+    place-items:center;
+    border-radius:11px;
+    background:linear-gradient(145deg,#6d49d8,#b64fdb 58%,#267da8);
+    color:white;
+    font-size:13px;
+    font-weight:900;
+}
+
+.hotel-post-avatar img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.hotel-post-identity{
+    min-width:0;
+    flex:1;
+}
+
+.hotel-post-header{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    min-width:0;
+}
+
+.hotel-post-hotel-name{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    color:#f1edf5;
+    font-size:10px;
+    font-weight:900;
+}
+
+.hotel-post-time{
+    color:#6e6777;
+    font-size:8px;
+}
+
+.hotel-post-menu{
+    margin-left:auto;
+    border:0;
+    border-radius:8px;
+    padding:5px 7px;
+    background:transparent;
+    color:#716a7a;
+    font-size:14px;
+    line-height:1;
+}
+
+.hotel-post-menu:hover{
+    background:rgba(255,255,255,.04);
+    color:#b9b1c3;
+}
+
+/* The actual update sits in a defined card/banner and ALWAYS starts left */
+.hotel-post-content-banner{
+    margin-top:10px;
+    padding:11px 12px;
+    border:1px solid rgba(255,255,255,.055);
+    border-radius:12px;
+    background:linear-gradient(
+        135deg,
+        rgba(255,255,255,.035),
+        rgba(139,82,255,.025)
+    );
+    text-align:left;
+}
+
+.hotel-post-text{
+    margin:0;
+    padding:0;
+    color:#e4dee9;
+    font-size:10px;
+    line-height:1.58;
+    text-align:left;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+}
+
+/* Small, restrained photo grid */
+.hotel-post-media{
+    display:grid;
+    gap:5px;
+    margin-top:9px;
+}
+
+.hotel-post-media.count-1{
+    grid-template-columns:190px;
+}
+
+.hotel-post-media.count-2{
+    grid-template-columns:repeat(2,155px);
+}
+
+.hotel-post-media.count-3{
+    grid-template-columns:repeat(3,135px);
+}
+
+.hotel-post-media img{
+    width:100%;
+    height:105px;
+    object-fit:cover;
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:10px;
+    background:#090811;
+    cursor:zoom-in;
+    transition:transform .14s ease,border-color .14s ease;
+}
+
+.hotel-post-media img:hover{
+    transform:translateY(-1px);
+    border-color:rgba(158,98,255,.24);
+}
+
+/* Modern action row */
+.hotel-post-actions{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    margin-top:9px;
+    padding-top:8px;
+    border-top:1px solid rgba(255,255,255,.04);
+}
+
+.hotel-post-action{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    border:0;
+    border-radius:999px;
+    padding:6px 9px;
+    background:transparent;
+    color:#777080;
+    font-size:8px;
+    font-weight:850;
+}
+
+.hotel-post-action:hover{
+    background:rgba(139,82,255,.07);
+    color:#c2a7f5;
+}
+
+.hotel-post-action.liked{
+    background:rgba(255,86,145,.075);
+    color:#ff7eac;
+}
+
+.hotel-post-action-icon{
+    font-size:12px;
+    line-height:1;
+}
+
+.hotel-post-delete{
+    display:none;
+    margin-left:auto;
+    border:0;
+    border-radius:8px;
+    padding:6px 8px;
+    background:transparent;
+    color:#976375;
+    font-size:8px;
+    font-weight:900;
+}
+
+.hotel-post-delete:hover{
+    color:#ff9bb4;
+    background:rgba(255,82,120,.06);
+}
+
+/* Comments */
+.hotel-post-comments{
+    display:none;
+    margin-top:9px;
+    padding-top:10px;
+    border-top:1px solid rgba(255,255,255,.045);
+}
+
+.hotel-post-comments.open{
+    display:block;
+}
+
+.hotel-comment-composer{
+    display:grid;
+    grid-template-columns:30px minmax(0,1fr) auto;
+    gap:8px;
+    align-items:center;
+}
+
+.hotel-comment-avatar{
+    width:30px;
+    height:30px;
+    overflow:hidden;
+    display:grid;
+    place-items:center;
+    border-radius:9px;
+    background:linear-gradient(145deg,#6548c4,#a44ed2 58%,#267ca2);
+    color:#fff;
+    font-size:9px;
+    font-weight:900;
+}
+
+.hotel-comment-avatar img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.hotel-comment-input{
+    width:100%;
+    border:1px solid rgba(255,255,255,.065);
+    border-radius:999px;
+    padding:8px 11px;
+    outline:none;
+    background:rgba(255,255,255,.025);
+    color:#eee9f4;
+    font-size:9px;
+}
+
+.hotel-comment-input:focus{
+    border-color:rgba(158,98,255,.23);
+    background:rgba(139,82,255,.035);
+}
+
+.hotel-comment-submit{
+    border:0;
+    border-radius:999px;
+    padding:8px 10px;
+    background:rgba(139,82,255,.12);
+    color:#cbb5f7;
+    font-size:8px;
+    font-weight:900;
+}
+
+.hotel-comment-list{
+    display:grid;
+    gap:8px;
+    margin-top:10px;
+}
+
+.hotel-comment{
+    display:grid;
+    grid-template-columns:30px minmax(0,1fr);
+    gap:8px;
+}
+
+.hotel-comment-bubble{
+    min-width:0;
+    padding:8px 10px;
+    border:1px solid rgba(255,255,255,.045);
+    border-radius:11px;
+    background:rgba(255,255,255,.022);
+}
+
+.hotel-comment-head{
+    display:flex;
+    align-items:center;
+    gap:5px;
+}
+
+.hotel-comment-name{
+    color:#dcd5e3;
+    font-size:8px;
+    font-weight:900;
+}
+
+.hotel-comment-username,
+.hotel-comment-time{
+    color:#6f6878;
+    font-size:7px;
+}
+
+.hotel-comment-text{
+    margin-top:4px;
+    color:#bdb6c6;
+    font-size:8px;
+    line-height:1.45;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+}
+
+.hotel-comment-empty{
+    color:#6f6878;
+    font-size:8px;
+    padding:2px 0 0 38px;
+}
+
+.hotel-post-empty{
+    padding:20px 16px;
+    color:#746d7d;
+    font-size:9px;
+}
+
+@media(max-width:650px){
+    .hotel-post-media.count-1,
+    .hotel-post-media.count-2,
+    .hotel-post-media.count-3{
+        grid-template-columns:repeat(auto-fit,minmax(100px,1fr));
+    }
+}
+
+/* Showcase-inspired banner viewer */
+.hotel-image-lightbox{
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:5000;
+    align-items:center;
+    justify-content:center;
+    padding:28px;
+    background:rgba(4,3,9,.90);
+    backdrop-filter:blur(12px);
+}
+
+.hotel-image-lightbox.open{
+    display:flex;
+}
+
+.hotel-image-viewer{
+    width:min(920px,94vw);
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:18px;
+    background:#0d0c13;
+    box-shadow:0 28px 90px rgba(0,0,0,.55);
+}
+
+.hotel-image-banner{
+    position:relative;
+    width:100%;
+    height:min(64vh,580px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#090811;
+}
+
+.hotel-image-banner img{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+}
+
+.hotel-image-viewer-footer{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:12px 14px;
+    border-top:1px solid rgba(255,255,255,.055);
+}
+
+.hotel-image-viewer-copy strong{
+    display:block;
+    color:#eee9f4;
+    font-size:10px;
+}
+
+.hotel-image-viewer-copy span{
+    display:block;
+    margin-top:3px;
+    color:#777080;
+    font-size:8px;
+}
+
+.hotel-image-viewer-count{
+    color:#777080;
+    font-size:8px;
+}
+
+.hotel-image-lightbox-close{
+    position:absolute;
+    top:20px;
+    right:22px;
+    width:39px;
+    height:39px;
+    display:grid;
+    place-items:center;
+    border:1px solid rgba(255,255,255,.10);
+    border-radius:12px;
+    background:#111019;
+    color:white;
+    font-size:18px;
+}
+
+.hotel-image-nav{
+    position:absolute;
+    top:50%;
+    transform:translateY(-50%);
+    width:38px;
+    height:38px;
+    display:none;
+    place-items:center;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:50%;
+    background:rgba(17,16,25,.86);
+    color:white;
+    font-size:18px;
+}
+
+.hotel-image-nav.visible{
+    display:grid;
+}
+
+.hotel-image-nav.prev{left:14px}
+.hotel-image-nav.next{right:14px}
+
+
+/* =========================================================
+   HOTEL UPDATES — EXACT HOME FEED VISUAL STRUCTURE
+   The only identity change is avatar => hotel logo.
+========================================================= */
+
+#hotelPostList {
+    display:block;
+}
+
+#hotelPostList .hotel-home-post {
+    margin:0 18px 18px;
+    padding:18px;
+    background:#11101b;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:18px;
+    text-align:left;
+}
+
+/* EXACTLY like Home's .post-header */
+#hotelPostList .hotel-home-post-header {
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+/* EXACTLY like Home's .avatar */
+#hotelPostList .hotel-home-avatar {
+    width:44px;
+    height:44px;
+    flex-shrink:0;
+    position:relative;
+    overflow:hidden;
+    display:grid;
+    place-items:center;
+    border-radius:14px;
+    font-weight:900;
+    background:linear-gradient(135deg,#824cff,#d45fff,#2ac8e6);
+}
+
+#hotelPostList .hotel-home-avatar img {
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+#hotelPostList .hotel-home-user {
+    flex:1;
+    min-width:0;
+}
+
+#hotelPostList .hotel-home-user strong {
+    display:block;
+    font-size:15px;
+    color:#fff;
+}
+
+#hotelPostList .hotel-home-username {
+    color:#827b91;
+    font-size:13px;
+    margin-top:2px;
+}
+
+#hotelPostList .hotel-home-tag {
+    display:inline-block;
+    margin-top:5px;
+    padding:4px 8px;
+    border-radius:999px;
+    background:rgba(134,83,255,.13);
+    color:#c6aaff;
+    font-size:11px;
+}
+
+/* IMPORTANT:
+   This is a SIBLING of the header, exactly like home.html.
+   Therefore text begins at the LEFT EDGE of the card,
+   not under/after the avatar. */
+#hotelPostList .hotel-home-content {
+    margin:16px 0 15px;
+    line-height:1.55;
+    color:#ded9e7;
+    font-size:15px;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+    text-align:left;
+    width:100%;
+}
+
+/* small media grid, then Showcase-style viewer when clicked */
+#hotelPostList .hotel-home-media {
+    display:grid;
+    gap:5px;
+    margin:2px 0 16px;
+    max-width:520px;
+}
+
+#hotelPostList .hotel-home-media.count-1 {
+    grid-template-columns:220px;
+}
+
+#hotelPostList .hotel-home-media.count-2 {
+    grid-template-columns:repeat(2,190px);
+}
+
+#hotelPostList .hotel-home-media.count-3 {
+    grid-template-columns:repeat(3,160px);
+}
+
+#hotelPostList .hotel-home-media img {
+    width:100%;
+    height:125px;
+    display:block;
+    object-fit:cover;
+    border-radius:12px;
+    border:1px solid rgba(255,255,255,.075);
+    background:#0b0912;
+    cursor:zoom-in;
+    transition:opacity .16s ease,transform .16s ease;
+}
+
+#hotelPostList .hotel-home-media img:hover {
+    opacity:.94;
+}
+
+/* EXACT Home action spacing */
+#hotelPostList .hotel-home-actions {
+    display:flex;
+    align-items:center;
+    gap:25px;
+    min-height:28px;
+}
+
+#hotelPostList .hotel-home-action {
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    border:0;
+    padding:4px 2px;
+    background:transparent;
+    color:#716b7d;
+    font-size:11px;
+    transition:color .16s ease,transform .16s ease;
+}
+
+#hotelPostList .hotel-home-action:hover {
+    color:#c8c1d0;
+}
+
+#hotelPostList .hotel-home-action.like:hover,
+#hotelPostList .hotel-home-action.like.liked {
+    color:#ff5f94;
+}
+
+#hotelPostList .hotel-home-action.comment:hover,
+#hotelPostList .hotel-home-action.comment.open {
+    color:#b58cff;
+}
+
+#hotelPostList .hotel-home-icon {
+    width:18px;
+    height:18px;
+    display:block;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:1.7;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+}
+
+#hotelPostList .hotel-home-action.like.liked .hotel-home-icon {
+    fill:currentColor;
+}
+
+#hotelPostList .hotel-home-delete {
+    margin-left:auto;
+    border:0;
+    padding:4px 2px;
+    background:transparent;
+    color:#716b7d;
+    font-size:10px;
+}
+
+#hotelPostList .hotel-home-delete:hover {
+    color:#ff8ca8;
+}
+
+/* Home-style comments */
+#hotelPostList .hotel-post-comments {
+    display:none;
+    margin-top:18px;
+    padding-top:18px;
+    border-top:1px solid rgba(255,255,255,.055);
+}
+
+#hotelPostList .hotel-post-comments.open {
+    display:block;
+}
+
+#hotelPostList .hotel-comment-composer {
+    display:flex;
+    align-items:center;
+    gap:11px;
+    margin-top:3px;
+}
+
+#hotelPostList .hotel-comment-avatar {
+    width:38px;
+    height:38px;
+    flex-shrink:0;
+    position:relative;
+    overflow:hidden;
+    display:grid;
+    place-items:center;
+    border-radius:12px;
+    background:linear-gradient(145deg,#7b4cff,#d64fff,#34d2ef);
+    font-size:12px;
+    font-weight:900;
+}
+
+#hotelPostList .hotel-comment-avatar img {
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+#hotelPostList .hotel-comment-input {
+    flex:1;
+    min-width:0;
+    min-height:44px;
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:15px;
+    padding:5px 14px;
+    outline:none;
+    background:rgba(255,255,255,.04);
+    color:#fff;
+    font-size:12px;
+}
+
+#hotelPostList .hotel-comment-input:focus {
+    border-color:rgba(158,98,255,.28);
+    background:rgba(255,255,255,.05);
+}
+
+#hotelPostList .hotel-comment-submit {
+    min-width:48px;
+    border:0;
+    border-radius:11px;
+    padding:9px 12px;
+    color:#d3bdff;
+    background:rgba(139,82,255,.16);
+    font-size:10px;
+    font-weight:900;
+}
+
+#hotelPostList .hotel-comment-list {
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    max-height:320px;
+    overflow-y:auto;
+    margin-top:12px;
+    scrollbar-width:none;
+}
+
+#hotelPostList .hotel-comment-list::-webkit-scrollbar {
+    display:none;
+}
+
+#hotelPostList .hotel-comment {
+    display:block;
+}
+
+#hotelPostList .hotel-comment-bubble {
+    width:100%;
+    min-width:0;
+    position:relative;
+    display:grid;
+    grid-template-columns:38px minmax(0,1fr);
+    column-gap:11px;
+    padding:11px 13px 12px;
+    border-radius:14px;
+    background:rgba(255,255,255,.037);
+    border:1px solid rgba(255,255,255,.055);
+}
+
+#hotelPostList .hotel-comment .hotel-comment-avatar {
+    grid-column:1;
+    grid-row:1 / span 2;
+}
+
+#hotelPostList .hotel-comment-head {
+    grid-column:2;
+    display:flex;
+    align-items:center;
+    gap:7px;
+    min-height:17px;
+}
+
+#hotelPostList .hotel-comment-name {
+    font-size:12px;
+    font-weight:900;
+    color:#f1edf5;
+}
+
+#hotelPostList .hotel-comment-username,
+#hotelPostList .hotel-comment-time {
+    color:#696271;
+    font-size:9px;
+}
+
+#hotelPostList .hotel-comment-text {
+    grid-column:2;
+    margin-top:6px;
+    color:#cfc9d7;
+    font-size:13px;
+    line-height:1.5;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+}
+
+/* Composer on hotel Overview gets the Home composer treatment too */
+#hotelPostComposer {
+    margin:18px;
+    padding:18px;
+    background:#11101b;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:18px;
+}
+
+#hotelPostComposer .hotel-post-composer-main {
+    display:flex;
+    gap:12px;
+}
+
+#hotelPostComposer .hotel-post-composer-logo {
+    width:44px;
+    height:44px;
+    flex-shrink:0;
+    position:relative;
+    overflow:hidden;
+    display:grid;
+    place-items:center;
+    border-radius:14px;
+    background:linear-gradient(135deg,#824cff,#d45fff,#2ac8e6);
+}
+
+#hotelPostComposer .hotel-post-composer-logo img {
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+#hotelPostComposer .hotel-post-composer-body {
+    flex:1;
+    min-width:0;
+}
+
+#hotelPostComposer textarea {
+    width:100%;
+    min-height:80px;
+    resize:none;
+    border:0;
+    outline:0;
+    background:transparent;
+    color:white;
+    font-size:15px;
+    text-align:left;
+}
+
+#hotelPostComposer textarea::placeholder {
+    color:#726d7e;
+}
+
+#hotelPostComposer .hotel-post-composer-footer {
+    margin-top:12px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+}
+
+#hotelPostComposer .hotel-post-media-button {
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    border:0;
+    border-radius:10px;
+    padding:8px 10px;
+    background:rgba(139,82,255,.10);
+    color:#bca6e9;
+    font-size:11px;
+    font-weight:800;
+}
+
+#hotelPostComposer .hotel-post-submit {
+    border:0;
+    padding:10px 18px;
+    border-radius:12px;
+    color:white;
+    font-weight:800;
+    background:linear-gradient(90deg,#7950ff,#c552ff);
+}
+
+@media(max-width:700px) {
+    #hotelPostList .hotel-home-media.count-1,
+    #hotelPostList .hotel-home-media.count-2,
+    #hotelPostList .hotel-home-media.count-3 {
+        grid-template-columns:repeat(auto-fit,minmax(110px,1fr));
+        max-width:100%;
+    }
+
+    #hotelPostList .hotel-home-media img {
+        height:115px;
+    }
+}
+
+
+/* =========================================================
+   HOTEL UPDATE INNER TEXT BANNER
+========================================================= */
+#hotelPostList .hotel-home-content-banner{
+    display:block !important;
+    width:100% !important;
+    margin:16px 0 15px !important;
+    padding:12px 14px !important;
+    border:1px solid rgba(255,255,255,.06) !important;
+    border-radius:14px !important;
+    background:rgba(255,255,255,.028) !important;
+    text-align:left !important;
+    box-sizing:border-box !important;
+}
+
+#hotelPostList .hotel-home-content{
+    display:block !important;
+    width:100% !important;
+    margin:0 !important;
+    padding:0 !important;
+    text-align:left !important;
+    justify-content:flex-start !important;
+    align-items:flex-start !important;
+    color:#ded9e7 !important;
+    font-size:15px !important;
+    line-height:1.55 !important;
+    white-space:pre-wrap !important;
+    overflow-wrap:anywhere !important;
+}
+
+
+/* ===============================
+   HOTEL STATUS UPDATE
+================================ */
+.hotel-status-section{
+    margin-top:16px;
+    padding:18px;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:18px;
+    background:#11101b;
+}
+
+.hotel-status-section-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    margin-bottom:14px;
+}
+
+.hotel-status-section-head h2{
+    margin:0;
+    font-size:14px;
+}
+
+.hotel-status-section-head p{
+    margin-top:4px;
+    color:#777080;
+    font-size:9px;
+}
+
+.hotel-status-edit-button{
+    display:none;
+    border:1px solid rgba(158,98,255,.16);
+    border-radius:10px;
+    padding:8px 10px;
+    background:rgba(139,82,255,.10);
+    color:#d4c1fb;
+    font-size:8px;
+    font-weight:900;
+}
+
+.hotel-status-edit-button:hover{
+    color:white;
+    background:rgba(139,82,255,.18);
+}
+
+.hotel-status-card{
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.065);
+    border-radius:16px;
+    background:#0d0c14;
+}
+
+.hotel-status-card-head{
+    display:flex;
+    align-items:center;
+    gap:11px;
+    padding:13px 14px;
+    border-bottom:1px solid rgba(255,255,255,.05);
+}
+
+.hotel-status-logo{
+    width:42px;
+    height:42px;
+    flex:0 0 42px;
+    overflow:hidden;
+    display:grid;
+    place-items:center;
+    border-radius:12px;
+    background:linear-gradient(145deg,#6e48d7,#b14cd7 58%,#247ca5);
+    color:white;
+    font-size:13px;
+    font-weight:900;
+}
+
+.hotel-status-logo img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.hotel-status-head-copy{
+    min-width:0;
+    flex:1;
+}
+
+.hotel-status-hotel-name{
+    font-size:11px;
+    font-weight:900;
+    color:#eee9f4;
+}
+
+.hotel-status-time{
+    margin-top:3px;
+    color:#746d7d;
+    font-size:8px;
+}
+
+.hotel-status-main{
+    display:grid;
+    grid-template-columns:minmax(0,1.35fr) minmax(220px,.65fr);
+    gap:14px;
+    padding:14px;
+    align-items:stretch;
+}
+
+.hotel-status-main.no-image{
+    grid-template-columns:1fr;
+}
+
+.hotel-status-statement{
+    width:100%;
+    min-height:150px;
+    padding:14px;
+    display:flex;
+    align-items:flex-start;
+    justify-content:flex-start;
+    border:1px solid rgba(255,255,255,.055);
+    border-radius:13px;
+    background:rgba(255,255,255,.022);
+    color:#ddd7e5;
+    font-size:12px;
+    line-height:1.58;
+    text-align:left;
+    white-space:pre-line;
+    overflow-wrap:anywhere;
+}
+
+.hotel-status-image{
+    min-height:150px;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:13px;
+    background:#090811;
+}
+
+.hotel-status-image img{
+    width:100%;
+    height:100%;
+    min-height:150px;
+    max-height:240px;
+    display:block;
+    object-fit:cover;
+    cursor:zoom-in;
+}
+
+@media(max-width:760px){
+    .hotel-status-main{
+        grid-template-columns:1fr;
+    }
+}
+
+.hotel-status-empty{
+    padding:22px 14px;
+    color:#746d7d;
+    font-size:9px;
+}
+
+/* editor */
+.hotel-status-editor-backdrop{
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:6000;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    background:rgba(4,3,9,.78);
+    backdrop-filter:blur(12px);
+}
+
+.hotel-status-editor-backdrop.open{
+    display:flex;
+}
+
+.hotel-status-editor{
+    width:min(520px,94vw);
+    padding:18px;
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:18px;
+    background:#11101b;
+    box-shadow:0 28px 90px rgba(0,0,0,.5);
+}
+
+.hotel-status-editor-head{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:15px;
+}
+
+.hotel-status-editor-head h3{
+    font-size:15px;
+}
+
+.hotel-status-editor-head p{
+    margin-top:4px;
+    color:#777080;
+    font-size:9px;
+}
+
+.hotel-status-editor-close{
+    width:30px;
+    height:30px;
+    display:grid;
+    place-items:center;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:9px;
+    background:rgba(255,255,255,.03);
+    color:#8c8495;
+    font-size:15px;
+}
+
+.hotel-status-field-label{
+    display:block;
+    margin-bottom:7px;
+    color:#948c9e;
+    font-size:8px;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:.65px;
+}
+
+.hotel-status-textarea{
+    width:100%;
+    min-height:120px;
+    resize:vertical;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:13px;
+    padding:12px;
+    outline:none;
+    background:#0b0a12;
+    color:white;
+    font-size:11px;
+    line-height:1.55;
+}
+
+.hotel-status-textarea:focus{
+    border-color:rgba(158,98,255,.30);
+}
+
+.hotel-status-image-preview{
+    display:none;
+    margin-top:12px;
+    max-width:260px;
+}
+
+.hotel-status-image-preview.visible{
+    display:block;
+}
+
+.hotel-status-preview-item{
+    position:relative;
+    aspect-ratio:1.3;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:11px;
+    background:#090811;
+}
+
+.hotel-status-preview-item img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.hotel-status-preview-remove{
+    position:absolute;
+    top:5px;
+    right:5px;
+    width:23px;
+    height:23px;
+    display:grid;
+    place-items:center;
+    border:1px solid rgba(255,255,255,.1);
+    border-radius:8px;
+    background:rgba(8,7,14,.82);
+    color:white;
+    font-size:11px;
+}
+
+.hotel-status-editor-bottom{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    margin-top:13px;
+}
+
+.hotel-status-photo-button{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    border:0;
+    border-radius:10px;
+    padding:8px 10px;
+    background:rgba(139,82,255,.10);
+    color:#bca6e9;
+    font-size:9px;
+    font-weight:800;
+    cursor:pointer;
+}
+
+.hotel-status-photo-button input{
+    display:none;
+}
+
+.hotel-status-editor-message{
+    min-width:0;
+    flex:1;
+    color:#ff9bb4;
+    font-size:8px;
+}
+
+.hotel-status-save-button{
+    border:0;
+    border-radius:11px;
+    padding:9px 12px;
+    background:linear-gradient(90deg,#7950ff,#c552ff);
+    color:white;
+    font-size:8px;
+    font-weight:900;
+}
+
+
+.hotel-status-actions{
+    display:flex;
+    align-items:center;
+    gap:7px;
+}
+
+.hotel-status-remove-button{
+    display:none;
+    border:1px solid rgba(255,100,135,.16);
+    border-radius:10px;
+    padding:8px 10px;
+    background:rgba(255,80,115,.07);
+    color:#d98a9d;
+    font-size:8px;
+    font-weight:900;
+}
+
+.hotel-status-remove-button:hover{
+    color:#ffafc0;
+    background:rgba(255,80,115,.12);
+}
+
+
+/* ===============================
+   COMMUNITY — HOTEL OWNER
+================================ */
+.hotel-owner-profile{
+    margin-top:12px;
+}
+
+.hotel-owner-profile-link{
+    display:flex;
+    align-items:center;
+    gap:11px;
+    width:100%;
+    padding:11px 12px;
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:13px;
+    background:rgba(255,255,255,.025);
+    text-decoration:none;
+    transition:background .14s ease,border-color .14s ease;
+}
+
+.hotel-owner-profile-link:hover{
+    background:rgba(139,82,255,.055);
+    border-color:rgba(158,98,255,.14);
+}
+
+.hotel-owner-profile-avatar{
+    width:40px;
+    height:40px;
+    flex:0 0 40px;
+    overflow:hidden;
+    display:grid;
+    place-items:center;
+    border-radius:12px;
+    background:linear-gradient(145deg,#6e48d7,#b14cd7 58%,#247ca5);
+    color:white;
+    font-size:12px;
+    font-weight:900;
+}
+
+.hotel-owner-profile-avatar img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.hotel-owner-profile-copy{
+    min-width:0;
+    flex:1;
+}
+
+.hotel-owner-profile-label{
+    display:block;
+    margin-bottom:3px;
+    color:#857d8f;
+    font-size:7px;
+    font-weight:900;
+    letter-spacing:.65px;
+    text-transform:uppercase;
+}
+
+.hotel-owner-profile-copy strong{
+    display:block;
+    overflow:hidden;
+    color:#eee9f4;
+    font-size:10px;
+    font-weight:900;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.hotel-owner-profile-copy small{
+    display:block;
+    margin-top:2px;
+    overflow:hidden;
+    color:#766f80;
+    font-size:8px;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.hotel-owner-profile-arrow{
+    color:#806e9f;
+    font-size:14px;
+}
+
+.hotel-owner-profile-empty,
+.hotel-owner-profile-loading{
+    padding:12px;
+    border:1px solid rgba(255,255,255,.05);
+    border-radius:12px;
+    background:rgba(255,255,255,.02);
+    color:#746d7d;
+    font-size:9px;
+}
+
+.hotel-owner-profile-empty span{
+    display:block;
+    margin-bottom:4px;
+    color:#777080;
+    font-size:7px;
+    font-weight:900;
+    letter-spacing:.6px;
+    text-transform:uppercase;
+}
+
+.hotel-owner-profile-empty strong{
+    color:#aaa2b2;
+    font-size:9px;
+}
+
+
+.hotel-owner-profile-list{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+}
+
+.hotel-owner-profile-list .hotel-owner-profile-link{
+    margin:0;
+}
+
+
+/* ===============================
+   HOTEL TAGS
+================================ */
+.hotel-tag-list{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+    margin-top:12px;
+}
+
+.hotel-tag-chip{
+    display:inline-flex;
+    align-items:center;
+    min-height:28px;
+    padding:6px 9px;
+    border:1px solid rgba(155,99,255,.16);
+    border-radius:999px;
+    background:rgba(139,82,255,.08);
+    color:#cbb7f3;
+    font-size:9px;
+    font-weight:900;
+    letter-spacing:.15px;
+}
+
+.hotel-tag-list:empty{
+    display:none;
+}
+
+
+/* ===============================
+   GLOBAL LOBBY SIDEBAR
+================================ */
+.lobby-sidebar{
+    position:fixed;
+    left:max(0px, calc((100vw - 1320px) / 2));
+    top:0;
+    bottom:0;
+    width:240px;
+    z-index:1000;
+    padding:28px 20px;
+    border-right:1px solid rgba(255,255,255,.08);
+    background:rgba(9,7,18,.96);
+    backdrop-filter:blur(16px);
+}
+
+.lobby-sidebar-logo{
+    margin-bottom:34px;
+    font-size:50px;
+    font-weight:900;
+    letter-spacing:3px;
+    background:linear-gradient(90deg,#a46cff,#f06cff,#57d9ff);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.lobby-sidebar-nav{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+.lobby-sidebar-link{
+    width:100%;
+    display:flex;
+    align-items:center;
+    gap:0;
+    padding:14px 16px;
+    border:0;
+    border-radius:14px;
+    text-align:left;
+    text-decoration:none;
+    color:#c9c4d7;
+    background:transparent;
+    font-size:15px;
+    transition:.15s ease;
+}
+
+.lobby-sidebar-link:hover,
+.lobby-sidebar-link.active{
+    color:#fff;
+    background:rgba(143,86,255,.14);
+}
+
+.lobby-sidebar-icon{
+    display:inline-block;
+    width:28px;
+}
+
+@media(max-width:850px){
+    .lobby-sidebar{
+        display:none;
+    }
+
+    body{
+        padding-left:0 !important;
+    }
+}
+
+
+@media(min-width:851px){
+    .wrap{
+        width:min(1080px, calc(100vw - 240px));
+        max-width:1080px;
+        margin-left:max(240px, calc((100vw - 1320px) / 2 + 240px));
+        margin-right:max(0px, calc((100vw - 1320px) / 2));
+    }
+}
+
+
+/* =========================================================
+   LOBBY UNIVERSAL TOP NAVIGATION
+   One identical navigation shell on every main Lobby page.
+========================================================= */
+.lobby-topnav{
+    position:sticky;
+    top:0;
+    z-index:5000;
+    width:100%;
+    border-bottom:1px solid rgba(255,255,255,.08);
+    background:rgba(9,7,18,.94);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+}
+
+.lobby-topnav-inner{
+    width:min(1320px,100%);
+    min-height:74px;
+    margin:0 auto;
+    padding:0 20px;
+    display:flex;
+    align-items:center;
+    gap:28px;
+}
+
+.lobby-top-logo{
+    flex:0 0 auto;
+    font-size:30px;
+    line-height:1;
+    font-weight:900;
+    letter-spacing:3px;
+    text-decoration:none;
+    background:linear-gradient(90deg,#a46cff,#f06cff,#57d9ff);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.lobby-top-links{
+    min-width:0;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    overflow-x:auto;
+    scrollbar-width:none;
+}
+
+.lobby-top-links::-webkit-scrollbar{
+    display:none;
+}
+
+.lobby-top-link{
+    flex:0 0 auto;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    min-height:40px;
+    padding:0 13px;
+    border-radius:12px;
+    color:#a9a2b5;
+    text-decoration:none;
+    font-size:12px;
+    font-weight:800;
+    transition:.16s ease;
+}
+
+.lobby-top-link:hover{
+    color:#fff;
+    background:rgba(255,255,255,.04);
+}
+
+.lobby-top-link.active{
+    color:#fff;
+    background:rgba(143,86,255,.14);
+}
+
+.lobby-top-icon{
+    width:18px;
+    text-align:center;
+    color:#b9a4e4;
+}
+
+/* Old left navigation is retained in the HTML for safety,
+   but is no longer part of the visible layout. */
+.sidebar,
+.lobby-sidebar{
+    display:none !important;
+}
+
+@media(max-width:760px){
+    .lobby-topnav-inner{
+        min-height:64px;
+        padding:0 12px;
+        gap:14px;
+    }
+
+    .lobby-top-logo{
+        font-size:23px;
+        letter-spacing:2px;
+    }
+
+    .lobby-top-link{
+        min-height:36px;
+        padding:0 10px;
+        font-size:11px;
+    }
+}
+
+
+/* Removing the 240px sidebar leaves the Hotel content at its old usable width. */
+.app{
+    display:block !important;
+    width:min(1260px,100%) !important;
+    max-width:1260px !important;
+    margin:0 auto !important;
+    min-height:calc(100vh - 74px);
+}
+
+
+/* Lobby top-nav utility actions: Back + Log out */
+.lobby-topnav-inner{
+    gap:18px;
+}
+.lobby-top-actions{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex:0 0 auto;
+}
+.lobby-top-action{
+    font-family:Arial,Helvetica,sans-serif;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    min-height:34px;
+    padding:0 11px;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:10px;
+    background:rgba(255,255,255,.035);
+    color:#aaa3b4;
+    font-size:9px;
+    font-weight:900;
+    white-space:nowrap;
+    transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease;
+}
+.lobby-top-action:hover{
+    color:#fff;
+    background:rgba(139,82,255,.11);
+    border-color:rgba(158,98,255,.20);
+    transform:translateY(-1px);
+}
+.lobby-top-action.logout{
+    color:#c9c3d3;
+}
+.lobby-top-action.logout:hover{
+    color:#ffb3c4;
+    background:rgba(255,82,120,.08);
+    border-color:rgba(255,82,120,.16);
+}
+@media(max-width:900px){
+    .lobby-top-action{
+        padding:0 9px;
+    }
+    .lobby-top-action-label{
+        display:none;
+    }
+}
+
+
+/* Keep the same horizontal viewport geometry as hotels.html even when a hotel page is shorter. */
+html{
+    overflow-y:scroll;
+    scrollbar-gutter:stable;
+}
+
+</style>
+</head>
+<body>
+
+<header class="lobby-topnav">
+    <div class="lobby-topnav-inner">
+        <a class="lobby-top-logo" href="home.html">LOBBY</a>
+        <nav class="lobby-top-links" aria-label="Lobby navigation">
+            <a class="lobby-top-link" href="home.html"><span class="lobby-top-icon">◉</span>Home</a><a class="lobby-top-link" href="discover.html"><span class="lobby-top-icon">◉</span>Discover</a><a class="lobby-top-link active" href="hotels.html"><span class="lobby-top-icon">◉</span>Hotels</a><a class="lobby-top-link" href="showcase.html"><span class="lobby-top-icon">◉</span>Showcase</a><a class="lobby-top-link" href="profile.html"><span class="lobby-top-icon">◉</span>My profile</a><a class="lobby-top-link" href="settings.html"><span class="lobby-top-icon">◉</span>Settings</a>
+        </nav>
+    
+        <div class="lobby-top-actions" aria-label="Page actions">
+            <button class="lobby-top-action" type="button" onclick="lobbyGoBack()" title="Back to previous page">
+                <span aria-hidden="true">←</span><span class="lobby-top-action-label">Back</span>
+            </button>
+            <button class="lobby-top-action logout" type="button" onclick="lobbyTopLogout()" title="Log out">
+                <span aria-hidden="true">↪</span><span class="lobby-top-action-label">Log out</span>
+            </button>
+        </div>
+
+    </div>
+</header>
+
+
+<aside class="lobby-sidebar">
+    <div class="lobby-sidebar-logo">LOBBY</div>
+
+    <nav class="lobby-sidebar-nav">
+        <a class="lobby-sidebar-link" href="home.html"><span class="lobby-sidebar-icon">⌂</span>Home</a>
+        <a class="lobby-sidebar-link" href="discover.html"><span class="lobby-sidebar-icon">⌕</span>Discover</a>
+        <a class="lobby-sidebar-link active" href="hotels.html"><span class="lobby-sidebar-icon">▦</span>Hotels</a>
+        <a class="lobby-sidebar-link" href="showcase.html"><span class="lobby-sidebar-icon">◇</span>Showcase</a>
+        <a class="lobby-sidebar-link" href="profile.html"><span class="lobby-sidebar-icon">◉</span>Profile</a>
+        <a class="lobby-sidebar-link" href="settings.html"><span class="lobby-sidebar-icon">⚙</span>Settings</a>
+    </nav>
+</aside>
+
+<div class="wrap">
+<button class="back" type="button" onclick="goBack()">← Back</button>
+
+<section class="hero">
+    <div class="logo" id="hotelLogo">H</div>
+    <h1 id="hotelName">Hotel Community</h1>
+    <p id="hotelSubtitle">Lobby community page</p>
+
+    <div
+        id="hotelTagList"
+        class="hotel-tag-list"
+        aria-label="Hotel tags"
+    ></div>
+
+    <div class="hero-actions">
+
+        <span class="badge">
+            ● COMMUNITY PAGE
+        </span>
+
+        <a
+            id="hotelWebsiteLink"
+            class="hotel-visit-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+        >
+            <span>VISIT HOTEL</span>
+
+            <span class="hotel-visit-arrow">→</span>
+
+            <span
+                id="hotelWebsiteText"
+                class="hotel-visit-url"
+            ></span>
+        </a>
+
+    </div>
+</section>
+
+<div
+    class="tabs"
+    role="tablist"
+    aria-label="Hotel community sections"
+>
+    <button
+        class="tab active"
+        type="button"
+        onclick="setHotelTab('overview',this)"
+    >
+        Overview
+    </button>
+
+    <button
+        class="tab"
+        type="button"
+        onclick="setHotelTab('members',this)"
+    >
+        Members
+    </button>
+<button
+        class="tab"
+        type="button"
+        onclick="setHotelTab('about',this)"
+    >
+        About
+    </button>
+</div>
+
+
+<div
+    id="hotelTab-overview"
+    class="hotel-tab-view active"
+>
+    <section class="hotel-status-section">
+
+        <div class="hotel-status-section-head">
+            <div>
+                <h2 id="hotelStatusSectionTitle">The latest from this hotel:</h2>
+            </div>
+
+            <div class="hotel-status-actions">
+                <button
+                    id="removeHotelStatusButton"
+                    class="hotel-status-remove-button"
+                    type="button"
+                    onclick="removeHotelStatus()"
+                >
+                    Remove status
+                </button>
+
+                <button
+                    id="editHotelStatusButton"
+                    class="hotel-status-edit-button"
+                    type="button"
+                    onclick="openHotelStatusEditor()"
+                >
+                    Edit status
+                </button>
+            </div>
+        </div>
+
+        <div
+            id="hotelStatusCard"
+            class="hotel-status-card"
+        >
+            <div class="hotel-status-empty">
+                Loading hotel status...
+            </div>
+        </div>
+
+    </section>
+
+    <div class="grid">
+        <section class="panel">
+            <h2>Hotel Information</h2>
+
+            <div
+                id="hotelOwnerProfile"
+                class="hotel-owner-profile"
+            >
+                <div class="hotel-owner-profile-loading">
+                    Loading hotel owner...
+                </div>
+            </div>
+
+            <div
+                class="notice"
+                id="hotelMeta"
+            >
+                Loading hotel information...
+            </div>
+        </section>
+
+        <aside class="panel">
+            <h2>Members</h2>
+
+            <p id="memberSummary">
+                Loading hotel members...
+            </p>
+
+            <div
+                id="hotelMembers"
+                class="member-placeholder"
+            ></div>
+
+            <button
+                id="hotelMembershipButton"
+                type="button"
+                onclick="toggleHotelMembership()"
+                style="
+                    display:none;
+                    margin-top:14px;
+                    width:100%;
+                    padding:9px 10px;
+                    border:0;
+                    border-radius:10px;
+                    color:white;
+                    background:linear-gradient(90deg,#754cff,#b94eff);
+                    font-size:9px;
+                    font-weight:900;
+                "
+            >
+                Join hotel
+            </button>
+        </aside>
+    </div>
+
+
+</div>
+
+<div
+    id="hotelTab-members"
+    class="hotel-tab-view"
+>
+    <section class="hotel-tab-placeholder">
+        <h2>Members</h2>
+
+        <p id="fullMemberSummary">
+            Loading hotel members...
+        </p>
+
+        <div
+            id="fullHotelMembers"
+            class="full-members-list"
+        ></div>
+    </section>
+</div>
+
+
+<div
+    id="hotelTab-about"
+    class="hotel-tab-view"
+>
+    <section class="hotel-tab-placeholder">
+        <h2>About</h2>
+        <p id="hotelAboutText">
+            Hotel information will appear here.
+        </p>
+    </section>
+</div>
+</div>
+
+<script>
+
+function goBack() {
+    if (window.history.length > 1) {
+        window.history.back();
+        return;
+    }
+
+    window.location.href = "hotels.html";
+}
+
+
+
+
+let currentUser = null;
+let currentProfile = null;
+let currentHotel = null;
+let currentUserIsFounder = false;
+let currentHotelOwnerIds = [];
+let currentHotelStatus = null;
+let pendingHotelStatusImages = [];
+let existingHotelStatusImages = [];
+
+let pendingHotelPostImages = [];
+let hotelImageViewerImages = [];
+let hotelImageViewerIndex = 0;
+let hotelImageViewerCaption = '';
+let hotelPostLikesByPost = {};
+let hotelPostCommentsByPost = {};
+let hotelPostCommentProfiles = {};
+let openHotelCommentPosts = new Set();
+
+let currentHotelMembership = null;
+
+
+
+function setHotelTab(
+    tabName,
+    button
+) {
+
+    document
+        .querySelectorAll(
+            ".tab"
+        )
+        .forEach(
+            tab =>
+                tab.classList.remove(
+                    "active"
+                )
+        );
+
+
+    if (button) {
+        button.classList.add(
+            "active"
+        );
+    }
+
+
+    document
+        .querySelectorAll(
+            ".hotel-tab-view"
+        )
+        .forEach(
+            view =>
+                view.classList.remove(
+                    "active"
+                )
+        );
+
+
+    const target =
+        document.getElementById(
+            "hotelTab-" +
+            tabName
+        );
+
+
+    if (target) {
+        target.classList.add(
+            "active"
+        );
+    }
+
+
+    if (
+        tabName === "members" &&
+        currentHotel
+    ) {
+        loadHotelMembers();
+    }
+
+}
+
+
+async function initHotelCommunity() {
+
+    const {
+        data: { user },
+        error: userError
+    } =
+    await lobbySupabase.auth.getUser();
+
+
+    if (
+        userError ||
+        !user
+    ) {
+        window.location.replace(
+            "login.html"
+        );
+        return;
+    }
+
+
+    currentUser =
+        user;
+
+
+    await loadCurrentUserFounderStatus();
+
+
+    const {
+        data:viewerProfile
+    } =
+    await lobbySupabase
+        .from("profiles")
+        .select(`
+            id,
+            username,
+            display_name,
+            avatar_url
+        `)
+        .eq(
+            "id",
+            currentUser.id
+        )
+        .maybeSingle();
+
+
+    currentProfile =
+        viewerProfile ||
+        null;
+
+
+
+    const params =
+        new URLSearchParams(
+            location.search
+        );
+
+
+    const slug =
+        params.get(
+            "hotel"
+        );
+
+
+    if (!slug) {
+
+        window.location.replace(
+            "hotels.html"
+        );
+
+        return;
+    }
+
+
+    await loadHotelCommunity(
+        slug
+    );
+
+}
+
+
+async function loadHotelCommunity(
+    slug
+) {
+
+    const {
+        data: hotel,
+        error
+    } =
+    await lobbySupabase
+        .from("hotels")
+        .select(`
+            id,
+            name,
+            slug,
+            description,
+            owner_user_id,
+            logo_url,
+            banner_url,
+            status,
+            map_x,
+            map_y,
+            website_url,
+            discord_url,
+            tags,
+            created_at
+        `)
+        .eq(
+            "slug",
+            slug
+        )
+        .maybeSingle();
+
+
+    if (
+        error ||
+        !hotel
+    ) {
+
+        console.error(
+            error
+        );
+
+        document
+            .getElementById(
+                "hotelName"
+            )
+            .innerText =
+            "Hotel not found";
+return;
+    }
+
+
+    currentHotel =
+        hotel;
+
+
+    renderHotelHeader();
+
+    await loadHotelOwnerProfile();
+
+    await Promise.all([
+        loadHotelMembers(),
+        loadMyHotelMembership(),
+        loadHotelStatus()
+    ]);
+
+
+    renderHotelStatusControls();
+
+}
+
+
+async function loadCurrentUserFounderStatus() {
+
+    currentUserIsFounder =
+        false;
+
+
+    if (!currentUser) {
+        return;
+    }
+
+
+    const {
+        data,
+        error
+    } =
+    await lobbySupabase
+        .from("user_badges")
+        .select("badge_name")
+        .eq(
+            "user_id",
+            currentUser.id
+        )
+        .eq(
+            "badge_name",
+            "Founder"
+        )
+        .maybeSingle();
+
+
+    if (error) {
+
+        console.error(
+            "Lobby couldn't check Founder access:",
+            error
+        );
+
+        return;
+    }
+
+
+    currentUserIsFounder =
+        Boolean(data);
+
+}
+
+
+function isCurrentHotelOwner() {
+
+    return Boolean(
+        currentUser &&
+        currentHotel &&
+        (
+            currentUserIsFounder ||
+            currentHotelOwnerIds.includes(currentUser.id)
+        )
+    );
+
+}
+
+
+function renderHotelOwnerPostControls() {
+
+    const composer =
+        document.getElementById(
+            "hotelPostComposer"
+        );
+
+
+    if (composer) {
+        composer.style.display =
+            isCurrentHotelOwner()
+            ? "block"
+            : "none";
+    }
+
+
+    const composerLogo =
+        document.getElementById(
+            "hotelPostComposerLogo"
+        );
+
+
+    if (
+        composerLogo &&
+        currentHotel
+    ) {
+
+        const initial =
+            (
+                currentHotel.name ||
+                "H"
+            )
+            .charAt(0)
+            .toUpperCase();
+
+
+        composerLogo.innerHTML =
+            currentHotel.logo_url
+            ?
+            `<img src="${escapeHTML(currentHotel.logo_url)}" alt="">`
+            :
+            escapeHTML(initial);
+
+    }
+
+
+    document
+        .querySelectorAll(
+            ".hotel-post-delete"
+        )
+        .forEach(
+            button => {
+
+                button.style.display =
+                    isCurrentHotelOwner()
+                    ? "inline-block"
+                    : "none";
+
+            }
+        );
+
+}
+
+
+
+/* ===============================
+   HOTEL STATUS UPDATE
+================================ */
+
+function canEditCurrentHotelStatus() {
+
+    return Boolean(
+        currentUser &&
+        currentHotel &&
+        (
+            currentUserIsFounder ||
+            currentHotelOwnerIds.includes(currentUser.id)
+        )
+    );
+
+}
+
+
+function renderHotelStatusControls() {
+
+    const title =
+        document.getElementById(
+            "hotelStatusSectionTitle"
+        );
+
+    if (title) {
+        const hotelName =
+            currentHotel?.name ||
+            "this hotel";
+
+        title.textContent =
+            `The latest from ${hotelName}:`;
+    }
+
+    const button =
+        document.getElementById(
+            "editHotelStatusButton"
+        );
+
+
+    if (!button) {
+        return;
+    }
+
+
+    button.style.display =
+        canEditCurrentHotelStatus()
+        ? "inline-flex"
+        : "none";
+
+
+    const removeButton =
+        document.getElementById(
+            "removeHotelStatusButton"
+        );
+
+
+    if (removeButton) {
+        removeButton.style.display =
+            canEditCurrentHotelStatus() &&
+            Boolean(currentHotelStatus)
+            ? "inline-flex"
+            : "none";
+    }
+
+}
+
+
+async function loadHotelStatus() {
+
+    const card =
+        document.getElementById(
+            "hotelStatusCard"
+        );
+
+
+    if (
+        !card ||
+        !currentHotel
+    ) {
+        return;
+    }
+
+
+    const {
+        data,
+        error
+    } =
+    await lobbySupabase
+        .from("hotel_status_updates")
+        .select(`
+            id,
+            hotel_id,
+            statement,
+            updated_by,
+            updated_at,
+            hotel_status_images (
+                id,
+                image_url,
+                position
+            )
+        `)
+        .eq(
+            "hotel_id",
+            currentHotel.id
+        )
+        .maybeSingle();
+
+
+    if (error) {
+
+        console.error(
+            "Lobby couldn't load hotel status:",
+            error
+        );
+
+
+        card.innerHTML =
+            `
+            <div class="hotel-status-empty">
+                Lobby couldn't load this hotel's status.
+            </div>
+            `;
+
+        return;
+    }
+
+
+    currentHotelStatus =
+        data ||
+        null;
+
+
+    existingHotelStatusImages =
+        (
+            data?.hotel_status_images ||
+            []
+        )
+        .sort(
+            (a,b) =>
+                (a.position || 0) -
+                (b.position || 0)
+        );
+
+
+    renderHotelStatusCard();
+    renderHotelStatusControls();
+
+}
+
+
+function renderHotelStatusCard() {
+
+    const card =
+        document.getElementById(
+            "hotelStatusCard"
+        );
+
+
+    if (!card) {
+        return;
+    }
+
+
+    if (!currentHotelStatus) {
+
+        card.innerHTML =
+            `
+            <div class="hotel-status-empty">
+                No status update has been posted yet.
+            </div>
+            `;
+
+        return;
+    }
+
+
+    const hotelName =
+        currentHotel?.name ||
+        "Hotel";
+
+
+    const logoHTML =
+        currentHotel?.logo_url
+        ?
+        `
+        <img
+            src="${escapeHTML(currentHotel.logo_url)}"
+            alt=""
+        >
+        `
+        :
+        escapeHTML(
+            hotelName
+                .charAt(0)
+                .toUpperCase()
+        );
+
+
+    const image =
+        existingHotelStatusImages[0] ||
+        null;
+
+
+    const imageHTML =
+        image
+        ?
+        `
+        <div class="hotel-status-image">
+            <img
+                src="${escapeHTML(image.image_url)}"
+                alt=""
+                onclick="openHotelStatusImage('${escapeJSHotelValue(image.image_url)}')"
+            >
+        </div>
+        `
+        :
+        "";
+
+
+    card.innerHTML =
+        `
+        <div class="hotel-status-card-head">
+
+            <div class="hotel-status-logo">
+                ${logoHTML}
+            </div>
+
+            <div class="hotel-status-head-copy">
+                <div class="hotel-status-hotel-name">
+                    ${escapeHTML(hotelName)}
+                </div>
+
+                <div class="hotel-status-time">
+                    Updated ${escapeHTML(formatHotelStatusDate(currentHotelStatus.updated_at))}
+                </div>
+            </div>
+
+        </div>
+
+        <div class="hotel-status-main ${image ? "" : "no-image"}">
+
+            ${
+                currentHotelStatus.statement
+                ?
+                `
+                <div class="hotel-status-statement">${escapeHTML(currentHotelStatus.statement)}</div>
+                `
+                :
+                `
+                <div class="hotel-status-statement">
+                    No written status.
+                </div>
+                `
+            }
+
+            ${imageHTML}
+
+        </div>
+        `;
+
+}
+
+
+function formatHotelStatusDate(
+    value
+) {
+
+    if (!value) {
+        return "";
+    }
+
+
+    const date =
+        new Date(value);
+
+
+    return date.toLocaleDateString(
+        undefined,
+        {
+            day:"numeric",
+            month:"short",
+            year:"numeric"
+        }
+    )
+    +
+    " · "
+    +
+    date.toLocaleTimeString(
+        [],
+        {
+            hour:"2-digit",
+            minute:"2-digit"
+        }
+    );
+
+}
+
+
+function openHotelStatusImage(
+    url
+) {
+
+    /*
+        Re-use the existing hotel image viewer.
+        Pass a one-image gallery.
+    */
+    const encoded =
+        encodeURIComponent(
+            JSON.stringify(
+                [url]
+            )
+        );
+
+
+    openHotelImageLightbox(
+        encoded,
+        0,
+        currentHotelStatus?.statement ||
+        ""
+    );
+
+}
+
+
+function openHotelStatusEditor() {
+
+    if (
+        !canEditCurrentHotelStatus()
+    ) {
+        return;
+    }
+
+
+    pendingHotelStatusImages =
+        [];
+
+
+    document
+        .getElementById(
+            "hotelStatusTextInput"
+        )
+        .value =
+        currentHotelStatus?.statement ||
+        "";
+
+
+    document
+        .getElementById(
+            "hotelStatusEditorMessage"
+        )
+        .innerText =
+        "";
+
+
+    renderHotelStatusImagePreview();
+
+
+    document
+        .getElementById(
+            "hotelStatusEditorBackdrop"
+        )
+        .classList
+        .add(
+            "open"
+        );
+
+}
+
+
+function closeHotelStatusEditor() {
+
+    document
+        .getElementById(
+            "hotelStatusEditorBackdrop"
+        )
+        ?.classList
+        .remove(
+            "open"
+        );
+
+
+    pendingHotelStatusImages
+        .forEach(
+            item => {
+
+                if (
+                    item.previewURL
+                ) {
+                    URL.revokeObjectURL(
+                        item.previewURL
+                    );
+                }
+
+            }
+        );
+
+
+    pendingHotelStatusImages =
+        [];
+
+}
+
+
+function handleHotelStatusBackdrop(
+    event
+) {
+
+    if (
+        event.target.id ===
+        "hotelStatusEditorBackdrop"
+    ) {
+        closeHotelStatusEditor();
+    }
+
+}
+
+
+function handleHotelStatusImages(
+    event
+) {
+
+    const file =
+        Array.from(
+            event.target.files ||
+            []
+        )
+        .find(
+            item =>
+                item.type.startsWith(
+                    "image/"
+                )
+        );
+
+
+    event.target.value =
+        "";
+
+
+    if (!file) {
+        return;
+    }
+
+
+    pendingHotelStatusImages
+        .forEach(
+            item => {
+
+                if (item.previewURL) {
+                    URL.revokeObjectURL(
+                        item.previewURL
+                    );
+                }
+
+            }
+        );
+
+
+    pendingHotelStatusImages =
+        [{
+            file,
+            previewURL:
+                URL.createObjectURL(
+                    file
+                )
+        }];
+
+
+    /*
+        Picking a new image replaces the current one.
+    */
+    existingHotelStatusImages =
+        [];
+
+
+    renderHotelStatusImagePreview();
+
+}
+
+function renderHotelStatusImagePreview() {
+
+    const box =
+        document.getElementById(
+            "hotelStatusImagePreview"
+        );
+
+
+    if (!box) {
+        return;
+    }
+
+
+    box.innerHTML =
+        "";
+
+
+    const existing =
+        existingHotelStatusImages[0] ||
+        null;
+
+
+    const pending =
+        pendingHotelStatusImages[0] ||
+        null;
+
+
+    const url =
+        pending?.previewURL ||
+        existing?.image_url ||
+        "";
+
+
+    box.classList.toggle(
+        "visible",
+        Boolean(url)
+    );
+
+
+    if (!url) {
+        return;
+    }
+
+
+    box.innerHTML =
+        `
+        <div class="hotel-status-preview-item">
+            <img
+                src="${url}"
+                alt=""
+            >
+
+            <button
+                class="hotel-status-preview-remove"
+                type="button"
+                onclick="removeHotelStatusPreview()"
+            >
+                ×
+            </button>
+        </div>
+        `;
+
+}
+
+function removeHotelStatusPreview() {
+
+    existingHotelStatusImages =
+        [];
+
+
+    const pending =
+        pendingHotelStatusImages[0];
+
+
+    if (pending?.previewURL) {
+        URL.revokeObjectURL(
+            pending.previewURL
+        );
+    }
+
+
+    pendingHotelStatusImages =
+        [];
+
+
+    renderHotelStatusImagePreview();
+
+}
+
+async function uploadHotelStatusImage(
+    file
+) {
+
+    const extension =
+        (
+            file.name
+                .split(".")
+                .pop() ||
+            "jpg"
+        )
+        .toLowerCase()
+        .replace(
+            /[^a-z0-9]/g,
+            ""
+        ) ||
+        "jpg";
+
+
+    const path =
+        currentUser.id +
+        "/hotel-status/" +
+        Date.now() +
+        "-" +
+        crypto.randomUUID() +
+        "." +
+        extension;
+
+
+    const {
+        error
+    } =
+    await lobbySupabase
+        .storage
+        .from(
+            "post_media"
+        )
+        .upload(
+            path,
+            file,
+            {
+                cacheControl:"3600",
+                upsert:false,
+                contentType:file.type
+            }
+        );
+
+
+    if (error) {
+        throw error;
+    }
+
+
+    const {
+        data
+    } =
+    lobbySupabase
+        .storage
+        .from(
+            "post_media"
+        )
+        .getPublicUrl(
+            path
+        );
+
+
+    return data.publicUrl;
+
+}
+
+
+
+async function removeHotelStatus() {
+
+    if (
+        !canEditCurrentHotelStatus() ||
+        !currentHotelStatus
+    ) {
+        return;
+    }
+
+
+    const removeButton =
+        document.getElementById(
+            "removeHotelStatusButton"
+        );
+
+
+    if (removeButton) {
+        removeButton.disabled = true;
+        removeButton.innerText = "Removing...";
+    }
+
+
+    try {
+
+        /*
+            hotel_status_images are removed automatically because
+            the table uses ON DELETE CASCADE.
+        */
+        const {
+            error
+        } =
+        await lobbySupabase
+            .from("hotel_status_updates")
+            .delete()
+            .eq(
+                "id",
+                currentHotelStatus.id
+            );
+
+
+        if (error) {
+            throw error;
+        }
+
+
+        currentHotelStatus = null;
+        existingHotelStatusImages = [];
+        pendingHotelStatusImages = [];
+
+        renderHotelStatusCard();
+        renderHotelStatusControls();
+
+    }
+    catch (error) {
+
+        console.error(
+            "Lobby couldn't remove hotel status:",
+            error
+        );
+
+        alert(
+            "Lobby couldn't remove this status."
+        );
+
+    }
+    finally {
+
+        if (removeButton) {
+            removeButton.disabled = false;
+            removeButton.innerText = "Remove status";
+        }
+
+    }
+
+}
+
+
+async function saveHotelStatus() {
+
+    if (
+        !canEditCurrentHotelStatus()
+    ) {
+        return;
+    }
+
+
+    const statement =
+        document
+            .getElementById(
+                "hotelStatusTextInput"
+            )
+            .value
+            .trim();
+
+
+    const message =
+        document.getElementById(
+            "hotelStatusEditorMessage"
+        );
+
+
+    const button =
+        document.getElementById(
+            "saveHotelStatusButton"
+        );
+
+
+    if (
+        !statement &&
+        existingHotelStatusImages.length === 0 &&
+        pendingHotelStatusImages.length === 0
+    ) {
+
+        message.innerText =
+            "Add a status or at least one image.";
+
+        return;
+
+    }
+
+
+    button.disabled =
+        true;
+
+
+    button.innerText =
+        "Saving...";
+
+
+    message.innerText =
+        "";
+
+
+    try {
+
+        const {
+            data:statusRow,
+            error:statusError
+        } =
+        await lobbySupabase
+            .from("hotel_status_updates")
+            .upsert(
+                {
+                    hotel_id:
+                        currentHotel.id,
+
+                    statement:
+                        statement,
+
+                    updated_by:
+                        currentUser.id,
+
+                    updated_at:
+                        new Date().toISOString()
+                },
+                {
+                    onConflict:
+                        "hotel_id"
+                }
+            )
+            .select("id")
+            .single();
+
+
+        if (statusError) {
+            throw statusError;
+        }
+
+
+        /*
+            Rebuild the image list for this one current status.
+        */
+        const {
+            error:deleteImageError
+        } =
+        await lobbySupabase
+            .from("hotel_status_images")
+            .delete()
+            .eq(
+                "status_id",
+                statusRow.id
+            );
+
+
+        if (deleteImageError) {
+            throw deleteImageError;
+        }
+
+
+        let finalImageURL =
+            existingHotelStatusImages[0]?.image_url ||
+            "";
+
+
+        if (
+            pendingHotelStatusImages[0]
+        ) {
+
+            finalImageURL =
+                await uploadHotelStatusImage(
+                    pendingHotelStatusImages[0].file
+                );
+
+        }
+
+
+        if (
+            finalImageURL
+        ) {
+
+            const {
+                error:imageInsertError
+            } =
+            await lobbySupabase
+                .from("hotel_status_images")
+                .insert({
+                    status_id:
+                        statusRow.id,
+
+                    image_url:
+                        finalImageURL,
+
+                    position:
+                        0
+                });
+
+
+            if (imageInsertError) {
+                throw imageInsertError;
+            }
+
+        }
+
+
+        closeHotelStatusEditor();
+
+
+        await loadHotelStatus();
+
+    }
+    catch (
+        error
+    ) {
+
+        console.error(
+            "Lobby couldn't save hotel status:",
+            error
+        );
+
+
+        message.innerText =
+            "Lobby couldn't save that status.";
+
+    }
+    finally {
+
+        button.disabled =
+            false;
+
+
+        button.innerText =
+            "Save status";
+
+    }
+
+}
+
+
+
+async function loadHotelPosts() {
+
+    const list =
+        document.getElementById(
+            "hotelPostList"
+        );
+
+
+    if (
+        !list ||
+        !currentHotel
+    ) {
+        return;
+    }
+
+
+    const {
+        data,
+        error
+    } =
+    await lobbySupabase
+        .from("hotel_posts")
+        .select(`
+            id,
+            hotel_id,
+            author_user_id,
+            content,
+            created_at,
+            hotel_post_images (
+                id,
+                image_url,
+                position
+            )
+        `)
+        .eq(
+            "hotel_id",
+            currentHotel.id
+        )
+        .order(
+            "created_at",
+            {
+                ascending:false
+            }
+        );
+
+
+    if (error) {
+
+        console.error(
+            "Lobby couldn't load hotel updates:",
+            error
+        );
+
+
+        list.innerHTML =
+            `
+            <div class="hotel-post-empty">
+                Lobby couldn't load this hotel's updates.
+            </div>
+            `;
+
+        return;
+    }
+
+
+    const posts =
+        data || [];
+
+
+    if (!posts.length) {
+
+        list.innerHTML =
+            `
+            <div class="hotel-post-empty">
+                No updates have been posted yet.
+            </div>
+            `;
+
+        return;
+    }
+
+
+    await loadHotelPostSocialData(
+        posts.map(
+            post =>
+                post.id
+        )
+    );
+
+
+    list.innerHTML =
+        "";
+
+
+    posts.forEach(
+        post => {
+
+            const article =
+                document.createElement(
+                    "article"
+                );
+
+
+            article.className =
+                "hotel-home-post";
+
+
+            article.id =
+                "hotel-post-" +
+                post.id;
+
+
+            const hotelName =
+                currentHotel.name ||
+                "Hotel";
+
+
+            const hotelHandle =
+                currentHotel.slug ||
+                hotelName
+                    .toLowerCase()
+                    .replace(
+                        /\s+/g,
+                        ""
+                    );
+
+
+            const logoHTML =
+                currentHotel.logo_url
+                ?
+                `
+                <img
+                    src="${escapeHTML(currentHotel.logo_url)}"
+                    alt=""
+                >
+                `
+                :
+                escapeHTML(
+                    hotelName
+                        .charAt(0)
+                        .toUpperCase()
+                );
+
+
+            const images =
+                (
+                    post.hotel_post_images ||
+                    []
+                )
+                .sort(
+                    (
+                        a,
+                        b
+                    ) =>
+                        (a.position || 0) -
+                        (b.position || 0)
+                )
+                .slice(
+                    0,
+                    3
+                );
+
+
+            const galleryJSON =
+                encodeURIComponent(
+                    JSON.stringify(
+                        images.map(
+                            image =>
+                                image.image_url
+                        )
+                    )
+                );
+
+
+            const mediaHTML =
+                images.length
+                ?
+                `
+                <div class="hotel-home-media count-${images.length}">
+                    ${
+                        images
+                            .map(
+                                (
+                                    image,
+                                    index
+                                ) =>
+                                    `
+                                    <img
+                                        src="${escapeHTML(image.image_url)}"
+                                        alt="${escapeHTML(hotelName)} update image"
+                                        loading="lazy"
+                                        onclick="openHotelImageLightbox('${galleryJSON}',${index},'${escapeJSHotelValue(post.content || "")}')"
+                                    >
+                                    `
+                            )
+                            .join("")
+                    }
+                </div>
+                `
+                :
+                "";
+
+
+            const likes =
+                hotelPostLikesByPost[
+                    post.id
+                ] ||
+                [];
+
+
+            const comments =
+                hotelPostCommentsByPost[
+                    post.id
+                ] ||
+                [];
+
+
+            const liked =
+                Boolean(
+                    currentUser &&
+                    likes.some(
+                        like =>
+                            like.user_id ===
+                            currentUser.id
+                    )
+                );
+
+
+            const commentsOpen =
+                openHotelCommentPosts.has(
+                    String(post.id)
+                );
+
+
+            article.innerHTML =
+                `
+                <div class="hotel-home-post-header">
+
+                    <div class="hotel-home-avatar">
+                        ${logoHTML}
+                    </div>
+
+                    <div class="hotel-home-user">
+
+                        <strong>
+                            ${escapeHTML(hotelName)}
+                        </strong>
+
+                        <div class="hotel-home-username">
+                            @${escapeHTML(hotelHandle)}
+                            ·
+                            ${escapeHTML(formatHotelPostTime(post.created_at))}
+                        </div>
+
+                        <span class="hotel-home-tag">
+                            Hotel update
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                ${
+                    post.content
+                    ?
+                    `
+                    <div class="hotel-home-content-banner">
+                        <div class="hotel-home-content">
+                            ${escapeHTML(post.content)}
+                        </div>
+                    </div>
+                    `
+                    :
+                    ""
+                }
+
+
+                ${mediaHTML}
+
+
+                <div class="hotel-home-actions">
+
+                    <button
+                        class="hotel-home-action like ${liked ? "liked" : ""}"
+                        type="button"
+                        onclick="toggleHotelPostLike('${post.id}')"
+                    >
+                        <svg
+                            class="hotel-home-icon"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
+                            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"></path>
+                        </svg>
+
+                        <span>
+                            ${likes.length}
+                        </span>
+                    </button>
+
+
+                    <button
+                        class="hotel-home-action comment ${commentsOpen ? "open" : ""}"
+                        type="button"
+                        onclick="toggleHotelPostComments('${post.id}')"
+                    >
+                        <svg
+                            class="hotel-home-icon"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
+                            <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z"></path>
+                        </svg>
+
+                        <span>
+                            ${comments.length}
+                        </span>
+                    </button>
+
+
+                    ${
+                        isCurrentHotelOwner()
+                        ?
+                        `
+                        <button
+                            class="hotel-home-delete"
+                            type="button"
+                            onclick="deleteHotelPost('${post.id}')"
+                        >
+                            Delete
+                        </button>
+                        `
+                        :
+                        ""
+                    }
+
+                </div>
+
+
+                <div
+                    id="hotelComments-${post.id}"
+                    class="hotel-post-comments ${commentsOpen ? "open" : ""}"
+                >
+                    ${renderHotelCommentComposer(post.id)}
+
+                    <div
+                        id="hotelCommentList-${post.id}"
+                        class="hotel-comment-list"
+                    >
+                        ${renderHotelCommentsHTML(post.id)}
+                    </div>
+                </div>
+                `;
+
+
+            list.appendChild(
+                article
+            );
+
+        }
+    );
+
+
+    renderHotelOwnerPostControls();
+
+}
+
+async function loadHotelPostSocialData(
+    postIds
+) {
+
+    hotelPostLikesByPost =
+        {};
+
+
+    hotelPostCommentsByPost =
+        {};
+
+
+    hotelPostCommentProfiles =
+        {};
+
+
+    if (!postIds.length) {
+        return;
+    }
+
+
+    const [
+        likesResult,
+        commentsResult
+    ] =
+    await Promise.all([
+
+        lobbySupabase
+            .from("hotel_post_likes")
+            .select(`
+                post_id,
+                user_id,
+                created_at
+            `)
+            .in(
+                "post_id",
+                postIds
+            ),
+
+        lobbySupabase
+            .from("hotel_post_comments")
+            .select(`
+                id,
+                post_id,
+                user_id,
+                content,
+                created_at
+            `)
+            .in(
+                "post_id",
+                postIds
+            )
+            .order(
+                "created_at",
+                {
+                    ascending:true
+                }
+            )
+
+    ]);
+
+
+    if (likesResult.error) {
+        console.error(
+            "Lobby couldn't load hotel post likes:",
+            likesResult.error
+        );
+    }
+
+
+    if (commentsResult.error) {
+        console.error(
+            "Lobby couldn't load hotel post comments:",
+            commentsResult.error
+        );
+    }
+
+
+    (likesResult.data || [])
+        .forEach(
+            like => {
+
+                if (
+                    !hotelPostLikesByPost[
+                        like.post_id
+                    ]
+                ) {
+                    hotelPostLikesByPost[
+                        like.post_id
+                    ] =
+                        [];
+                }
+
+
+                hotelPostLikesByPost[
+                    like.post_id
+                ]
+                .push(
+                    like
+                );
+
+            }
+        );
+
+
+    const comments =
+        commentsResult.data ||
+        [];
+
+
+    comments.forEach(
+        comment => {
+
+            if (
+                !hotelPostCommentsByPost[
+                    comment.post_id
+                ]
+            ) {
+                hotelPostCommentsByPost[
+                    comment.post_id
+                ] =
+                    [];
+            }
+
+
+            hotelPostCommentsByPost[
+                comment.post_id
+            ]
+            .push(
+                comment
+            );
+
+        }
+    );
+
+
+    const profileIds =
+        [
+            ...new Set(
+                comments
+                    .map(
+                        comment =>
+                            comment.user_id
+                    )
+                    .filter(Boolean)
+            )
+        ];
+
+
+    if (!profileIds.length) {
+        return;
+    }
+
+
+    const {
+        data:profiles,
+        error:profilesError
+    } =
+    await lobbySupabase
+        .from("profiles")
+        .select(`
+            id,
+            username,
+            display_name,
+            avatar_url
+        `)
+        .in(
+            "id",
+            profileIds
+        );
+
+
+    if (profilesError) {
+
+        console.error(
+            "Lobby couldn't load hotel comment users:",
+            profilesError
+        );
+
+        return;
+
+    }
+
+
+    (profiles || [])
+        .forEach(
+            profile => {
+
+                hotelPostCommentProfiles[
+                    profile.id
+                ] =
+                    profile;
+
+            }
+        );
+
+}
+
+
+function renderHotelCommentComposer(
+    postId
+) {
+
+    if (!currentUser) {
+        return "";
+    }
+
+
+    const profile =
+        currentProfile ||
+        {};
+
+
+    const name =
+        profile.display_name ||
+        profile.username ||
+        "You";
+
+
+    const avatar =
+        profile.avatar_url
+        ?
+        `<img src="${escapeHTML(profile.avatar_url)}" alt="">`
+        :
+        escapeHTML(
+            name.charAt(0).toUpperCase()
+        );
+
+
+    return `
+        <div class="hotel-comment-composer">
+
+            <div class="hotel-comment-avatar">
+                ${avatar}
+            </div>
+
+            <input
+                id="hotelCommentInput-${postId}"
+                class="hotel-comment-input"
+                maxlength="1000"
+                autocomplete="off"
+                placeholder="Reply to this update..."
+                onkeydown="if(event.key==='Enter'){event.preventDefault();createHotelPostComment('${postId}')}"
+            >
+
+            <button
+                class="hotel-comment-submit"
+                type="button"
+                onclick="createHotelPostComment('${postId}')"
+            >
+                Reply
+            </button>
+
+        </div>
+    `;
+
+}
+
+
+function renderHotelCommentsHTML(
+    postId
+) {
+
+    const comments =
+        hotelPostCommentsByPost[
+            postId
+        ] ||
+        [];
+
+
+    if (!comments.length) {
+
+        return `
+            <div class="hotel-comment-empty">
+                No comments yet.
+            </div>
+        `;
+
+    }
+
+
+    return comments
+        .map(
+            comment => {
+
+                const profile =
+                    hotelPostCommentProfiles[
+                        comment.user_id
+                    ] ||
+                    {};
+
+
+                const displayName =
+                    profile.display_name ||
+                    profile.username ||
+                    "Lobby user";
+
+
+                const username =
+                    profile.username ||
+                    "";
+
+
+                const avatarHTML =
+                    profile.avatar_url
+                    ?
+                    `
+                    <img
+                        src="${escapeHTML(profile.avatar_url)}"
+                        alt=""
+                    >
+                    `
+                    :
+                    escapeHTML(
+                        displayName
+                            .charAt(0)
+                            .toUpperCase()
+                    );
+
+
+                return `
+                    <div class="hotel-comment">
+
+                        <div class="hotel-comment-bubble">
+
+                            <div class="hotel-comment-avatar">
+                                ${avatarHTML}
+                            </div>
+
+                            <div class="hotel-comment-head">
+
+                                <span class="hotel-comment-name">
+                                    ${escapeHTML(displayName)}
+                                </span>
+
+                                ${
+                                    username
+                                    ?
+                                    `
+                                    <span class="hotel-comment-username">
+                                        @${escapeHTML(username)}
+                                    </span>
+                                    `
+                                    :
+                                    ""
+                                }
+
+                                <span class="hotel-comment-time">
+                                    · ${escapeHTML(formatHotelPostTime(comment.created_at))}
+                                </span>
+
+                            </div>
+
+                            <div class="hotel-comment-text">
+                                ${escapeHTML(comment.content)}
+                            </div>
+
+                        </div>
+
+                    </div>
+                `;
+
+            }
+        )
+        .join("");
+
+}
+
+function toggleHotelPostComments(
+    postId
+) {
+
+    const key =
+        String(postId);
+
+
+    const panel =
+        document.getElementById(
+            `hotelComments-${key}`
+        );
+
+
+    if (!panel) {
+        return;
+    }
+
+
+    if (
+        openHotelCommentPosts.has(
+            key
+        )
+    ) {
+
+        openHotelCommentPosts.delete(
+            key
+        );
+
+
+        panel.classList.remove(
+            "open"
+        );
+
+    }
+    else {
+
+        openHotelCommentPosts.add(
+            key
+        );
+
+
+        panel.classList.add(
+            "open"
+        );
+
+
+        setTimeout(
+            () =>
+                document
+                    .getElementById(
+                        `hotelCommentInput-${key}`
+                    )
+                    ?.focus(),
+            50
+        );
+
+    }
+
+}
+
+
+async function toggleHotelPostLike(
+    postId
+) {
+
+    if (!currentUser) {
+        return;
+    }
+
+
+    const likes =
+        hotelPostLikesByPost[
+            postId
+        ] ||
+        [];
+
+
+    const existing =
+        likes.find(
+            like =>
+                like.user_id ===
+                currentUser.id
+        );
+
+
+    if (existing) {
+
+        const {
+            error
+        } =
+        await lobbySupabase
+            .from("hotel_post_likes")
+            .delete()
+            .eq(
+                "post_id",
+                postId
+            )
+            .eq(
+                "user_id",
+                currentUser.id
+            );
+
+
+        if (error) {
+
+            console.error(
+                "Lobby couldn't remove hotel post like:",
+                error
+            );
+
+            return;
+
+        }
+
+    }
+    else {
+
+        const {
+            error
+        } =
+        await lobbySupabase
+            .from("hotel_post_likes")
+            .insert({
+                post_id:
+                    postId,
+
+                user_id:
+                    currentUser.id
+            });
+
+
+        if (error) {
+
+            console.error(
+                "Lobby couldn't like hotel post:",
+                error
+            );
+
+            return;
+
+        }
+
+    }
+
+
+    await loadHotelPosts();
+
+}
+
+
+async function createHotelPostComment(
+    postId
+) {
+
+    if (!currentUser) {
+        return;
+    }
+
+
+    const input =
+        document.getElementById(
+            `hotelCommentInput-${postId}`
+        );
+
+
+    if (!input) {
+        return;
+    }
+
+
+    const content =
+        input.value
+            .trim();
+
+
+    if (!content) {
+        return;
+    }
+
+
+    input.disabled =
+        true;
+
+
+    const {
+        error
+    } =
+    await lobbySupabase
+        .from("hotel_post_comments")
+        .insert({
+            post_id:
+                postId,
+
+            user_id:
+                currentUser.id,
+
+            content:
+                content
+        });
+
+
+    input.disabled =
+        false;
+
+
+    if (error) {
+
+        console.error(
+            "Lobby couldn't post hotel reply:",
+            error
+        );
+
+        return;
+
+    }
+
+
+    input.value =
+        "";
+
+
+    openHotelCommentPosts.add(
+        String(postId)
+    );
+
+
+    await loadHotelPosts();
+
+}
+
+function formatHotelPostTime(
+    value
+) {
+
+    const date =
+        new Date(value);
+
+
+    const now =
+        new Date();
+
+
+    const difference =
+        now - date;
+
+
+    const minutes =
+        Math.floor(
+            difference / 60000
+        );
+
+
+    if (
+        minutes >= 0 &&
+        minutes < 1
+    ) {
+        return "now";
+    }
+
+
+    if (
+        minutes >= 1 &&
+        minutes < 60
+    ) {
+        return minutes + "m";
+    }
+
+
+    const hours =
+        Math.floor(
+            minutes / 60
+        );
+
+
+    if (
+        hours >= 1 &&
+        hours < 24
+    ) {
+        return hours + "h";
+    }
+
+
+    return date.toLocaleDateString(
+        undefined,
+        {
+            day:"numeric",
+            month:"short"
+        }
+    );
+
+}
+
+
+function handleHotelPostImages(
+    event
+) {
+
+    const incoming =
+        Array.from(
+            event.target.files ||
+            []
+        )
+        .filter(
+            file =>
+                file.type.startsWith(
+                    "image/"
+                )
+        );
+
+
+    const remaining =
+        3 -
+        pendingHotelPostImages.length;
+
+
+    incoming
+        .slice(
+            0,
+            remaining
+        )
+        .forEach(
+            file => {
+
+                pendingHotelPostImages.push({
+                    file,
+                    previewURL:
+                        URL.createObjectURL(
+                            file
+                        )
+                });
+
+            }
+        );
+
+
+    event.target.value =
+        "";
+
+
+    renderHotelPostImagePreview();
+
+}
+
+
+function renderHotelPostImagePreview() {
+
+    const box =
+        document.getElementById(
+            "hotelPostImagePreview"
+        );
+
+
+    if (!box) {
+        return;
+    }
+
+
+    box.innerHTML =
+        "";
+
+
+    box.classList.toggle(
+        "visible",
+        pendingHotelPostImages.length >
+        0
+    );
+
+
+    pendingHotelPostImages
+        .forEach(
+            (
+                item,
+                index
+            ) => {
+
+                const preview =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                preview.className =
+                    "hotel-post-preview-item";
+
+
+                preview.innerHTML =
+                    `
+                    <img
+                        src="${item.previewURL}"
+                        alt=""
+                    >
+
+                    <button
+                        class="hotel-post-preview-remove"
+                        type="button"
+                        onclick="removePendingHotelPostImage(${index})"
+                    >
+                        ×
+                    </button>
+                    `;
+
+
+                box.appendChild(
+                    preview
+                );
+
+            }
+        );
+
+}
+
+
+function removePendingHotelPostImage(
+    index
+) {
+
+    const removed =
+        pendingHotelPostImages.splice(
+            index,
+            1
+        )[0];
+
+
+    if (removed?.previewURL) {
+        URL.revokeObjectURL(
+            removed.previewURL
+        );
+    }
+
+
+    renderHotelPostImagePreview();
+
+}
+
+
+async function uploadHotelPostImage(
+    file
+) {
+
+    const extension =
+        (
+            file.name
+                .split(".")
+                .pop() ||
+            "jpg"
+        )
+        .toLowerCase()
+        .replace(
+            /[^a-z0-9]/g,
+            ""
+        ) ||
+        "jpg";
+
+
+    const path =
+        currentUser.id +
+        "/hotel-posts/" +
+        Date.now() +
+        "-" +
+        crypto.randomUUID() +
+        "." +
+        extension;
+
+
+    const {
+        error
+    } =
+    await lobbySupabase
+        .storage
+        .from(
+            "post_media"
+        )
+        .upload(
+            path,
+            file,
+            {
+                cacheControl:"3600",
+                upsert:false,
+                contentType:file.type
+            }
+        );
+
+
+    if (error) {
+        throw error;
+    }
+
+
+    const {
+        data
+    } =
+    lobbySupabase
+        .storage
+        .from(
+            "post_media"
+        )
+        .getPublicUrl(
+            path
+        );
+
+
+    return data.publicUrl;
+
+}
+
+
+async function createHotelPost() {
+
+    if (
+        !isCurrentHotelOwner()
+    ) {
+        return;
+    }
+
+
+    const input =
+        document.getElementById(
+            "hotelPostInput"
+        );
+
+
+    const status =
+        document.getElementById(
+            "hotelPostStatus"
+        );
+
+
+    const button =
+        document.getElementById(
+            "hotelPostSubmit"
+        );
+
+
+    const content =
+        input.value.trim();
+
+
+    if (
+        !content &&
+        pendingHotelPostImages.length === 0
+    ) {
+
+        status.innerText =
+            "Write something or add a photo.";
+
+        return;
+    }
+
+
+    button.disabled =
+        true;
+
+
+    button.innerText =
+        "Posting...";
+
+
+    status.innerText =
+        "";
+
+
+    try {
+
+        const {
+            data:post,
+            error:postError
+        } =
+        await lobbySupabase
+            .from("hotel_posts")
+            .insert({
+                hotel_id:
+                    currentHotel.id,
+
+                author_user_id:
+                    currentUser.id,
+
+                content:
+                    content || ""
+            })
+            .select("id")
+            .single();
+
+
+        if (postError) {
+            throw postError;
+        }
+
+
+        if (
+            pendingHotelPostImages.length
+        ) {
+
+            const imageRows =
+                [];
+
+
+            for (
+                let index = 0;
+                index <
+                pendingHotelPostImages.length;
+                index++
+            ) {
+
+                status.innerText =
+                    `Uploading photo ${index + 1} of ${pendingHotelPostImages.length}...`;
+
+
+                const imageURL =
+                    await uploadHotelPostImage(
+                        pendingHotelPostImages[
+                            index
+                        ].file
+                    );
+
+
+                imageRows.push({
+                    post_id:
+                        post.id,
+
+                    image_url:
+                        imageURL,
+
+                    position:
+                        index
+                });
+
+            }
+
+
+            const {
+                error:imageError
+            } =
+            await lobbySupabase
+                .from("hotel_post_images")
+                .insert(
+                    imageRows
+                );
+
+
+            if (imageError) {
+                throw imageError;
+            }
+
+        }
+
+
+        input.value =
+            "";
+
+
+        pendingHotelPostImages
+            .forEach(
+                item =>
+                    URL.revokeObjectURL(
+                        item.previewURL
+                    )
+            );
+
+
+        pendingHotelPostImages =
+            [];
+
+
+        renderHotelPostImagePreview();
+
+
+        status.innerText =
+            "";
+
+
+        await loadHotelPosts();
+
+    }
+    catch (
+        error
+    ) {
+
+        console.error(
+            "Lobby couldn't create hotel update:",
+            error
+        );
+
+
+        status.innerText =
+            "Lobby couldn't post that update.";
+
+    }
+    finally {
+
+        button.disabled =
+            false;
+
+
+        button.innerText =
+            "Post";
+
+    }
+
+}
+
+
+async function deleteHotelPost(
+    postId
+) {
+
+    if (
+        !isCurrentHotelOwner()
+    ) {
+        return;
+    }
+
+
+    const {
+        error
+    } =
+    await lobbySupabase
+        .from("hotel_posts")
+        .delete()
+        .eq(
+            "id",
+            postId
+        )
+        .eq(
+            "hotel_id",
+            currentHotel.id
+        );
+
+
+    if (error) {
+
+        console.error(
+            "Lobby couldn't delete hotel update:",
+            error
+        );
+
+        return;
+    }
+
+
+    await loadHotelPosts();
+
+}
+
+
+function escapeJSHotelValue(
+    value
+) {
+
+    return String(
+        value ?? ""
+    )
+        .replaceAll(
+            "\\",
+            "\\\\"
+        )
+        .replaceAll(
+            "'",
+            "\\'"
+        );
+
+}
+
+
+function openHotelImageLightbox(
+    encodedImages,
+    startIndex = 0,
+    caption = ""
+) {
+
+    const lightbox =
+        document.getElementById(
+            "hotelImageLightbox"
+        );
+
+
+    if (!lightbox) {
+        return;
+    }
+
+
+    try {
+
+        hotelImageViewerImages =
+            JSON.parse(
+                decodeURIComponent(
+                    encodedImages
+                )
+            );
+
+    }
+    catch (
+        error
+    ) {
+
+        console.error(
+            "Lobby couldn't open this image gallery:",
+            error
+        );
+
+        return;
+
+    }
+
+
+    hotelImageViewerIndex =
+        Math.max(
+            0,
+            Math.min(
+                startIndex,
+                hotelImageViewerImages.length - 1
+            )
+        );
+
+
+    hotelImageViewerCaption =
+        caption || "";
+
+
+    renderHotelImageViewer();
+
+
+    lightbox.classList.add(
+        "open"
+    );
+
+}
+
+
+function renderHotelImageViewer() {
+
+    const image =
+        document.getElementById(
+            "hotelImageLightboxImage"
+        );
+
+
+    if (
+        !image ||
+        hotelImageViewerImages.length === 0
+    ) {
+        return;
+    }
+
+
+    image.src =
+        hotelImageViewerImages[
+            hotelImageViewerIndex
+        ];
+
+
+    const name =
+        document.getElementById(
+            "hotelImageViewerHotelName"
+        );
+
+
+    if (name) {
+        name.innerText =
+            currentHotel?.name ||
+            "Hotel";
+    }
+
+
+    const caption =
+        document.getElementById(
+            "hotelImageViewerCaption"
+        );
+
+
+    if (caption) {
+        caption.innerText =
+            hotelImageViewerCaption;
+    }
+
+
+    const count =
+        document.getElementById(
+            "hotelImageViewerCount"
+        );
+
+
+    if (count) {
+        count.innerText =
+            hotelImageViewerImages.length >
+            1
+            ?
+            `${hotelImageViewerIndex + 1} / ${hotelImageViewerImages.length}`
+            :
+            "";
+    }
+
+
+    const hasMultiple =
+        hotelImageViewerImages.length >
+        1;
+
+
+    document
+        .getElementById(
+            "hotelImagePrev"
+        )
+        ?.classList
+        .toggle(
+            "visible",
+            hasMultiple
+        );
+
+
+    document
+        .getElementById(
+            "hotelImageNext"
+        )
+        ?.classList
+        .toggle(
+            "visible",
+            hasMultiple
+        );
+
+}
+
+
+function stepHotelImageViewer(
+    direction
+) {
+
+    if (
+        hotelImageViewerImages.length <=
+        1
+    ) {
+        return;
+    }
+
+
+    hotelImageViewerIndex =
+        (
+            hotelImageViewerIndex +
+            direction +
+            hotelImageViewerImages.length
+        )
+        %
+        hotelImageViewerImages.length;
+
+
+    renderHotelImageViewer();
+
+}
+
+
+function closeHotelImageLightbox(
+    event
+) {
+
+    const lightbox =
+        document.getElementById(
+            "hotelImageLightbox"
+        );
+
+
+    if (
+        event &&
+        event.target !== lightbox
+    ) {
+        return;
+    }
+
+
+    lightbox?.classList.remove(
+        "open"
+    );
+
+
+    const image =
+        document.getElementById(
+            "hotelImageLightboxImage"
+        );
+
+
+    if (image) {
+        image.src = "";
+    }
+
+
+    hotelImageViewerImages =
+        [];
+
+
+    hotelImageViewerIndex =
+        0;
+
+
+    hotelImageViewerCaption =
+        "";
+
+}
+
+
+
+async function loadHotelOwnerProfile() {
+
+    const box =
+        document.getElementById(
+            "hotelOwnerProfile"
+        );
+
+
+    currentHotelOwnerIds =
+        [];
+
+
+    if (
+        !box ||
+        !currentHotel
+    ) {
+        return;
+    }
+
+
+    box.innerHTML =
+        `
+        <div class="hotel-owner-profile-loading">
+            Loading hotel owners...
+        </div>
+        `;
+
+
+    const {
+        data:ownerRows,
+        error:ownerRowsError
+    } =
+    await lobbySupabase
+        .from("hotel_owners")
+        .select(`
+            user_id
+        `)
+        .eq(
+            "hotel_id",
+            currentHotel.id
+        );
+
+
+    if (ownerRowsError) {
+
+        console.error(
+            "Lobby couldn't load hotel owners:",
+            ownerRowsError
+        );
+
+
+        box.innerHTML =
+            `
+            <div class="hotel-owner-profile-empty">
+                <span>Hotel owners</span>
+                <strong>Owner profiles unavailable</strong>
+            </div>
+            `;
+
+        return;
+    }
+
+
+    currentHotelOwnerIds =
+        (ownerRows || [])
+            .map(
+                row =>
+                    row.user_id
+            )
+            .filter(Boolean);
+
+
+    if (
+        currentHotelOwnerIds.length === 0
+    ) {
+
+        box.innerHTML =
+            `
+            <div class="hotel-owner-profile-empty">
+                <span>Hotel owners</span>
+                <strong>No owners assigned yet</strong>
+            </div>
+            `;
+
+        return;
+    }
+
+
+    const {
+        data:ownerProfiles,
+        error:profilesError
+    } =
+    await lobbySupabase
+        .from("profiles")
+        .select(`
+            id,
+            username,
+            display_name,
+            avatar_url
+        `)
+        .in(
+            "id",
+            currentHotelOwnerIds
+        );
+
+
+    if (profilesError) {
+
+        console.error(
+            "Lobby couldn't load hotel owner profiles:",
+            profilesError
+        );
+
+
+        box.innerHTML =
+            `
+            <div class="hotel-owner-profile-empty">
+                <span>Hotel owners</span>
+                <strong>Owner profiles unavailable</strong>
+            </div>
+            `;
+
+        return;
+    }
+
+
+    const profiles =
+        ownerProfiles ||
+        [];
+
+
+    if (!profiles.length) {
+
+        box.innerHTML =
+            `
+            <div class="hotel-owner-profile-empty">
+                <span>Hotel owners</span>
+                <strong>Owner profiles unavailable</strong>
+            </div>
+            `;
+
+        return;
+    }
+
+
+    box.innerHTML =
+        `
+        <div class="hotel-owner-profile-list">
+            ${
+                profiles
+                    .map(
+                        profile => {
+
+                            const displayName =
+                                profile.display_name ||
+                                profile.username ||
+                                "Hotel owner";
+
+
+                            const username =
+                                profile.username ||
+                                "";
+
+
+                            const avatarHTML =
+                                profile.avatar_url
+                                ?
+                                `
+                                <img
+                                    src="${escapeHTML(profile.avatar_url)}"
+                                    alt=""
+                                >
+                                `
+                                :
+                                escapeHTML(
+                                    displayName
+                                        .charAt(0)
+                                        .toUpperCase()
+                                );
+
+
+                            const profileURL =
+                                "profile.html?user=" +
+                                encodeURIComponent(
+                                    username
+                                );
+
+
+                            return `
+                                <a
+                                    class="hotel-owner-profile-link"
+                                    href="${profileURL}"
+                                >
+                                    <div class="hotel-owner-profile-avatar">
+                                        ${avatarHTML}
+                                    </div>
+
+                                    <div class="hotel-owner-profile-copy">
+
+                                        <span class="hotel-owner-profile-label">
+                                            Hotel owner
+                                        </span>
+
+                                        <strong>
+                                            ${escapeHTML(displayName)}
+                                        </strong>
+
+                                        ${
+                                            username
+                                            ?
+                                            `
+                                            <small>
+                                                @${escapeHTML(username)}
+                                            </small>
+                                            `
+                                            :
+                                            ""
+                                        }
+
+                                    </div>
+
+                                    <span class="hotel-owner-profile-arrow">
+                                        →
+                                    </span>
+                                </a>
+                            `;
+
+                        }
+                    )
+                    .join("")
+            }
+        </div>
+        `;
+
+
+    /*
+        Owner IDs are now loaded before the hotel status,
+        so status edit controls can recognise ANY assigned owner.
+    */
+    renderHotelStatusControls();
+
+}
+
+function renderHotelHeader() {
+
+    const name =
+        currentHotel.name ||
+        "Hotel";
+
+
+    document
+        .getElementById(
+            "hotelName"
+        )
+        .innerText =
+        name;
+
+
+    document
+        .getElementById(
+            "hotelSubtitle"
+        )
+        .innerText =
+        name +
+        " on Lobby";
+
+
+    document.title =
+        name +
+        " | Lobby";
+
+
+    const hotelTagList =
+        document.getElementById(
+            "hotelTagList"
+        );
+
+
+    if (hotelTagList) {
+
+        const tags =
+            Array.isArray(
+                currentHotel.tags
+            )
+            ? currentHotel.tags
+            : [];
+
+
+        hotelTagList.innerHTML =
+            tags
+                .map(
+                    tag =>
+                        `
+                        <span class="hotel-tag-chip">
+                            ${escapeHTML(formatHotelTagLabel(tag))}
+                        </span>
+                        `
+                )
+                .join("");
+
+    }
+
+
+    const websiteLink =
+        document.getElementById(
+            "hotelWebsiteLink"
+        );
+
+
+    const websiteText =
+        document.getElementById(
+            "hotelWebsiteText"
+        );
+
+
+    if (
+        currentHotel.website_url
+    ) {
+
+        websiteLink.href =
+            currentHotel.website_url;
+
+        websiteText.innerText =
+            currentHotel.website_url
+                .replace(
+                    /^https?:\/\//i,
+                    ""
+                )
+                .replace(
+                    /\/$/,
+                    ""
+                );
+
+        websiteLink.style.display =
+            "inline-flex";
+
+    } else {
+
+        websiteLink.style.display =
+            "none";
+
+    }
+
+
+    const hotelLogo =
+        document.getElementById(
+            "hotelLogo"
+        );
+
+
+    if (
+        currentHotel.logo_url
+    ) {
+
+        hotelLogo.innerHTML =
+            `
+            <img
+                src="${escapeHTML(currentHotel.logo_url)}"
+                alt=""
+                style="
+                    width:100%;
+                    height:100%;
+                    object-fit:cover;
+                    border-radius:20px;
+                "
+            >
+            `;
+
+    } else {
+
+        hotelLogo.innerText =
+            name
+                .charAt(0)
+                .toUpperCase();
+
+    }
+
+
+    const description =
+        currentHotel.description ||
+        "This hotel has not added a description yet.";
+const aboutText =
+        document.getElementById(
+            "hotelAboutText"
+        );
+
+
+    if (aboutText) {
+        aboutText.innerText =
+            description;
+    }
+
+
+    const created =
+        currentHotel.created_at
+        ?
+        new Date(
+            currentHotel.created_at
+        )
+        .toLocaleDateString(
+            "en-GB",
+            {
+                day: "numeric",
+                month: "short",
+                year: "numeric"
+            }
+        )
+        :
+        "Unknown";
+
+
+    document
+        .getElementById(
+            "hotelMeta"
+        )
+        .innerText =
+        `Status: ${formatHotelStatus(currentHotel.status)} · Added to Lobby: ${created}`;
+
+}
+
+
+async function loadHotelMembers() {
+
+    const {
+        data: memberships,
+        error
+    } =
+    await lobbySupabase
+        .from("hotel_memberships")
+        .select(`
+            user_id,
+            role,
+            joined_at
+        `)
+        .eq(
+            "hotel_id",
+            currentHotel.id
+        )
+        .order(
+            "joined_at",
+            {
+                ascending: true
+            }
+        );
+
+
+    if (error) {
+
+        console.error(
+            error
+        );
+
+        document
+            .getElementById(
+                "memberSummary"
+            )
+            .innerText =
+            "Lobby couldn't load hotel members.";
+
+        return;
+    }
+
+
+    const rows =
+        memberships || [];
+
+
+    document
+        .getElementById(
+            "memberSummary"
+        )
+        .innerText =
+        `${rows.length.toLocaleString()} ${rows.length === 1 ? "Lobby member" : "Lobby members"} affiliated with this hotel.`;
+
+
+    const membersBox =
+        document.getElementById(
+            "hotelMembers"
+        );
+
+
+    membersBox.innerHTML =
+        "";
+
+
+    if (
+        rows.length ===
+        0
+    ) {
+
+        membersBox.innerHTML =
+            `
+            <div style="color:#766f80;font-size:9px;">
+                No members yet.
+            </div>
+            `;
+
+        return;
+    }
+
+
+    const userIds =
+        rows.map(
+            row =>
+                row.user_id
+        );
+
+
+    const {
+        data: profiles,
+        error: profileError
+    } =
+    await lobbySupabase
+        .from("profiles")
+        .select(`
+            id,
+            username,
+            display_name,
+            avatar_url
+        `)
+        .in(
+            "id",
+            userIds
+        );
+
+
+    if (
+        profileError
+    ) {
+
+        console.error(
+            profileError
+        );
+
+        return;
+    }
+
+
+    const profilesById =
+        Object.fromEntries(
+            (profiles || [])
+                .map(
+                    profile => [
+                        profile.id,
+                        profile
+                    ]
+                )
+        );
+
+
+    const fullMemberSummary =
+        document.getElementById(
+            "fullMemberSummary"
+        );
+
+
+    const fullMembersBox =
+        document.getElementById(
+            "fullHotelMembers"
+        );
+
+
+    if (fullMemberSummary) {
+        fullMemberSummary.innerText =
+            `${rows.length.toLocaleString()} ${rows.length === 1 ? "player" : "players"}`;
+    }
+
+
+    if (fullMembersBox) {
+
+        fullMembersBox.innerHTML =
+            "";
+
+
+        if (rows.length === 0) {
+
+            fullMembersBox.innerHTML =
+                `
+                <div style="color:#766f80;font-size:9px;">
+                    No members yet.
+                </div>
+                `;
+
+        } else {
+
+            rows.forEach(
+                membership => {
+
+                    const profile =
+                        profilesById[
+                            membership.user_id
+                        ];
+
+
+                    if (!profile) {
+                        return;
+                    }
+
+
+                    const displayName =
+                        profile.display_name ||
+                        profile.username ||
+                        "Lobby member";
+
+
+                    const username =
+                        profile.username ||
+                        "";
+
+
+                    const card =
+                        document.createElement(
+                            "button"
+                        );
+
+
+                    card.type =
+                        "button";
+
+                    card.className =
+                        "full-member-card";
+
+
+                    card.onclick =
+                        () => {
+
+                            if (!username) {
+                                return;
+                            }
+
+                            window.location.href =
+                                "profile.html?user=" +
+                                encodeURIComponent(
+                                    username
+                                );
+
+                        };
+
+
+                    const avatarHTML =
+                        profile.avatar_url
+                        ?
+                        `
+                        <img
+                            src="${escapeHTML(profile.avatar_url)}"
+                            alt=""
+                        >
+                        `
+                        :
+                        escapeHTML(
+                            displayName
+                                .charAt(0)
+                                .toUpperCase()
+                        );
+
+
+                    card.innerHTML =
+                        `
+                        <div class="full-member-avatar">
+                            ${avatarHTML}
+                        </div>
+
+                        <div class="full-member-info">
+                            <div class="full-member-name">
+                                ${escapeHTML(displayName)}
+                            </div>
+
+                            <div class="full-member-username">
+                                ${username ? "@" + escapeHTML(username) : "Lobby member"}
+                            </div>
+
+                            <div class="full-member-role">
+                                ${escapeHTML(
+                                    membership.role === "owner"
+                                    ? "Hotel owner"
+                                    : "Member"
+                                )}
+                            </div>
+                        </div>
+                        `;
+
+
+                    fullMembersBox.appendChild(
+                        card
+                    );
+
+                }
+            );
+
+        }
+
+    }
+
+
+    rows
+        .slice(
+            0,
+            12
+        )
+        .forEach(
+            membership => {
+
+                const profile =
+                    profilesById[
+                        membership.user_id
+                    ];
+
+
+                if (!profile) {
+                    return;
+                }
+
+
+                const displayName =
+                    profile.display_name ||
+                    profile.username;
+
+
+                const member =
+                    document.createElement(
+                        "button"
+                    );
+
+
+                member.type =
+                    "button";
+
+                member.className =
+                    "member";
+
+                member.title =
+                    displayName;
+
+
+                member.style.border =
+                    "0";
+
+                member.style.color =
+                    "white";
+
+                member.style.overflow =
+                    "hidden";
+
+                member.style.position =
+                    "relative";
+
+                member.onclick =
+                    () => {
+                        window.location.href =
+                            "profile.html?user=" +
+                            encodeURIComponent(
+                                profile.username
+                            );
+                    };
+
+
+                if (
+                    profile.avatar_url
+                ) {
+
+                    member.innerHTML =
+                        `
+                        <img
+                            src="${escapeHTML(profile.avatar_url)}"
+                            alt=""
+                            style="
+                                position:absolute;
+                                inset:0;
+                                width:100%;
+                                height:100%;
+                                object-fit:cover;
+                            "
+                        >
+                        `;
+
+                } else {
+
+                    member.innerText =
+                        displayName
+                            .charAt(0)
+                            .toUpperCase();
+
+                }
+
+
+                membersBox.appendChild(
+                    member
+                );
+
+            }
+        );
+
+}
+
+
+async function loadMyHotelMembership() {
+
+    const {
+        data,
+        error
+    } =
+    await lobbySupabase
+        .from("hotel_memberships")
+        .select(`
+            id,
+            role,
+            joined_at
+        `)
+        .eq(
+            "hotel_id",
+            currentHotel.id
+        )
+        .eq(
+            "user_id",
+            currentUser.id
+        )
+        .maybeSingle();
+
+
+    if (
+        error
+    ) {
+
+        console.error(
+            error
+        );
+
+        return;
+    }
+
+
+    currentHotelMembership =
+        data ||
+        null;
+
+
+    renderMembershipButton();
+
+}
+
+
+function renderMembershipButton() {
+
+    const button =
+        document.getElementById(
+            "hotelMembershipButton"
+        );
+
+
+    button.style.display =
+        "block";
+
+
+    if (
+        currentHotelMembership
+    ) {
+
+        button.innerText =
+            "Leave hotel";
+
+        button.style.background =
+            "rgba(255,255,255,.055)";
+
+        button.style.border =
+            "1px solid rgba(255,255,255,.08)";
+
+        button.style.color =
+            "#d7d0de";
+
+    } else {
+
+        button.innerText =
+            "Join hotel";
+
+        button.style.background =
+            "linear-gradient(90deg,#754cff,#b94eff)";
+
+        button.style.border =
+            "0";
+
+        button.style.color =
+            "white";
+
+    }
+
+}
+
+
+async function toggleHotelMembership() {
+
+    const button =
+        document.getElementById(
+            "hotelMembershipButton"
+        );
+
+
+    button.disabled =
+        true;
+
+
+    if (
+        currentHotelMembership
+    ) {
+
+        const {
+            error
+        } =
+        await lobbySupabase
+            .from("hotel_memberships")
+            .delete()
+            .eq(
+                "hotel_id",
+                currentHotel.id
+            )
+            .eq(
+                "user_id",
+                currentUser.id
+            );
+
+
+        if (error) {
+
+            console.error(
+                error
+            );
+
+            alert(
+                error.message ||
+                "Lobby couldn't leave that hotel."
+            );
+
+            button.disabled =
+                false;
+
+            return;
+        }
+
+
+        currentHotelMembership =
+            null;
+
+    } else {
+
+        const {
+            data,
+            error
+        } =
+        await lobbySupabase
+            .from("hotel_memberships")
+            .insert({
+                hotel_id:
+                    currentHotel.id,
+
+                user_id:
+                    currentUser.id,
+
+                role:
+                    "member"
+            })
+            .select(`
+                id,
+                role,
+                joined_at
+            `)
+            .single();
+
+
+        if (error) {
+
+            console.error(
+                error
+            );
+
+            alert(
+                error.message ||
+                "Lobby couldn't join that hotel."
+            );
+
+            button.disabled =
+                false;
+
+            return;
+        }
+
+
+        currentHotelMembership =
+            data;
+
+    }
+
+
+    button.disabled =
+        false;
+
+
+    renderMembershipButton();
+
+    await loadHotelMembers();
+
+}
+
+
+
+function formatHotelTagLabel(
+    tag
+) {
+
+    const labels = {
+        "roleplay":
+            "Roleplay",
+
+        "chat/chill":
+            "Chat/Chill",
+
+        "new furni":
+            "New Furni",
+
+        "wired 2.0":
+            "Wired 2.0",
+
+        "fashion updated":
+            "Fashion Updated"
+    };
+
+
+    return (
+        labels[tag] ||
+        tag
+    );
+
+}
+
+
+function formatHotelStatus(
+    status
+) {
+
+    if (
+        status === "maintenance"
+    ) {
+        return "Maintenance";
+    }
+
+
+    if (
+        status === "offline"
+    ) {
+        return "Offline";
+    }
+
+
+    return "Online";
+
+}
+
+
+function escapeHTML(
+    value
+) {
+
+    return String(
+        value ?? ""
+    )
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+
+}
+
+
+initHotelCommunity();
+
+</script>
+
+
+<div
+    id="hotelImageLightbox"
+    class="hotel-image-lightbox"
+    onclick="closeHotelImageLightbox(event)"
+>
+    <button
+        class="hotel-image-lightbox-close"
+        type="button"
+        onclick="closeHotelImageLightbox()"
+    >
+        ×
+    </button>
+
+    <div
+        class="hotel-image-viewer"
+        onclick="event.stopPropagation()"
+    >
+        <div class="hotel-image-banner">
+
+            <button
+                id="hotelImagePrev"
+                class="hotel-image-nav prev"
+                type="button"
+                onclick="stepHotelImageViewer(-1)"
+            >
+                ‹
+            </button>
+
+            <img
+                id="hotelImageLightboxImage"
+                src=""
+                alt=""
+            >
+
+            <button
+                id="hotelImageNext"
+                class="hotel-image-nav next"
+                type="button"
+                onclick="stepHotelImageViewer(1)"
+            >
+                ›
+            </button>
+
+        </div>
+
+        <div class="hotel-image-viewer-footer">
+
+            <div class="hotel-image-viewer-copy">
+                <strong id="hotelImageViewerHotelName">Hotel</strong>
+                <span id="hotelImageViewerCaption"></span>
+            </div>
+
+            <div
+                id="hotelImageViewerCount"
+                class="hotel-image-viewer-count"
+            ></div>
+
+        </div>
+
+    </div>
+</div>
+
+
+<div
+    id="hotelStatusEditorBackdrop"
+    class="hotel-status-editor-backdrop"
+    onclick="handleHotelStatusBackdrop(event)"
+>
+    <section
+        class="hotel-status-editor"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="hotelStatusEditorTitle"
+        onclick="event.stopPropagation()"
+    >
+        <div class="hotel-status-editor-head">
+
+            <div>
+                <h3 id="hotelStatusEditorTitle">
+                    Update hotel status
+                </h3>
+
+                <p>
+                    Publish one current statement for this hotel.
+                </p>
+            </div>
+
+            <button
+                class="hotel-status-editor-close"
+                type="button"
+                onclick="closeHotelStatusEditor()"
+            >
+                ×
+            </button>
+
+        </div>
+
+        <label class="hotel-status-field-label">
+            Status statement
+        </label>
+
+        <textarea
+            id="hotelStatusTextInput"
+            class="hotel-status-textarea"
+            maxlength="2000"
+            placeholder="Write the latest update for this hotel..."
+        ></textarea>
+
+        <div
+            id="hotelStatusImagePreview"
+            class="hotel-status-image-preview"
+        ></div>
+
+        <div class="hotel-status-editor-bottom">
+
+            <label class="hotel-status-photo-button">
+                ▧ Add image
+
+                <input
+                    id="hotelStatusImageInput"
+                    type="file"
+                    accept="image/*"
+                    onchange="handleHotelStatusImages(event)"
+                >
+            </label>
+
+            <span
+                id="hotelStatusEditorMessage"
+                class="hotel-status-editor-message"
+            ></span>
+
+            <button
+                id="saveHotelStatusButton"
+                class="hotel-status-save-button"
+                type="button"
+                onclick="saveHotelStatus()"
+            >
+                Save status
+            </button>
+
+        </div>
+    </section>
+</div>
+
+
+
+<script>
+function lobbyGoBack() {
+    const referrer = document.referrer;
+    if (referrer) {
+        try {
+            const previous = new URL(referrer);
+            if (previous.origin === window.location.origin) {
+                window.history.back();
+                return;
+            }
+        } catch (_) {}
+    }
+
+    if (window.history.length > 1) {
+        window.history.back();
+        return;
+    }
+
+    window.location.href = "home.html";
+}
+
+async function lobbyTopLogout() {
+    try {
+        if (typeof lobbySupabase !== "undefined" && lobbySupabase?.auth) {
+            await lobbySupabase.auth.signOut();
+        } else if (window.lobbySupabase?.auth) {
+            await window.lobbySupabase.auth.signOut();
+        }
+    } catch (error) {
+        console.error("Lobby logout failed:", error);
+    } finally {
+        window.location.href = "index.html";
+    }
+}
+</script>
+
+</body>
+</html>

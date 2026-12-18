@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Search Lobby</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<style>
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    background:
+        radial-gradient(
+            circle at 15% 10%,
+            rgba(120,73,255,.15),
+            transparent 28%
+        ),
+        radial-gradient(
+            circle at 90% 20%,
+            rgba(38,202,235,.08),
+            transparent 28%
+        ),
+        #080710;
+
+    color: white;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+input {
+    font: inherit;
+}
+
+.page {
+    max-width: 900px;
+    margin: auto;
+    padding: 28px;
+}
+
+.top-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 42px;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 3px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #ffffff,
+            #c184ff,
+            #55dbff
+        );
+
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.nav-button {
+    padding: 10px 14px;
+
+    border-radius: 12px;
+
+    border:
+        1px solid rgba(255,255,255,.08);
+
+    background:
+        rgba(255,255,255,.04);
+
+    color:
+        #c9c3d3;
+}
+
+.header {
+    margin-bottom: 24px;
+}
+
+.header h1 {
+    font-size: 34px;
+    line-height: 1.15;
+}
+
+
+/* ===============================
+   SEARCH
+================================ */
+
+.search-wrapper {
+    position: relative;
+
+    max-width: 720px;
+}
+
+.search-input-wrap {
+    position: relative;
+}
+
+.search-icon {
+    position: absolute;
+
+    left: 16px;
+    top: 50%;
+
+    transform:
+        translateY(-50%);
+
+    color: #827a8d;
+
+    pointer-events: none;
+}
+
+.search-input {
+    width: 100%;
+
+    padding:
+        15px 46px 15px 44px;
+
+    border-radius: 15px;
+
+    border:
+        1px solid rgba(255,255,255,.08);
+
+    background:
+        rgba(255,255,255,.035);
+
+    color: white;
+
+    outline: none;
+
+    transition:
+        .15s ease;
+}
+
+.search-input::placeholder {
+    color:
+        #6f6878;
+}
+
+.search-input:focus {
+    border-color:
+        rgba(158,98,255,.42);
+
+    background:
+        rgba(255,255,255,.045);
+}
+
+.clear-button {
+    position: absolute;
+
+    right: 12px;
+    top: 50%;
+
+    transform:
+        translateY(-50%);
+
+    width: 30px;
+    height: 30px;
+
+    border: 0;
+
+    border-radius: 9px;
+
+    background:
+        transparent;
+
+    color: #736c7d;
+
+    cursor: pointer;
+
+    display: none;
+}
+
+.clear-button.visible {
+    display: block;
+}
+
+.clear-button:hover {
+    background:
+        rgba(255,255,255,.05);
+
+    color: white;
+}
+
+
+/* ===============================
+   DROPDOWN
+================================ */
+
+.search-dropdown {
+    position: absolute;
+
+    left: 0;
+    right: 0;
+
+    top:
+        calc(100% + 8px);
+
+    z-index: 50;
+
+    display: none;
+
+    overflow: hidden;
+
+    border-radius: 16px;
+
+    background:
+        #111019;
+
+    border:
+        1px solid rgba(255,255,255,.08);
+
+    box-shadow:
+        0 24px 70px rgba(0,0,0,.38);
+}
+
+.search-dropdown.visible {
+    display: block;
+}
+
+.dropdown-message {
+    padding: 16px;
+
+    color: #777080;
+
+    font-size: 12px;
+}
+
+.user-result {
+    display: flex;
+
+    align-items: center;
+
+    gap: 13px;
+
+    padding: 12px 14px;
+
+    border-bottom:
+        1px solid rgba(255,255,255,.045);
+
+    transition:
+        .12s ease;
+}
+
+.user-result:last-child {
+    border-bottom: 0;
+}
+
+.user-result:hover,
+.user-result.active {
+    background:
+        rgba(137,82,255,.08);
+}
+
+.avatar {
+    position: relative;
+
+    width: 48px;
+    height: 48px;
+
+    flex-shrink: 0;
+
+    overflow: hidden;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 13px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #7b4cff,
+            #d64fff 48%,
+            #34d2ef
+        );
+
+    font-size: 18px;
+    font-weight: 900;
+}
+
+.avatar img {
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+.user-details {
+    flex: 1;
+
+    min-width: 0;
+}
+
+.display-name {
+    font-size: 13px;
+
+    font-weight: 900;
+
+    white-space: nowrap;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+}
+
+.username {
+    margin-top: 3px;
+
+    color: #8b8394;
+
+    font-size: 10px;
+}
+
+.lobby-number {
+    margin-top: 4px;
+
+    color: #b49aeb;
+
+    font-size: 9px;
+
+    font-weight: 800;
+}
+
+.open-arrow {
+    color: #6f6879;
+
+    font-size: 12px;
+}
+
+
+/* ===============================
+   MOBILE
+================================ */
+
+@media (max-width: 600px) {
+
+    .page {
+        padding: 16px;
+    }
+
+    .header h1 {
+        font-size: 28px;
+    }
+
+    .top-nav {
+        margin-bottom: 32px;
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="page">
+
+
+    <div class="top-nav">
+
+        <a
+            href="home.html"
+            class="logo"
+        >
+            LOBBY
+        </a>
+
+        <a
+            href="home.html"
+            class="nav-button"
+        >
+            Home
+        </a>
+
+    </div>
+
+
+    <div class="header">
+
+        <h1>
+            Search for users on Lobby
+        </h1>
+
+    </div>
+
+
+    <div
+        class="search-wrapper"
+        id="searchWrapper"
+    >
+
+
+        <div class="search-input-wrap">
+
+
+            <span class="search-icon">
+                ⌕
+            </span>
+
+
+            <input
+                id="searchInput"
+                class="search-input"
+                type="text"
+                placeholder="Search username or display name..."
+                autocomplete="off"
+                oninput="handleLiveSearch()"
+                onkeydown="handleKeyboard(event)"
+            >
+
+
+            <button
+                id="clearButton"
+                class="clear-button"
+                onclick="clearSearch()"
+                aria-label="Clear search"
+            >
+                ✕
+            </button>
+
+
+        </div>
+
+
+        <div
+            id="searchDropdown"
+            class="search-dropdown"
+        >
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+<script>
+
+
+let searchTimer =
+    null;
+
+
+let latestSearch =
+    0;
+
+
+let resultElements =
+    [];
+
+
+let activeResultIndex =
+    -1;
+
+
+
+/* ===============================
+   LIVE SEARCH
+================================ */
+
+function handleLiveSearch() {
+
+
+    const input =
+        document.getElementById(
+            "searchInput"
+        );
+
+
+    const clearButton =
+        document.getElementById(
+            "clearButton"
+        );
+
+
+    const query =
+        input
+        .value
+        .trim();
+
+
+    /*
+        Show the little X only when
+        something has been typed.
+    */
+
+
+    if (
+        query.length > 0
+    ) {
+
+        clearButton
+            .classList
+            .add(
+                "visible"
+            );
+
+    }
+
+    else {
+
+        clearButton
+            .classList
+            .remove(
+                "visible"
+            );
+
+    }
+
+
+    clearTimeout(
+        searchTimer
+    );
+
+
+    activeResultIndex =
+        -1;
+
+
+    /*
+        Empty input = close dropdown.
+    */
+
+
+    if (
+        query.length === 0
+    ) {
+
+        closeDropdown();
+
+        return;
+
+    }
+
+
+    /*
+        Tiny delay so we don't ask Supabase
+        for a new search on every instant
+        keystroke.
+    */
+
+
+    searchTimer =
+        setTimeout(
+            () => {
+
+                searchUsers(
+                    query
+                );
+
+            },
+            250
+        );
+
+}
+
+
+
+/* ===============================
+   SEARCH USERS
+================================ */
+
+async function searchUsers(
+    query
+) {
+
+
+    const dropdown =
+        document.getElementById(
+            "searchDropdown"
+        );
+
+
+    const thisSearch =
+        ++latestSearch;
+
+
+    dropdown.classList.add(
+        "visible"
+    );
+
+
+    dropdown.innerHTML =
+        `
+        <div class="dropdown-message">
+            Searching...
+        </div>
+        `;
+
+
+    try {
+
+
+        const {
+
+            data,
+            error
+
+        } =
+
+        await lobbySupabase
+
+            .from(
+                "profiles"
+            )
+
+            .select(`
+                username,
+                display_name,
+                lobby_number,
+                avatar_url
+            `)
+
+            .or(
+                `username.ilike.%${query}%,display_name.ilike.%${query}%`
+            )
+
+            .order(
+                "lobby_number",
+                {
+                    ascending:
+                        true
+                }
+            )
+
+            .limit(
+                8
+            );
+
+
+        /*
+            Ignore an old search result if
+            the user has already typed more.
+        */
+
+
+        if (
+            thisSearch !==
+            latestSearch
+        ) {
+
+            return;
+
+        }
+
+
+        if (
+            error
+        ) {
+
+            throw error;
+
+        }
+
+
+        renderDropdownResults(
+            data || []
+        );
+
+
+    }
+
+    catch(error) {
+
+
+        console.error(
+            error
+        );
+
+
+        dropdown.innerHTML =
+            `
+            <div class="dropdown-message">
+                Lobby couldn't complete that search.
+            </div>
+            `;
+
+    }
+
+}
+
+
+
+/* ===============================
+   RENDER RESULTS
+================================ */
+
+function renderDropdownResults(
+    users
+) {
+
+
+    const dropdown =
+        document.getElementById(
+            "searchDropdown"
+        );
+
+
+    dropdown.innerHTML =
+        "";
+
+
+    resultElements =
+        [];
+
+
+    activeResultIndex =
+        -1;
+
+
+    if (
+        users.length === 0
+    ) {
+
+
+        dropdown.innerHTML =
+            `
+            <div class="dropdown-message">
+                No Lobby users found.
+            </div>
+            `;
+
+
+        dropdown.classList.add(
+            "visible"
+        );
+
+
+        return;
+
+    }
+
+
+    users.forEach(
+        user => {
+
+
+            const displayName =
+                user.display_name ||
+                user.username;
+
+
+            const lobbyNumber =
+                String(
+                    user.lobby_number
+                )
+                .padStart(
+                    6,
+                    "0"
+                );
+
+
+            const link =
+                document.createElement(
+                    "a"
+                );
+
+
+            link.className =
+                "user-result";
+
+
+            link.href =
+                "profile.html?user=" +
+                encodeURIComponent(
+                    user.username
+                );
+
+
+            const avatarHTML =
+                user.avatar_url
+                ?
+                `
+                <img
+                    src="${escapeHTML(user.avatar_url)}"
+                    alt=""
+                >
+                `
+                :
+                `
+                <span>
+                    ${escapeHTML(
+                        displayName
+                        .charAt(0)
+                        .toUpperCase()
+                    )}
+                </span>
+                `;
+
+
+            link.innerHTML =
+                `
+                <div class="avatar">
+                    ${avatarHTML}
+                </div>
+
+                <div class="user-details">
+
+                    <div class="display-name">
+                        ${escapeHTML(displayName)}
+                    </div>
+
+                    <div class="username">
+                        @${escapeHTML(user.username)}
+                    </div>
+
+                    <div class="lobby-number">
+                        User #${lobbyNumber}
+                    </div>
+
+                </div>
+
+                <div class="open-arrow">
+                    →
+                </div>
+                `;
+
+
+            dropdown.appendChild(
+                link
+            );
+
+
+            resultElements.push(
+                link
+            );
+
+        }
+    );
+
+
+    dropdown.classList.add(
+        "visible"
+    );
+
+}
+
+
+
+/* ===============================
+   KEYBOARD NAVIGATION
+================================ */
+
+function handleKeyboard(
+    event
+) {
+
+
+    if (
+        resultElements.length === 0
+    ) {
+
+        return;
+
+    }
+
+
+    if (
+        event.key ===
+        "ArrowDown"
+    ) {
+
+
+        event.preventDefault();
+
+
+        activeResultIndex++;
+
+
+        if (
+            activeResultIndex >=
+            resultElements.length
+        ) {
+
+            activeResultIndex =
+                0;
+
+        }
+
+
+        updateActiveResult();
+
+    }
+
+
+    else if (
+        event.key ===
+        "ArrowUp"
+    ) {
+
+
+        event.preventDefault();
+
+
+        activeResultIndex--;
+
+
+        if (
+            activeResultIndex < 0
+        ) {
+
+            activeResultIndex =
+                resultElements.length -
+                1;
+
+        }
+
+
+        updateActiveResult();
+
+    }
+
+
+    else if (
+        event.key ===
+        "Enter"
+    ) {
+
+
+        if (
+            activeResultIndex >= 0
+        ) {
+
+
+            event.preventDefault();
+
+
+            resultElements[
+                activeResultIndex
+            ]
+            .click();
+
+        }
+
+    }
+
+
+    else if (
+        event.key ===
+        "Escape"
+    ) {
+
+
+        closeDropdown();
+
+    }
+
+}
+
+
+
+function updateActiveResult() {
+
+
+    resultElements.forEach(
+        (
+            element,
+            index
+        ) => {
+
+
+            element
+                .classList
+                .toggle(
+                    "active",
+                    index ===
+                    activeResultIndex
+                );
+
+        }
+    );
+
+}
+
+
+
+/* ===============================
+   CLEAR SEARCH
+================================ */
+
+function clearSearch() {
+
+
+    const input =
+        document.getElementById(
+            "searchInput"
+        );
+
+
+    input.value =
+        "";
+
+
+    document
+        .getElementById(
+            "clearButton"
+        )
+        .classList
+        .remove(
+            "visible"
+        );
+
+
+    closeDropdown();
+
+
+    input.focus();
+
+}
+
+
+
+/* ===============================
+   CLOSE DROPDOWN
+================================ */
+
+function closeDropdown() {
+
+
+    document
+        .getElementById(
+            "searchDropdown"
+        )
+        .classList
+        .remove(
+            "visible"
+        );
+
+
+    resultElements =
+        [];
+
+
+    activeResultIndex =
+        -1;
+
+}
+
+
+
+/* ===============================
+   CLICK OUTSIDE
+================================ */
+
+document.addEventListener(
+    "click",
+    event => {
+
+
+        const wrapper =
+            document.getElementById(
+                "searchWrapper"
+            );
+
+
+        if (
+            !wrapper.contains(
+                event.target
+            )
+        ) {
+
+            closeDropdown();
+
+        }
+
+    }
+);
+
+
+
+/* ===============================
+   REOPEN ON FOCUS
+================================ */
+
+document
+    .getElementById(
+        "searchInput"
+    )
+    .addEventListener(
+        "focus",
+        () => {
+
+
+            const query =
+                document
+                .getElementById(
+                    "searchInput"
+                )
+                .value
+                .trim();
+
+
+            if (
+                query.length > 0
+            ) {
+
+                handleLiveSearch();
+
+            }
+
+        }
+    );
+
+
+
+/* ===============================
+   HTML SAFETY
+================================ */
+
+function escapeHTML(
+    value
+) {
+
+
+    return String(
+        value ?? ""
+    )
+
+    .replaceAll(
+        "&",
+        "&amp;"
+    )
+
+    .replaceAll(
+        "<",
+        "&lt;"
+    )
+
+    .replaceAll(
+        ">",
+        "&gt;"
+    )
+
+    .replaceAll(
+        '"',
+        "&quot;"
+    )
+
+    .replaceAll(
+        "'",
+        "&#039;"
+    );
+
+}
+
+
+</script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings | Lobby</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+    font-family:Arial,Helvetica,sans-serif;
+    min-height:100vh;
+    color:#fff;
+    background:
+        radial-gradient(circle at top left,rgba(120,52,255,.18),transparent 30%),
+        radial-gradient(circle at top right,rgba(0,210,255,.10),transparent 25%),
+        #090712;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{
+    display:grid;
+    grid-template-columns:240px minmax(0,1080px);
+    max-width:1320px;
+    margin:0 auto;
+    min-height:100vh;
+}
+.sidebar{
+    padding:28px 20px;
+    border-right:1px solid rgba(255,255,255,.08);
+    position:sticky;top:0;height:100vh;
+}
+.logo{
+    font-size:50px;font-weight:900;letter-spacing:3px;margin-bottom:34px;
+    background:linear-gradient(90deg,#a46cff,#f06cff,#57d9ff);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.nav{display:flex;flex-direction:column;gap:10px}
+.nav-button{
+    width:100%;border:0;background:transparent;color:#c9c4d7;text-align:left;
+    padding:14px 16px;border-radius:14px;font-size:15px;transition:.2s;
+}
+.nav-button:hover,.nav-button.active{color:#fff;background:rgba(143,86,255,.14)}
+.nav-icon{display:inline-block;width:28px}
+.main{min-height:100vh}
+.topbar{
+    position:sticky;top:0;z-index:20;padding:22px 28px;
+    background:rgba(9,7,18,.86);backdrop-filter:blur(16px);
+    border-bottom:1px solid rgba(255,255,255,.08);
+}
+.topbar h1{font-size:22px;margin-bottom:4px}
+.topbar p{color:#8f899e;font-size:13px}
+.settings-shell{padding:26px 28px 60px}
+.settings-tabs{
+    display:flex;gap:7px;padding:5px;margin-bottom:20px;width:max-content;
+    max-width:100%;overflow-x:auto;border:1px solid rgba(255,255,255,.06);
+    border-radius:14px;background:rgba(255,255,255,.02);
+}
+.settings-tab{
+    border:0;border-radius:10px;padding:9px 13px;background:transparent;
+    color:#7f788b;font-size:11px;font-weight:800;white-space:nowrap;
+}
+.settings-tab.active{background:rgba(139,82,255,.14);color:#fff}
+.settings-section{display:none}
+.settings-section.active{display:block}
+.settings-card{
+    padding:20px;margin-bottom:16px;border:1px solid rgba(255,255,255,.08);
+    border-radius:18px;background:#11101b;
+}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+.card-head h2{font-size:15px;margin-bottom:5px}
+.card-head p,.muted{color:#7d7688;font-size:10px;line-height:1.55}
+.field{margin-top:14px}
+.field label{
+    display:block;margin-bottom:7px;color:#a69ead;font-size:9px;
+    font-weight:900;text-transform:uppercase;letter-spacing:.8px;
+}
+.field input{
+    width:100%;border:1px solid rgba(255,255,255,.08);border-radius:12px;
+    padding:12px 13px;background:#0b0a12;color:#fff;outline:none;font-size:12px;
+}
+.field input:focus{border-color:rgba(158,98,255,.38);box-shadow:0 0 0 3px rgba(139,82,255,.07)}
+.field input[readonly]{color:#8d8695;background:#0d0c14}
+.password-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.action-row{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:16px}
+.primary,.secondary,.danger{
+    border-radius:11px;padding:10px 14px;font-size:10px;font-weight:900;
+}
+.primary{border:0;color:#fff;background:linear-gradient(90deg,#7950ff,#c552ff)}
+.secondary{
+    border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.035);color:#c9c3d1;
+}
+.danger{
+    border:1px solid rgba(255,82,120,.18);background:rgba(255,82,120,.08);color:#ff9bb4;
+}
+.status{
+    display:none;margin-top:14px;padding:10px 12px;border-radius:11px;
+    font-size:10px;line-height:1.45;
+}
+.status.show{display:block}
+.status.success{border:1px solid rgba(72,224,170,.15);background:rgba(72,224,170,.07);color:#82efc7}
+.status.error{border:1px solid rgba(255,82,120,.16);background:rgba(255,82,120,.07);color:#ff9cb5}
+.setting-row{
+    display:flex;align-items:center;justify-content:space-between;gap:18px;
+    padding:14px 0;border-bottom:1px solid rgba(255,255,255,.055);
+}
+.setting-row:last-child{border-bottom:0}
+.setting-copy strong{display:block;font-size:12px;margin-bottom:4px}
+.setting-copy span{display:block;color:#756e7d;font-size:9px;line-height:1.45}
+.toggle{
+    width:42px;height:24px;flex:0 0 auto;border:0;border-radius:999px;
+    padding:3px;background:#292632;transition:.18s;
+}
+.toggle::after{
+    content:"";display:block;width:18px;height:18px;border-radius:50%;
+    background:#8d8696;transition:.18s;
+}
+.toggle.on{background:rgba(139,82,255,.32)}
+.toggle.on::after{transform:translateX(18px);background:#b58cff}
+
+.privacy-choice {
+    display:flex;
+    align-items:center;
+    gap:5px;
+    padding:4px;
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:12px;
+    background:rgba(255,255,255,.025);
+}
+
+.privacy-choice-button {
+    border:0;
+    border-radius:8px;
+    padding:7px 9px;
+    background:transparent;
+    color:#777080;
+    font-size:8px;
+    font-weight:900;
+    white-space:nowrap;
+    transition:.15s ease;
+}
+
+.privacy-choice-button:hover {
+    color:#c8c1d0;
+}
+
+.privacy-choice-button.active {
+    color:white;
+    background:rgba(139,82,255,.16);
+    box-shadow:0 4px 14px rgba(126,76,255,.08);
+}
+
+@media(max-width:700px){
+    .setting-row.privacy-message-row{
+        align-items:flex-start;
+        flex-direction:column;
+    }
+
+    .privacy-choice{
+        width:100%;
+    }
+
+    .privacy-choice-button{
+        flex:1;
+    }
+}
+
+.danger-card{border-color:rgba(255,82,120,.11)}
+.danger-card h2{color:#ff9bb4}
+@media(max-width:700px){
+    .app{display:block}.sidebar{display:none}.settings-shell{padding:20px 16px 50px}
+    .password-grid{grid-template-columns:1fr}
+}
+
+/* =========================================================
+   LOBBY UNIVERSAL TOP NAVIGATION
+   One identical navigation shell on every main Lobby page.
+========================================================= */
+.lobby-topnav{
+    position:sticky;
+    top:0;
+    z-index:5000;
+    width:100%;
+    border-bottom:1px solid rgba(255,255,255,.08);
+    background:rgba(9,7,18,.94);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+}
+
+.lobby-topnav-inner{
+    width:min(1320px,100%);
+    min-height:74px;
+    margin:0 auto;
+    padding:0 20px;
+    display:flex;
+    align-items:center;
+    gap:28px;
+}
+
+.lobby-top-logo{
+    flex:0 0 auto;
+    font-size:30px;
+    line-height:1;
+    font-weight:900;
+    letter-spacing:3px;
+    text-decoration:none;
+    background:linear-gradient(90deg,#a46cff,#f06cff,#57d9ff);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.lobby-top-links{
+    min-width:0;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    overflow-x:auto;
+    scrollbar-width:none;
+}
+
+.lobby-top-links::-webkit-scrollbar{
+    display:none;
+}
+
+.lobby-top-link{
+    flex:0 0 auto;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    min-height:40px;
+    padding:0 13px;
+    border-radius:12px;
+    color:#a9a2b5;
+    text-decoration:none;
+    font-size:12px;
+    font-weight:800;
+    transition:.16s ease;
+}
+
+.lobby-top-link:hover{
+    color:#fff;
+    background:rgba(255,255,255,.04);
+}
+
+.lobby-top-link.active{
+    color:#fff;
+    background:rgba(143,86,255,.14);
+}
+
+.lobby-top-icon{
+    width:18px;
+    text-align:center;
+    color:#b9a4e4;
+}
+
+/* Old left navigation is retained in the HTML for safety,
+   but is no longer part of the visible layout. */
+.sidebar,
+.lobby-sidebar{
+    display:none !important;
+}
+
+@media(max-width:760px){
+    .lobby-topnav-inner{
+        min-height:64px;
+        padding:0 12px;
+        gap:14px;
+    }
+
+    .lobby-top-logo{
+        font-size:23px;
+        letter-spacing:2px;
+    }
+
+    .lobby-top-link{
+        min-height:36px;
+        padding:0 10px;
+        font-size:11px;
+    }
+}
+
+
+/* Preserve Settings' previous 1080px content area. */
+.app{
+    display:block !important;
+    width:min(1080px,100%) !important;
+    max-width:1080px !important;
+    margin:0 auto !important;
+    min-height:calc(100vh - 74px);
+}
+
+
+/* Lobby top-nav utility actions: Back + Log out */
+.lobby-topnav-inner{
+    gap:18px;
+}
+.lobby-top-actions{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex:0 0 auto;
+}
+.lobby-top-action{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    min-height:34px;
+    padding:0 11px;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:10px;
+    background:rgba(255,255,255,.035);
+    color:#aaa3b4;
+    font-size:9px;
+    font-weight:900;
+    white-space:nowrap;
+    transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease;
+}
+.lobby-top-action:hover{
+    color:#fff;
+    background:rgba(139,82,255,.11);
+    border-color:rgba(158,98,255,.20);
+    transform:translateY(-1px);
+}
+.lobby-top-action.logout{
+    color:#c9c3d3;
+}
+.lobby-top-action.logout:hover{
+    color:#ffb3c4;
+    background:rgba(255,82,120,.08);
+    border-color:rgba(255,82,120,.16);
+}
+@media(max-width:900px){
+    .lobby-top-action{
+        padding:0 9px;
+    }
+    .lobby-top-action-label{
+        display:none;
+    }
+}
+
+
+/* =========================================================
+   LOBBY+ PROFILE CUSTOMISATION
+========================================================= */
+.lobbyplus-card{
+    position:relative;
+    overflow:hidden;
+    border-color:rgba(171,104,255,.15);
+    background:
+        radial-gradient(circle at 100% 0%,rgba(151,94,255,.10),transparent 34%),
+        #11101b;
+}
+.lobbyplus-card::before{
+    content:"";
+    position:absolute;
+    left:0;top:0;bottom:0;width:3px;
+    background:linear-gradient(#a45cff,#df59ff,#55d9ff);
+    opacity:.9;
+}
+.lobbyplus-heading{
+    display:flex;align-items:center;gap:9px;
+}
+.lobbyplus-mark{
+    display:inline-grid;place-items:center;
+    min-width:30px;height:24px;padding:0 8px;
+    border:1px solid rgba(177,111,255,.20);
+    border-radius:999px;
+    background:rgba(145,83,255,.10);
+    color:#c9a7ff;font-size:9px;font-weight:900;letter-spacing:.4px;
+}
+.lobbyplus-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:14px;
+    margin-top:16px;
+}
+.lobbyplus-option-group{
+    padding:15px;
+    border:1px solid rgba(255,255,255,.065);
+    border-radius:15px;
+    background:rgba(255,255,255,.018);
+}
+.lobbyplus-option-title{
+    margin-bottom:5px;color:#ede8f4;font-size:11px;font-weight:900;
+}
+.lobbyplus-option-help{
+    min-height:28px;margin-bottom:11px;color:#777080;font-size:9px;line-height:1.45;
+}
+.lobbyplus-choice-row{
+    display:flex;flex-wrap:wrap;gap:7px;
+}
+.lobbyplus-choice{
+    border:1px solid rgba(255,255,255,.075);
+    border-radius:10px;
+    padding:8px 10px;
+    background:#0c0b13;
+    color:#8e8797;
+    font-size:9px;
+    font-weight:900;
+    transition:.15s ease;
+}
+.lobbyplus-choice:hover:not(:disabled){
+    color:#ddd5e8;
+    border-color:rgba(161,101,255,.20);
+    background:rgba(139,82,255,.07);
+}
+.lobbyplus-choice.active{
+    color:white;
+    border-color:rgba(169,103,255,.30);
+    background:rgba(139,82,255,.17);
+    box-shadow:0 7px 20px rgba(117,70,220,.10);
+}
+.lobbyplus-choice:disabled{
+    opacity:.38;
+    cursor:not-allowed;
+}
+.lobbyplus-lock{
+    display:none;
+    margin-top:14px;
+    padding:13px 14px;
+    border:1px solid rgba(171,104,255,.13);
+    border-radius:13px;
+    background:rgba(139,82,255,.055);
+    color:#9e91b3;
+    font-size:10px;
+    line-height:1.55;
+}
+.lobbyplus-lock.show{display:block}
+.lobbyplus-save-row{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    margin-top:16px;
+}
+.lobbyplus-save-note{color:#6f6878;font-size:9px;line-height:1.4}
+.lobbyplus-save-button:disabled{opacity:.45;cursor:not-allowed}
+
+.lobbyplus-colour-control{
+    display:flex;align-items:center;gap:12px;margin-top:10px;
+}
+.lobbyplus-colour-picker{
+    width:58px!important;height:42px;padding:3px!important;flex:0 0 58px;
+    border:1px solid rgba(255,255,255,.10)!important;border-radius:11px!important;
+    background:#0c0b13!important;cursor:pointer;
+}
+.lobbyplus-colour-picker::-webkit-color-swatch-wrapper{padding:0}
+.lobbyplus-colour-picker::-webkit-color-swatch{border:0;border-radius:8px}
+.lobbyplus-colour-picker::-moz-color-swatch{border:0;border-radius:8px}
+.lobbyplus-colour-hex{
+    flex:1;min-width:0;padding:11px 12px;border:1px solid rgba(255,255,255,.075);
+    border-radius:10px;background:#0c0b13;color:#d8d1e0;font-size:10px;font-weight:800;
+    text-transform:uppercase;outline:none;
+}
+.lobbyplus-colour-preview{
+    height:54px;margin-top:11px;border-radius:12px;border:1px solid rgba(255,255,255,.08);
+    background:#090712;box-shadow:inset 0 1px 0 rgba(255,255,255,.03);
+}
+.lobbyplus-reset-colour{margin-top:9px}
+@media(max-width:760px){
+    .lobbyplus-grid{grid-template-columns:1fr}
+    .lobbyplus-save-row{align-items:flex-start;flex-direction:column}
+}
+
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+</head>
+<body>
+
+<header class="lobby-topnav">
+    <div class="lobby-topnav-inner">
+        <a class="lobby-top-logo" href="home.html">LOBBY</a>
+        <nav class="lobby-top-links" aria-label="Lobby navigation">
+            <a class="lobby-top-link" href="home.html"><span class="lobby-top-icon">◉</span>Home</a><a class="lobby-top-link" href="discover.html"><span class="lobby-top-icon">◉</span>Discover</a><a class="lobby-top-link" href="hotels.html"><span class="lobby-top-icon">◉</span>Hotels</a><a class="lobby-top-link" href="showcase.html"><span class="lobby-top-icon">◉</span>Showcase</a><a class="lobby-top-link" href="profile.html"><span class="lobby-top-icon">◉</span>My profile</a><a class="lobby-top-link active" href="settings.html"><span class="lobby-top-icon">◉</span>Settings</a>
+        </nav>
+    
+        <div class="lobby-top-actions" aria-label="Page actions">
+            <button class="lobby-top-action" type="button" onclick="lobbyGoBack()" title="Back to previous page">
+                <span aria-hidden="true">←</span><span class="lobby-top-action-label">Back</span>
+            </button>
+            <button class="lobby-top-action logout" type="button" onclick="lobbyTopLogout()" title="Log out">
+                <span aria-hidden="true">↪</span><span class="lobby-top-action-label">Log out</span>
+            </button>
+        </div>
+
+    </div>
+</header>
+
+<div class="app">
+    <aside class="sidebar">
+        <div class="logo">LOBBY</div>
+        <nav class="nav">
+            <button class="nav-button" onclick="window.location.href='home.html'"><span class="nav-icon">⌂</span>Home</button>
+            <button class="nav-button" onclick="window.location.href='discover.html'"><span class="nav-icon">⌕</span>Discover</button>
+            <button class="nav-button" onclick="window.location.href='hotels.html'"><span class="nav-icon">▦</span>Hotels</button>
+            <button class="nav-button" onclick="window.location.href='profile.html'"><span class="nav-icon">◉</span>Profile</button>
+            <button class="nav-button active"><span class="nav-icon">⚙</span>Settings</button>
+            <button class="nav-button" onclick="logoutLobby()" style="margin-top:12px"><span class="nav-icon">↪</span>Log out</button>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <h1>Settings</h1>
+            <p>Manage your Lobby account, privacy and security.</p>
+        </header>
+
+        <div class="settings-shell">
+            <div class="settings-tabs">
+                <button class="settings-tab active" data-tab="account">Account</button>
+                <button class="settings-tab" data-tab="privacy">Privacy</button>
+                <button class="settings-tab" data-tab="notifications">Notifications</button>
+            </div>
+
+            <section class="settings-section active" id="account">
+                <div class="settings-card">
+                    <div class="card-head">
+                        <div>
+                            <h2>Email address</h2>
+                            <p>The email currently attached to your Lobby account.</p>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Email</label>
+                        <input id="accountEmail" type="email" readonly value="Loading...">
+                    </div>
+                </div>
+
+                <div class="settings-card">
+                    <div class="card-head">
+                        <div>
+                            <h2>Change password</h2>
+                            <p>Choose a new password for your account.</p>
+                        </div>
+                    </div>
+
+                    <div class="password-grid">
+                        <div class="field">
+                            <label>New password</label>
+                            <input id="newPassword" type="password" autocomplete="new-password" placeholder="Enter a new password">
+                        </div>
+                        <div class="field">
+                            <label>Confirm new password</label>
+                            <input id="confirmPassword" type="password" autocomplete="new-password" placeholder="Enter it again">
+                        </div>
+                    </div>
+
+                    <div id="passwordStatus" class="status"></div>
+
+                    <div class="action-row">
+                        <button class="primary" id="updatePasswordButton" onclick="updateLobbyPassword()">Update password</button>
+                    </div>
+                </div>
+
+                <div class="settings-card">
+                    <div class="card-head">
+                        <div>
+                            <h2>Active sessions</h2>
+                            <p>Sign out of Lobby on every device currently using your account.</p>
+                        </div>
+                    </div>
+                    <div class="action-row">
+                        <button class="secondary" onclick="signOutEverywhere()">Sign out everywhere</button>
+                    </div>
+                    <div id="sessionStatus" class="status"></div>
+                </div>
+
+                <div class="settings-card danger-card">
+                    <div class="card-head">
+                        <div>
+                            <h2>Danger zone</h2>
+                            <p>Account deletion will be added through a secure server-side Supabase function rather than exposing privileged deletion access in the browser.</p>
+                        </div>
+                    </div>
+                    <div class="action-row">
+                        <button class="danger" disabled title="Secure account deletion setup comes next">Delete account</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="settings-section" id="privacy">
+                <div class="settings-card">
+
+                    <div class="card-head">
+                        <div>
+                            <h2>Privacy</h2>
+                            <p>Control who can contact you and what other Lobby users can see.</p>
+                        </div>
+                    </div>
+
+                    <div class="setting-row privacy-message-row">
+
+                        <div class="setting-copy">
+                            <strong>Who can message me?</strong>
+                            <span>Choose who is allowed to start or continue a direct conversation with you.</span>
+                        </div>
+
+                        <div
+                            class="privacy-choice"
+                            id="dmPrivacyChoice"
+                        >
+                            <button
+                                class="privacy-choice-button"
+                                type="button"
+                                data-dm-privacy="everyone"
+                                onclick="saveDMPrivacy('everyone')"
+                            >
+                                Everyone
+                            </button>
+
+                            <button
+                                class="privacy-choice-button"
+                                type="button"
+                                data-dm-privacy="following"
+                                onclick="saveDMPrivacy('following')"
+                            >
+                                People I follow
+                            </button>
+
+                            <button
+                                class="privacy-choice-button"
+                                type="button"
+                                data-dm-privacy="nobody"
+                                onclick="saveDMPrivacy('nobody')"
+                            >
+                                Nobody
+                            </button>
+                        </div>
+
+                    </div>
+
+                    <div class="setting-row">
+                        <div class="setting-copy">
+                            <strong>Show activity status</strong>
+                            <span>Let other users see when you're active on Lobby.</span>
+                        </div>
+
+                        <button
+                            class="toggle"
+                            id="activityStatusToggle"
+                            aria-label="Show activity status"
+                            onclick="saveActivityStatus()"
+                        ></button>
+                    </div>
+
+                    <div
+                        id="privacyStatus"
+                        class="status"
+                    ></div>
+
+                </div>
+            </section>
+
+            <section class="settings-section" id="notifications">
+                <div class="settings-card">
+                    <div class="card-head">
+                        <div>
+                            <h2>Notifications</h2>
+                            <p>Choose which Lobby activity you want to be notified about. Your choices are saved to your account.</p>
+                        </div>
+                    </div>
+
+                    <div class="setting-row">
+                        <div class="setting-copy">
+                            <strong>New followers</strong>
+                            <span>Notify me when someone follows me.</span>
+                        </div>
+                        <button
+                            class="toggle notification-toggle"
+                            data-preference="notify_followers"
+                            aria-label="New follower notifications"
+                            aria-pressed="true"
+                        ></button>
+                    </div>
+
+                    <div class="setting-row">
+                        <div class="setting-copy">
+                            <strong>Likes</strong>
+                            <span>Notify me when someone likes my post.</span>
+                        </div>
+                        <button
+                            class="toggle notification-toggle"
+                            data-preference="notify_likes"
+                            aria-label="Like notifications"
+                            aria-pressed="true"
+                        ></button>
+                    </div>
+
+                    <div class="setting-row">
+                        <div class="setting-copy">
+                            <strong>Comments</strong>
+                            <span>Notify me when someone comments on my post.</span>
+                        </div>
+                        <button
+                            class="toggle notification-toggle"
+                            data-preference="notify_comments"
+                            aria-label="Comment notifications"
+                            aria-pressed="true"
+                        ></button>
+                    </div>
+
+                    <div class="setting-row">
+                        <div class="setting-copy">
+                            <strong>Direct messages</strong>
+                            <span>Notify me when I receive a new message.</span>
+                        </div>
+                        <button
+                            class="toggle notification-toggle"
+                            data-preference="notify_direct_messages"
+                            aria-label="Direct message notifications"
+                            aria-pressed="true"
+                        ></button>
+                    </div>
+
+                    <div
+                        id="notificationPreferenceStatus"
+                        class="status"
+                    ></div>
+                </div>
+            </section>
+
+
+        </div>
+    </main>
+</div>
+
+<script>
+function showStatus(id, message, type) {
+    const el = document.getElementById(id);
+    el.textContent = message;
+    el.className = "status show " + type;
+}
+
+async function loadLobbySettings() {
+    const { data: { session }, error } = await lobbySupabase.auth.getSession();
+
+    if (error || !session) {
+        window.location.replace("index.html");
+        return;
+    }
+
+    document.getElementById("accountEmail").value =
+        session.user.email || "No email available";
+}
+
+async function updateLobbyPassword() {
+    const password = document.getElementById("newPassword").value;
+    const confirm = document.getElementById("confirmPassword").value;
+    const button = document.getElementById("updatePasswordButton");
+
+    if (password.length < 8) {
+        showStatus("passwordStatus", "Your new password must be at least 8 characters.", "error");
+        return;
+    }
+
+    if (password !== confirm) {
+        showStatus("passwordStatus", "The passwords do not match.", "error");
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Updating...";
+
+    const { error } = await lobbySupabase.auth.updateUser({ password });
+
+    button.disabled = false;
+    button.textContent = "Update password";
+
+    if (error) {
+        showStatus("passwordStatus", error.message || "Lobby couldn't update your password.", "error");
+        return;
+    }
+
+    document.getElementById("newPassword").value = "";
+    document.getElementById("confirmPassword").value = "";
+    showStatus("passwordStatus", "Password updated successfully.", "success");
+}
+
+async function signOutEverywhere() {
+    const { error } = await lobbySupabase.auth.signOut({ scope: "global" });
+
+    if (error) {
+        showStatus("sessionStatus", error.message || "Lobby couldn't sign you out.", "error");
+        return;
+    }
+
+    window.location.replace("index.html");
+}
+
+async function logoutLobby() {
+    const { error } = await lobbySupabase.auth.signOut();
+    if (!error) window.location.replace("index.html");
+}
+
+document.querySelectorAll(".settings-tab").forEach(button => {
+    button.addEventListener("click", () => {
+        document.querySelectorAll(".settings-tab").forEach(x => x.classList.remove("active"));
+        document.querySelectorAll(".settings-section").forEach(x => x.classList.remove("active"));
+        button.classList.add("active");
+        document.getElementById(button.dataset.tab).classList.add("active");
+    });
+});
+
+let notificationPreferences = {
+    notify_followers: true,
+    notify_likes: true,
+    notify_comments: true,
+    notify_direct_messages: true
+};
+
+
+function renderNotificationPreferences() {
+
+    document
+        .querySelectorAll(
+            ".notification-toggle"
+        )
+        .forEach(
+            toggle => {
+
+                const key =
+                    toggle.dataset.preference;
+
+
+                const enabled =
+                    notificationPreferences[
+                        key
+                    ] !== false;
+
+
+                toggle.classList.toggle(
+                    "on",
+                    enabled
+                );
+
+
+                toggle.setAttribute(
+                    "aria-pressed",
+                    enabled
+                    ? "true"
+                    : "false"
+                );
+
+            }
+        );
+
+}
+
+
+async function loadNotificationPreferences() {
+
+    const {
+        data: {
+            session
+        }
+    } =
+    await lobbySupabase.auth.getSession();
+
+
+    if (!session) {
+        return;
+    }
+
+
+    const {
+        data,
+        error
+    } =
+    await lobbySupabase
+        .from(
+            "notification_preferences"
+        )
+        .select(`
+            notify_followers,
+            notify_likes,
+            notify_comments,
+            notify_direct_messages
+        `)
+        .eq(
+            "user_id",
+            session.user.id
+        )
+        .maybeSingle();
+
+
+    if (error) {
+
+        console.error(
+            "Lobby couldn't load notification preferences:",
+            error
+        );
+
+        showStatus(
+            "notificationPreferenceStatus",
+            "Lobby couldn't load your notification preferences.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    if (data) {
+
+        notificationPreferences = {
+            ...notificationPreferences,
+            ...data
+        };
+
+    } else {
+
+        const {
+            error: insertError
+        } =
+        await lobbySupabase
+            .from(
+                "notification_preferences"
+            )
+            .insert({
+                user_id:
+                    session.user.id
+            });
+
+
+        if (insertError) {
+
+            console.error(
+                "Lobby couldn't create notification preferences:",
+                insertError
+            );
+
+        }
+
+    }
+
+
+    renderNotificationPreferences();
+
+}
+
+
+async function saveNotificationPreference(
+    toggle
+) {
+
+    const key =
+        toggle.dataset.preference;
+
+
+    if (!key) {
+        return;
+    }
+
+
+    const oldValue =
+        notificationPreferences[
+            key
+        ] !== false;
+
+
+    const newValue =
+        !oldValue;
+
+
+    notificationPreferences[
+        key
+    ] =
+        newValue;
+
+
+    renderNotificationPreferences();
+
+
+    toggle.disabled =
+        true;
+
+
+    const {
+        data: {
+            session
+        }
+    } =
+    await lobbySupabase.auth.getSession();
+
+
+    if (!session) {
+        return;
+    }
+
+
+    const update =
+        {
+            user_id:
+                session.user.id
+        };
+
+
+    update[
+        key
+    ] =
+        newValue;
+
+
+    const {
+        error
+    } =
+    await lobbySupabase
+        .from(
+            "notification_preferences"
+        )
+        .upsert(
+            update,
+            {
+                onConflict:
+                    "user_id"
+            }
+        );
+
+
+    toggle.disabled =
+        false;
+
+
+    if (error) {
+
+        console.error(
+            "Lobby couldn't save notification preference:",
+            error
+        );
+
+
+        notificationPreferences[
+            key
+        ] =
+            oldValue;
+
+
+        renderNotificationPreferences();
+
+
+        showStatus(
+            "notificationPreferenceStatus",
+            "Lobby couldn't save that change.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    showStatus(
+        "notificationPreferenceStatus",
+        "Notification preference saved.",
+        "success"
+    );
+
+
+    setTimeout(
+        () => {
+
+            const status =
+                document.getElementById(
+                    "notificationPreferenceStatus"
+                );
+
+
+            if (status) {
+                status.className =
+                    "status";
+            }
+
+        },
+        1400
+    );
+
+}
+
+
+document
+    .querySelectorAll(
+        ".notification-toggle"
+    )
+    .forEach(
+        toggle => {
+
+            toggle.addEventListener(
+                "click",
+                () =>
+                    saveNotificationPreference(
+                        toggle
+                    )
+            );
+
+        }
+    );
+
+
+let privacyPreferences = {
+    dm_privacy: "everyone",
+    show_activity_status: false
+};
+
+
+function renderPrivacyPreferences() {
+
+    document
+        .querySelectorAll(
+            "[data-dm-privacy]"
+        )
+        .forEach(
+            button => {
+
+                button
+                    .classList
+                    .toggle(
+                        "active",
+                        button.dataset.dmPrivacy ===
+                        privacyPreferences.dm_privacy
+                    );
+
+            }
+        );
+
+
+    const activityToggle =
+        document.getElementById(
+            "activityStatusToggle"
+        );
+
+
+    if (activityToggle) {
+
+        activityToggle
+            .classList
+            .toggle(
+                "on",
+                privacyPreferences.show_activity_status ===
+                true
+            );
+
+
+        activityToggle
+            .setAttribute(
+                "aria-pressed",
+                privacyPreferences.show_activity_status === true
+                ? "true"
+                : "false"
+            );
+
+    }
+
+}
+
+
+async function loadPrivacyPreferences() {
+
+    const {
+        data: {
+            session
+        }
+    } =
+    await lobbySupabase
+        .auth
+        .getSession();
+
+
+    if (!session) {
+        return;
+    }
+
+
+    const {
+        data,
+        error
+    } =
+    await lobbySupabase
+        .from(
+            "privacy_preferences"
+        )
+        .select(`
+            dm_privacy,
+            show_activity_status
+        `)
+        .eq(
+            "user_id",
+            session.user.id
+        )
+        .maybeSingle();
+
+
+    if (error) {
+
+        console.error(
+            "Lobby couldn't load privacy settings:",
+            error
+        );
+
+
+        showStatus(
+            "privacyStatus",
+            "Lobby couldn't load your privacy settings.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    if (data) {
+
+        privacyPreferences = {
+            ...privacyPreferences,
+            ...data
+        };
+
+    } else {
+
+        const {
+            error: insertError
+        } =
+        await lobbySupabase
+            .from(
+                "privacy_preferences"
+            )
+            .insert({
+                user_id:
+                    session.user.id
+            });
+
+
+        if (insertError) {
+            console.error(
+                "Lobby couldn't create privacy settings:",
+                insertError
+            );
+        }
+
+    }
+
+
+    renderPrivacyPreferences();
+
+}
+
+
+async function saveDMPrivacy(
+    value
+) {
+
+    if (
+        ![
+            "everyone",
+            "following",
+            "nobody"
+        ].includes(
+            value
+        )
+    ) {
+        return;
+    }
+
+
+    const previous =
+        privacyPreferences.dm_privacy;
+
+
+    privacyPreferences.dm_privacy =
+        value;
+
+
+    renderPrivacyPreferences();
+
+
+    const {
+        data: {
+            session
+        }
+    } =
+    await lobbySupabase
+        .auth
+        .getSession();
+
+
+    if (!session) {
+        return;
+    }
+
+
+    const {
+        error
+    } =
+    await lobbySupabase
+        .from(
+            "privacy_preferences"
+        )
+        .upsert(
+            {
+                user_id:
+                    session.user.id,
+
+                dm_privacy:
+                    value
+            },
+            {
+                onConflict:
+                    "user_id"
+            }
+        );
+
+
+    if (error) {
+
+        privacyPreferences.dm_privacy =
+            previous;
+
+
+        renderPrivacyPreferences();
+
+
+        showStatus(
+            "privacyStatus",
+            "Lobby couldn't save that privacy setting.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    showPrivacySaved();
+
+}
+
+
+async function saveActivityStatus() {
+
+    const previous =
+        privacyPreferences
+            .show_activity_status;
+
+
+    const next =
+        !previous;
+
+
+    privacyPreferences
+        .show_activity_status =
+        next;
+
+
+    renderPrivacyPreferences();
+
+
+    const {
+        data: {
+            session
+        }
+    } =
+    await lobbySupabase
+        .auth
+        .getSession();
+
+
+    if (!session) {
+        return;
+    }
+
+
+    const {
+        error
+    } =
+    await lobbySupabase
+        .from(
+            "privacy_preferences"
+        )
+        .upsert(
+            {
+                user_id:
+                    session.user.id,
+
+                show_activity_status:
+                    next
+            },
+            {
+                onConflict:
+                    "user_id"
+            }
+        );
+
+
+    if (error) {
+
+        privacyPreferences
+            .show_activity_status =
+            previous;
+
+
+        renderPrivacyPreferences();
+
+
+        showStatus(
+            "privacyStatus",
+            "Lobby couldn't save that privacy setting.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    showPrivacySaved();
+
+}
+
+
+function showPrivacySaved() {
+
+    showStatus(
+        "privacyStatus",
+        "Privacy setting saved.",
+        "success"
+    );
+
+
+    setTimeout(
+        () => {
+
+            const status =
+                document.getElementById(
+                    "privacyStatus"
+                );
+
+
+            if (status) {
+                status.className =
+                    "status";
+            }
+
+        },
+        1400
+    );
+
+}
+
+
+/* =========================================================
+   LOBBY+ PROFILE CUSTOMISATION
+========================================================= */
+let lobbyPlusIsPremium = false;
+let lobbyPlusCustomisation = {
+    background_color: "#090712",
+    profile_theme: "default",
+    profile_glow: "none",
+    banner_effect: "none",
+    card_style: "default"
+};
+
+function renderLobbyPlusCustomisation() {
+    document.querySelectorAll("[data-lobbyplus-group]").forEach(group => {
+        const key = group.dataset.lobbyplusGroup;
+        group.querySelectorAll(".lobbyplus-choice[data-value]").forEach(button => {
+            button.classList.toggle("active", button.dataset.value === lobbyPlusCustomisation[key]);
+            button.disabled = !lobbyPlusIsPremium;
+        });
+    });
+
+    const colourPicker = document.getElementById("profileBackgroundColour");
+    const colourHex = document.getElementById("profileBackgroundHex");
+    const colourPreview = document.getElementById("profileBackgroundPreview");
+    const resetColour = document.getElementById("resetProfileBackground");
+    const safeColour = /^#[0-9A-Fa-f]{6}$/.test(lobbyPlusCustomisation.background_color || "")
+        ? lobbyPlusCustomisation.background_color
+        : "#090712";
+    if (colourPicker) { colourPicker.value = safeColour; colourPicker.disabled = !lobbyPlusIsPremium; }
+    if (colourHex) { colourHex.value = safeColour.toUpperCase(); colourHex.disabled = !lobbyPlusIsPremium; }
+    if (colourPreview) colourPreview.style.background = safeColour;
+    if (resetColour) resetColour.disabled = !lobbyPlusIsPremium;
+
+    const lock = document.getElementById("lobbyPlusLocked");
+    const save = document.getElementById("saveLobbyPlusButton");
+    if (lock) lock.classList.toggle("show", !lobbyPlusIsPremium);
+    if (save) save.disabled = !lobbyPlusIsPremium;
+}
+
+function bindLobbyPlusChoices() {
+    document.querySelectorAll("[data-lobbyplus-group]").forEach(group => {
+        group.querySelectorAll(".lobbyplus-choice[data-value]").forEach(button => {
+            button.addEventListener("click", () => {
+                if (!lobbyPlusIsPremium) return;
+                const key = group.dataset.lobbyplusGroup;
+                lobbyPlusCustomisation[key] = button.dataset.value;
+                renderLobbyPlusCustomisation();
+            });
+        });
+    });
+}
+
+function bindLobbyPlusColourPicker() {
+    const picker = document.getElementById("profileBackgroundColour");
+    const hex = document.getElementById("profileBackgroundHex");
+    const reset = document.getElementById("resetProfileBackground");
+
+    if (picker) picker.addEventListener("input", () => {
+        if (!lobbyPlusIsPremium) return;
+        lobbyPlusCustomisation.background_color = picker.value.toUpperCase();
+        renderLobbyPlusCustomisation();
+    });
+
+    if (hex) {
+        const applyHex = () => {
+            if (!lobbyPlusIsPremium) return;
+            let value = hex.value.trim();
+            if (!value.startsWith("#")) value = "#" + value;
+            if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
+                lobbyPlusCustomisation.background_color = value.toUpperCase();
+                renderLobbyPlusCustomisation();
+            }
+        };
+        hex.addEventListener("change", applyHex);
+        hex.addEventListener("blur", applyHex);
+    }
+
+    if (reset) reset.addEventListener("click", () => {
+        if (!lobbyPlusIsPremium) return;
+        lobbyPlusCustomisation.background_color = "#090712";
+        renderLobbyPlusCustomisation();
+    });
+}
+
+async function loadLobbyPlusSettings() {
+    const { data: { session } } = await lobbySupabase.auth.getSession();
+    if (!session) return;
+
+    const { data: premium, error: premiumError } = await lobbySupabase.rpc(
+        "is_user_premium",
+        { target_user_id: session.user.id }
+    );
+
+    if (premiumError) {
+        console.error("Lobby couldn't check Lobby+ status:", premiumError);
+        showStatus("lobbyPlusStatus", "Lobby couldn't check your Lobby+ status.", "error");
+        return;
+    }
+
+    lobbyPlusIsPremium = premium === true;
+
+    if (lobbyPlusIsPremium) {
+        const { data, error } = await lobbySupabase
+            .from("profile_customization")
+            .select("background_color,profile_theme,profile_glow,banner_effect,card_style")
+            .eq("user_id", session.user.id)
+            .maybeSingle();
+
+        if (error) {
+            console.error("Lobby couldn't load profile customisation:", error);
+            showStatus("lobbyPlusStatus", "Lobby couldn't load your profile customisation.", "error");
+        } else if (data) {
+            lobbyPlusCustomisation = {
+                ...lobbyPlusCustomisation,
+                ...data
+            };
+        }
+    }
+
+    renderLobbyPlusCustomisation();
+}
+
+async function saveLobbyPlusCustomisation() {
+    if (!lobbyPlusIsPremium) return;
+
+    const button = document.getElementById("saveLobbyPlusButton");
+    if (button) {
+        button.disabled = true;
+        button.textContent = "Saving...";
+    }
+
+    const { data: { session } } = await lobbySupabase.auth.getSession();
+    if (!session) return;
+
+    const { error } = await lobbySupabase
+        .from("profile_customization")
+        .upsert({
+            user_id: session.user.id,
+            background_color: lobbyPlusCustomisation.background_color,
+            profile_theme: lobbyPlusCustomisation.profile_theme,
+            profile_glow: lobbyPlusCustomisation.profile_glow,
+            banner_effect: lobbyPlusCustomisation.banner_effect,
+            card_style: lobbyPlusCustomisation.card_style,
+            updated_at: new Date().toISOString()
+        }, { onConflict: "user_id" });
+
+    if (button) {
+        button.disabled = false;
+        button.textContent = "Save customisation";
+    }
+
+    if (error) {
+        console.error("Lobby couldn't save Lobby+ customisation:", error);
+        showStatus("lobbyPlusStatus", "Lobby couldn't save those changes.", "error");
+        return;
+    }
+
+    showStatus("lobbyPlusStatus", "Lobby+ profile customisation saved.", "success");
+    setTimeout(() => {
+        const status = document.getElementById("lobbyPlusStatus");
+        if (status) status.className = "status";
+    }, 1600);
+}
+
+bindLobbyPlusChoices();
+bindLobbyPlusColourPicker();
+
+
+(async () => {
+    await loadLobbySettings();
+    await Promise.all([
+        loadNotificationPreferences(),
+        loadPrivacyPreferences(),
+        Promise.resolve()
+    ]);
+})();
+</script>
+
+<script>
+function lobbyGoBack() {
+    const referrer = document.referrer;
+    if (referrer) {
+        try {
+            const previous = new URL(referrer);
+            if (previous.origin === window.location.origin) {
+                window.history.back();
+                return;
+            }
+        } catch (_) {}
+    }
+
+    if (window.history.length > 1) {
+        window.history.back();
+        return;
+    }
+
+    window.location.href = "home.html";
+}
+
+async function lobbyTopLogout() {
+    try {
+        if (typeof lobbySupabase !== "undefined" && lobbySupabase?.auth) {
+            await lobbySupabase.auth.signOut();
+        } else if (window.lobbySupabase?.auth) {
+            await window.lobbySupabase.auth.signOut();
+        }
+    } catch (error) {
+        console.error("Lobby logout failed:", error);
+    } finally {
+        window.location.href = "index.html";
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Lobby Account Access</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    font-family: Arial, Helvetica, sans-serif;
+    color: white;
+    background:
+        radial-gradient(circle at 16% 12%, rgba(122,76,255,.18), transparent 30%),
+        radial-gradient(circle at 86% 20%, rgba(49,201,237,.10), transparent 28%),
+        #080710;
+}
+
+button {
+    font: inherit;
+    cursor: pointer;
+}
+
+.restricted-shell {
+    width: min(620px, 100%);
+}
+
+.logo {
+    display: inline-block;
+    margin-bottom: 24px;
+    font-size: 25px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    background: linear-gradient(90deg,#fff,#c184ff,#55dbff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.card {
+    position: relative;
+    overflow: hidden;
+    padding: 30px;
+    border-radius: 24px;
+    border: 1px solid rgba(255,255,255,.08);
+    background: rgba(15,13,22,.90);
+    box-shadow: 0 30px 90px rgba(0,0,0,.35);
+    backdrop-filter: blur(18px);
+}
+
+.card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 10% 10%, rgba(160,94,255,.11), transparent 32%),
+        radial-gradient(circle at 90% 30%, rgba(51,204,237,.07), transparent 30%);
+}
+
+.card-inner {
+    position: relative;
+    z-index: 1;
+}
+
+.status-icon {
+    width: 56px;
+    height: 56px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 18px;
+    border-radius: 17px;
+    border: 1px solid rgba(255,255,255,.08);
+    background: rgba(255,255,255,.035);
+    font-size: 23px;
+}
+
+.status-icon.suspended {
+    color: #ffd785;
+    background: rgba(255,190,70,.08);
+    border-color: rgba(255,190,70,.16);
+}
+
+.status-icon.banned {
+    color: #ff9ab3;
+    background: rgba(255,80,120,.08);
+    border-color: rgba(255,80,120,.16);
+}
+
+h1 {
+    font-size: 27px;
+    line-height: 1.15;
+    margin-bottom: 10px;
+}
+
+.intro {
+    color: #918a9a;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.info-box {
+    margin-top: 22px;
+    padding: 15px;
+    border-radius: 15px;
+    border: 1px solid rgba(255,255,255,.06);
+    background: rgba(255,255,255,.025);
+}
+
+.info-row + .info-row {
+    margin-top: 13px;
+    padding-top: 13px;
+    border-top: 1px solid rgba(255,255,255,.05);
+}
+
+.info-label {
+    display: block;
+    margin-bottom: 5px;
+    color: #716a79;
+    font-size: 9px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+}
+
+.info-value {
+    color: #d6d0dc;
+    font-size: 12px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.logout-button,
+.refresh-button {
+    flex: 1;
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-weight: 900;
+    font-size: 11px;
+}
+
+.logout-button {
+    border: 1px solid rgba(255,255,255,.08);
+    background: rgba(255,255,255,.04);
+    color: #cfc8d7;
+}
+
+.refresh-button {
+    border: 0;
+    color: white;
+    background: linear-gradient(90deg,#794cff,#bb4eff,#31c9ed);
+}
+
+.loading {
+    color: #a993d3;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+@media (max-width: 520px) {
+    .card {
+        padding: 22px;
+    }
+
+    .actions {
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="restricted-shell">
+
+    <div class="logo">LOBBY</div>
+
+    <section class="card">
+        <div class="card-inner" id="restrictedContent">
+            <div class="loading">Checking account access...</div>
+        </div>
+    </section>
+
+</div>
+
+<script>
+async function loadRestrictedPage() {
+
+    const {
+        data: { session },
+        error: sessionError
+    } =
+    await lobbySupabase.auth.getSession();
+
+
+    if (
+        sessionError ||
+        !session
+    ) {
+        window.location.replace("login.html");
+        return;
+    }
+
+
+    const {
+        data,
+        error
+    } =
+    await lobbySupabase.rpc(
+        "get_my_account_access"
+    );
+
+
+    if (error) {
+        console.error(error);
+
+        document.getElementById(
+            "restrictedContent"
+        ).innerHTML =
+            `
+            <h1>Lobby couldn't check your account</h1>
+            <p class="intro">
+                Please try again.
+            </p>
+
+            <div class="actions">
+                <button class="refresh-button" onclick="location.reload()">
+                    Try again
+                </button>
+
+                <button class="logout-button" onclick="logoutRestrictedAccount()">
+                    Log out
+                </button>
+            </div>
+            `;
+
+        return;
+    }
+
+
+    const access =
+        Array.isArray(data)
+        ? data[0]
+        : data;
+
+
+    if (
+        !access ||
+        access.account_status ===
+            "active"
+    ) {
+        window.location.replace(
+            "home.html"
+        );
+        return;
+    }
+
+
+    renderRestrictedState(
+        access
+    );
+}
+
+
+function renderRestrictedState(
+    access
+) {
+
+    const content =
+        document.getElementById(
+            "restrictedContent"
+        );
+
+
+    if (
+        access.account_status ===
+        "suspended"
+    ) {
+
+        const returnDate =
+            access.suspended_until
+            ? new Date(
+                access.suspended_until
+              )
+              .toLocaleString(
+                "en-GB",
+                {
+                    dateStyle:
+                        "medium",
+                    timeStyle:
+                        "short"
+                }
+              )
+            : "Unknown";
+
+
+        content.innerHTML =
+            `
+            <div class="status-icon suspended">
+                ◷
+            </div>
+
+            <h1>
+                Your Lobby account is temporarily suspended
+            </h1>
+
+            <p class="intro">
+                You won't be able to access Lobby until your suspension ends.
+            </p>
+
+            <div class="info-box">
+
+                <div class="info-row">
+                    <span class="info-label">Reason</span>
+                    <div class="info-value">
+                        ${escapeHTML(access.suspension_reason || "No reason supplied.")}
+                    </div>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Access returns</span>
+                    <div class="info-value">
+                        ${escapeHTML(returnDate)}
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="actions">
+
+                <button
+                    class="refresh-button"
+                    type="button"
+                    onclick="checkAccessAgain()"
+                >
+                    Check access
+                </button>
+
+                <button
+                    class="logout-button"
+                    type="button"
+                    onclick="logoutRestrictedAccount()"
+                >
+                    Log out
+                </button>
+
+            </div>
+            `;
+
+        return;
+    }
+
+
+    content.innerHTML =
+        `
+        <div class="status-icon banned">
+            !
+        </div>
+
+        <h1>
+            Your Lobby account has been banned
+        </h1>
+
+        <p class="intro">
+            This account is currently blocked from accessing Lobby.
+        </p>
+
+        <div class="info-box">
+
+            <div class="info-row">
+                <span class="info-label">Reason</span>
+                <div class="info-value">
+                    ${escapeHTML(access.ban_reason || "No reason supplied.")}
+                </div>
+            </div>
+
+        </div>
+
+        <div class="actions">
+
+            <button
+                class="logout-button"
+                type="button"
+                onclick="logoutRestrictedAccount()"
+            >
+                Log out
+            </button>
+
+        </div>
+        `;
+}
+
+
+async function checkAccessAgain() {
+
+    location.reload();
+
+}
+
+
+async function logoutRestrictedAccount() {
+
+    await lobbySupabase.auth.signOut();
+
+    window.location.replace(
+        "index.html"
+    );
+
+}
+
+
+function escapeHTML(
+    value
+) {
+
+    return String(
+        value ?? ""
+    )
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+
+}
+
+
+loadRestrictedPage();
+</script>
+
+</body>
+</html>

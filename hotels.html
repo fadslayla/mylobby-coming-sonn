@@ -1,0 +1,2378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hotels | Lobby</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+    min-height:100vh;
+    font-family:Arial,Helvetica,sans-serif;
+    color:#fff;
+    background:
+        radial-gradient(circle at 28% 0%,rgba(126,73,255,.16),transparent 31%),
+        radial-gradient(circle at 92% 12%,rgba(33,189,232,.08),transparent 24%),
+        #090712;
+}
+button{font:inherit;cursor:pointer}
+.app{
+    display:grid;
+    grid-template-columns:240px minmax(0,1fr);
+    max-width:1500px;
+    margin:auto;
+    min-height:100vh;
+}
+.sidebar{
+    position:sticky;top:0;height:100vh;
+    padding:28px 20px;
+    border-right:1px solid rgba(255,255,255,.08);
+}
+.logo{
+    margin-bottom:34px;
+    font-size:50px;font-weight:900;letter-spacing:3px;
+    background:linear-gradient(90deg,#a46cff,#f06cff,#57d9ff);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.nav{display:flex;flex-direction:column;gap:10px}
+.nav-button{
+    width:100%;padding:14px 16px;border:0;border-radius:14px;
+    text-align:left;color:#c9c4d7;background:transparent;font-size:15px;
+}
+.nav-button:hover,.nav-button.active{color:#fff;background:rgba(143,86,255,.14)}
+.nav-icon{display:inline-block;width:28px}
+.main{min-width:0}
+.topbar{
+    position:sticky;top:0;z-index:100;
+    display:flex;align-items:center;justify-content:space-between;gap:20px;
+    padding:21px 26px;
+    border-bottom:1px solid rgba(255,255,255,.08);
+    background:rgba(9,7,18,.91);backdrop-filter:blur(16px);
+}
+.topbar h1{font-size:22px}
+.topbar p{margin-top:4px;color:#81798d;font-size:11px}
+.directory-button{
+    border:1px solid rgba(255,255,255,.08);border-radius:11px;
+    padding:10px 13px;color:#d9d3e2;background:#11101b;
+    font-size:10px;font-weight:900;
+}
+.content{padding:20px 24px 32px}
+.map-shell{
+    position:relative;
+    min-height:720px;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:22px;
+    background:#0d0c16;
+    box-shadow:0 25px 80px rgba(0,0,0,.28);
+}
+
+.map-toggle-button{
+    position:absolute;
+    top:18px;
+    right:18px;
+    z-index:35;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:11px;
+    padding:9px 11px;
+    background:rgba(10,9,17,.88);
+    backdrop-filter:blur(12px);
+    color:#b7afc0;
+    font-size:9px;
+    font-weight:900;
+    transition:
+        color .15s ease,
+        background .15s ease,
+        border-color .15s ease,
+        transform .15s ease;
+}
+
+.map-toggle-button:hover{
+    color:#fff;
+    background:rgba(139,82,255,.14);
+    border-color:rgba(158,98,255,.20);
+    transform:translateY(-1px);
+}
+
+.map-collapsed-banner{
+    display:none;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    min-height:64px;
+    padding:14px 16px;
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:16px;
+    background:
+        linear-gradient(120deg,rgba(126,73,255,.08),rgba(33,189,232,.035)),
+        #0d0c16;
+}
+
+.map-collapsed-banner.visible{
+    display:flex;
+}
+
+.map-collapsed-copy strong{
+    display:block;
+    font-size:12px;
+}
+
+.map-collapsed-copy span{
+    display:block;
+    margin-top:4px;
+    color:#81798d;
+    font-size:9px;
+}
+
+.map-open-button{
+    flex:0 0 auto;
+    border:1px solid rgba(158,98,255,.18);
+    border-radius:10px;
+    padding:9px 11px;
+    background:rgba(139,82,255,.10);
+    color:#d9c8ff;
+    font-size:9px;
+    font-weight:900;
+    transition:.15s ease;
+}
+
+.map-open-button:hover{
+    color:#fff;
+    background:rgba(139,82,255,.18);
+    border-color:rgba(158,98,255,.28);
+    transform:translateY(-1px);
+}
+
+.map-shell.map-hidden{
+    display:none;
+}
+
+.map-toolbar{
+    position:absolute;left:18px;right:18px;top:18px;z-index:20;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    pointer-events:none;
+}
+.map-label,.map-legend{
+    border:1px solid rgba(255,255,255,.07);border-radius:12px;
+    padding:9px 11px;background:rgba(10,9,17,.86);backdrop-filter:blur(12px);
+    color:#8c8496;font-size:9px;font-weight:800;
+}
+.map-label strong{color:#e8e3ed}
+.world{
+    position:absolute;inset:0;
+    overflow:hidden;
+    background:
+        linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px),
+        radial-gradient(circle at 48% 47%,rgba(130,77,255,.11),transparent 30%),
+        #0b0a13;
+    background-size:34px 34px,34px 34px,auto,auto;
+}
+.world:before,.world:after{
+    content:"";position:absolute;border:1px solid rgba(151,101,255,.13);
+    background:linear-gradient(145deg,rgba(98,61,157,.11),rgba(28,22,45,.18));
+    transform:rotate(-8deg);
+}
+.world:before{
+    width:58%;height:56%;left:12%;top:18%;
+    border-radius:42% 58% 52% 48% / 46% 38% 62% 54%;
+}
+.world:after{
+    width:28%;height:34%;right:9%;bottom:10%;
+    border-radius:61% 39% 48% 52% / 45% 62% 38% 55%;
+    transform:rotate(13deg);
+}
+.road{
+    position:absolute;z-index:1;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(152,128,191,.14),transparent);
+    transform-origin:left center;
+}
+.r1{width:70%;left:14%;top:48%;transform:rotate(8deg)}
+.r2{width:54%;left:25%;top:29%;transform:rotate(52deg)}
+.r3{width:43%;left:42%;top:69%;transform:rotate(-28deg)}
+.map-zone{
+    position:absolute;z-index:5;
+    width:160px;height:112px;
+    border:1px solid rgba(255,255,255,.055);
+    border-radius:28px;
+    background:rgba(126,77,255,.035);
+    transition:.18s ease;
+}
+.map-zone:hover{
+    border-color:rgba(168,107,255,.23);
+    background:rgba(126,77,255,.08);
+    transform:scale(1.03);
+}
+.hotel-marker{
+    position:absolute;z-index:8;
+    transform:translate(-50%,-50%);
+    border:0;background:transparent;color:#fff;
+}
+.marker-core{
+    position:relative;
+    display:grid;place-items:center;
+    width:54px;height:54px;border-radius:17px;
+    border:1px solid rgba(255,255,255,.12);
+    background:linear-gradient(145deg,#6e48d7,#b14cd7 58%,#247ca5);
+    box-shadow:0 12px 30px rgba(0,0,0,.35),0 0 30px rgba(129,72,255,.15);
+    font-size:20px;font-weight:900;
+    transition:.17s ease;
+}
+.hotel-marker:hover .marker-core,.hotel-marker:focus .marker-core{
+    transform:translateY(-4px) scale(1.06);
+    box-shadow:0 18px 38px rgba(0,0,0,.42),0 0 36px rgba(129,72,255,.23);
+}
+.marker-dot{
+    position:absolute;right:-3px;top:-3px;
+    width:10px;height:10px;border-radius:50%;
+    border:2px solid #0b0a13;background:#5df0a4;
+}
+.marker-name{
+    display:block;margin-top:7px;
+    color:#c9c2d2;font-size:9px;font-weight:900;
+    text-shadow:0 2px 8px #000;
+    white-space:nowrap;
+}
+.hotel-preview{
+    position:fixed;z-index:9999;
+    display:none;width:260px;
+    padding:14px;border:1px solid rgba(255,255,255,.09);
+    border-radius:15px;background:rgba(15,13,23,.98);
+    box-shadow:0 20px 60px rgba(0,0,0,.48);
+    pointer-events:none;
+}
+.hotel-preview.visible{display:block}
+.preview-top{display:flex;align-items:center;gap:10px}
+.preview-logo{
+    position:relative;
+    width:42px;
+    height:42px;
+    display:grid;
+    place-items:center;
+    flex:0 0 42px;
+    overflow:hidden;
+    border-radius:12px;
+    background:linear-gradient(145deg,#754cff,#c44ed0,#2baed3);
+    font-weight:900;
+}
+
+.preview-logo img{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+.preview-copy{min-width:0}
+.preview-copy strong{display:block;font-size:12px}
+.preview-copy span{display:block;margin-top:3px;color:#7e7689;font-size:9px}
+.preview-stats{display:flex;gap:7px;margin-top:11px}
+.preview-stat{
+    flex:1;padding:8px;border-radius:9px;
+    background:rgba(255,255,255,.025);text-align:center;
+}
+.preview-stat strong{display:block;font-size:10px}
+.preview-stat span{display:block;margin-top:2px;color:#736c7c;font-size:8px}
+.preview-hint{margin-top:10px;color:#9d8cb8;font-size:8px;font-weight:900}
+.map-empty{
+    position:absolute;z-index:3;left:50%;bottom:24px;transform:translateX(-50%);
+    color:#4f4958;font-size:9px;white-space:nowrap;
+}
+
+.directory{
+    display:block;
+    margin-top:18px;
+}
+
+.directory-shell{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 300px;
+    gap:14px;
+}
+
+.directory-main,
+.directory-leaderboard{
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:18px;
+    background:#11101b;
+}
+
+.directory-main{
+    padding:18px;
+}
+
+.directory-leaderboard{
+    padding:16px;
+    height:fit-content;
+    position:sticky;
+    top:88px;
+}
+
+.directory-header{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:14px;
+    margin-bottom:14px;
+}
+
+.directory-title h2{
+    font-size:17px;
+}
+
+.directory-title p{
+    margin-top:5px;
+    color:#7e7689;
+    font-size:9px;
+    line-height:1.5;
+}
+
+.return-home-button{
+    flex:0 0 auto;
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:10px;
+    padding:9px 11px;
+    color:#b8b1c0;
+    background:rgba(255,255,255,.025);
+    font-size:9px;
+    font-weight:900;
+    transition:.15s ease;
+}
+
+.return-home-button:hover{
+    color:#fff;
+    background:rgba(139,82,255,.10);
+    border-color:rgba(158,98,255,.18);
+    transform:translateY(-1px);
+}
+
+.directory-filters{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-bottom:14px;
+    padding:4px;
+    width:fit-content;
+    max-width:100%;
+    border:1px solid rgba(255,255,255,.05);
+    border-radius:11px;
+    background:#0b0a13;
+}
+
+.directory-filter{
+    border:0;
+    border-radius:8px;
+    padding:8px 10px;
+    color:#777080;
+    background:transparent;
+    font-size:9px;
+    font-weight:900;
+    transition:.15s ease;
+}
+
+.directory-filter:hover{
+    color:#d8d2df;
+    background:rgba(255,255,255,.03);
+}
+
+.directory-filter.active{
+    color:#fff;
+    background:rgba(130,77,255,.15);
+}
+
+.directory-list{
+    display:grid;
+    gap:9px;
+}
+
+.directory-hotel-row{
+    display:grid;
+    grid-template-columns:52px minmax(0,1fr) auto;
+    gap:12px;
+    align-items:center;
+    padding:12px;
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:14px;
+    background:rgba(255,255,255,.02);
+    transition:.15s ease;
+}
+
+.directory-hotel-row:hover{
+    background:rgba(139,82,255,.055);
+    border-color:rgba(158,98,255,.14);
+    transform:translateY(-1px);
+}
+
+.directory-logo{
+    width:52px;
+    height:52px;
+    overflow:hidden;
+    display:grid;
+    place-items:center;
+    border-radius:14px;
+    background:linear-gradient(145deg,#6e48d7,#b14cd7 58%,#247ca5);
+    font-size:18px;
+    font-weight:900;
+}
+
+.directory-logo img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.directory-copy{
+    min-width:0;
+}
+
+.directory-copy strong{
+    display:block;
+    font-size:12px;
+}
+
+.directory-copy p{
+    margin-top:4px;
+    max-width:620px;
+    color:#81798d;
+    font-size:9px;
+    line-height:1.45;
+    overflow:hidden;
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+}
+
+.directory-meta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+    margin-top:7px;
+}
+
+.directory-chip{
+    padding:5px 7px;
+    border-radius:8px;
+    background:rgba(255,255,255,.035);
+    color:#968da0;
+    font-size:8px;
+    font-weight:800;
+}
+
+.directory-chip.online{
+    color:#7fe2b1;
+    background:rgba(70,215,155,.07);
+}
+
+.directory-chip.maintenance{
+    color:#ffd078;
+    background:rgba(255,190,70,.07);
+}
+
+.directory-chip.offline{
+    color:#ff9ab2;
+    background:rgba(255,80,120,.07);
+}
+
+.directory-actions{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    width:112px;
+}
+
+.directory-actions button,
+.directory-actions a{
+    display:block;
+    width:100%;
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:9px;
+    padding:8px 9px;
+    text-align:center;
+    text-decoration:none;
+    color:#d8d1e2;
+    background:rgba(255,255,255,.03);
+    font-size:8px;
+    font-weight:900;
+    transition:.15s ease;
+}
+
+.directory-actions button:hover,
+.directory-actions a:hover{
+    color:#fff;
+    background:rgba(139,82,255,.12);
+    border-color:rgba(158,98,255,.18);
+}
+
+.directory-empty{
+    padding:28px;
+    border:1px dashed rgba(255,255,255,.07);
+    border-radius:13px;
+    text-align:center;
+    color:#756e7e;
+    font-size:10px;
+}
+
+.leaderboard-title{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:12px;
+}
+
+.leaderboard-title h3{
+    font-size:14px;
+}
+
+.leaderboard-title span{
+    color:#6f6878;
+    font-size:8px;
+    font-weight:800;
+}
+
+.leaderboard-list{
+    display:grid;
+    gap:8px;
+}
+
+.leaderboard-row{
+    display:grid;
+    grid-template-columns:28px 38px minmax(0,1fr);
+    gap:9px;
+    align-items:center;
+    padding:10px;
+    border:1px solid rgba(255,255,255,.05);
+    border-radius:12px;
+    background:rgba(255,255,255,.02);
+    cursor:pointer;
+    transition:.15s ease;
+}
+
+.leaderboard-row:hover{
+    background:rgba(139,82,255,.08);
+    border-color:rgba(158,98,255,.14);
+    transform:translateY(-1px);
+}
+
+.leaderboard-rank{
+    font-size:12px;
+    font-weight:900;
+    color:#9c8eae;
+    text-align:center;
+}
+
+.leaderboard-row:first-child .leaderboard-rank{
+    color:#ffd978;
+}
+
+.leaderboard-row:nth-child(2) .leaderboard-rank{
+    color:#c8c8d0;
+}
+
+.leaderboard-row:nth-child(3) .leaderboard-rank{
+    color:#d7a06b;
+}
+
+.leaderboard-logo{
+    width:38px;
+    height:38px;
+    overflow:hidden;
+    display:grid;
+    place-items:center;
+    border-radius:11px;
+    background:linear-gradient(145deg,#6e48d7,#b14cd7 58%,#247ca5);
+    font-size:13px;
+    font-weight:900;
+}
+
+.leaderboard-logo img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.leaderboard-copy{
+    min-width:0;
+}
+
+.leaderboard-copy strong{
+    display:block;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    font-size:10px;
+}
+
+.leaderboard-copy span{
+    display:block;
+    margin-top:3px;
+    color:#81798d;
+    font-size:8px;
+}
+
+@media(max-width:980px){
+    .directory-shell{
+        grid-template-columns:1fr;
+    }
+
+    .directory-leaderboard{
+        position:static;
+    }
+}
+
+@media(max-width:650px){
+    .directory-hotel-row{
+        grid-template-columns:44px minmax(0,1fr);
+    }
+
+    .directory-logo{
+        width:44px;
+        height:44px;
+    }
+
+    .directory-actions{
+        grid-column:1 / -1;
+        width:100%;
+        flex-direction:row;
+    }
+
+    .directory-header{
+        flex-direction:column;
+    }
+}
+@media(max-width:850px){
+    .app{display:block}.sidebar{display:none}.content{padding:12px}
+    .map-shell{min-height:620px}.directory{grid-template-columns:1fr}
+}
+
+/* ===============================
+   STABLE HOTEL DIRECTORY HEIGHT
+   Prevent the page from jumping when a filter returns fewer hotels.
+================================ */
+.directory-list{
+    min-height:420px;
+    max-height:420px;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    scrollbar-width:none;
+    -ms-overflow-style:none;
+    align-content:start;
+}
+
+.directory-list::-webkit-scrollbar{
+    display:none;
+    width:0;
+    height:0;
+}
+
+.directory-empty{
+    align-self:start;
+}
+
+@media(max-width:700px){
+    .directory-list{
+        min-height:360px;
+        max-height:360px;
+    }
+}
+
+
+/* =========================================================
+   SIDEBAR ONLY — EXACT HOME / DISCOVER MEASUREMENTS
+   This does NOT alter the Hotels map, directory, main column,
+   or overall Hotels page width.
+========================================================= */
+
+.sidebar{
+    box-sizing:border-box !important;
+    width:240px !important;
+    min-width:240px !important;
+    max-width:240px !important;
+
+    padding:28px 20px !important;
+
+    border-right:1px solid rgba(255,255,255,.08) !important;
+
+    position:sticky !important;
+    top:0 !important;
+    height:100vh !important;
+
+    align-self:start !important;
+}
+
+.sidebar .logo{
+    font-size:50px !important;
+    font-weight:900 !important;
+    letter-spacing:3px !important;
+    margin-bottom:34px !important;
+}
+
+.sidebar .nav{
+    display:flex !important;
+    flex-direction:column !important;
+    gap:10px !important;
+}
+
+.sidebar .nav-button{
+    width:100% !important;
+    border:0 !important;
+    background:transparent;
+    color:#c9c4d7;
+    text-align:left !important;
+    padding:14px 16px !important;
+    border-radius:14px !important;
+    font-size:15px !important;
+    transition:.2s !important;
+}
+
+.sidebar .nav-icon{
+    display:inline-block !important;
+    width:28px !important;
+}
+
+
+/* =========================================================
+   LOBBY UNIVERSAL TOP NAVIGATION
+   One identical navigation shell on every main Lobby page.
+========================================================= */
+.lobby-topnav{
+    position:sticky;
+    top:0;
+    z-index:5000;
+    width:100%;
+    border-bottom:1px solid rgba(255,255,255,.08);
+    background:rgba(9,7,18,.94);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+}
+
+.lobby-topnav-inner{
+    width:min(1320px,100%);
+    min-height:74px;
+    margin:0 auto;
+    padding:0 20px;
+    display:flex;
+    align-items:center;
+    gap:28px;
+}
+
+.lobby-top-logo{
+    flex:0 0 auto;
+    font-size:30px;
+    line-height:1;
+    font-weight:900;
+    letter-spacing:3px;
+    text-decoration:none;
+    background:linear-gradient(90deg,#a46cff,#f06cff,#57d9ff);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.lobby-top-links{
+    min-width:0;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    overflow-x:auto;
+    scrollbar-width:none;
+}
+
+.lobby-top-links::-webkit-scrollbar{
+    display:none;
+}
+
+.lobby-top-link{
+    flex:0 0 auto;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    min-height:40px;
+    padding:0 13px;
+    border-radius:12px;
+    color:#a9a2b5;
+    text-decoration:none;
+    font-size:12px;
+    font-weight:800;
+    transition:.16s ease;
+}
+
+.lobby-top-link:hover{
+    color:#fff;
+    background:rgba(255,255,255,.04);
+}
+
+.lobby-top-link.active{
+    color:#fff;
+    background:rgba(143,86,255,.14);
+}
+
+.lobby-top-icon{
+    width:18px;
+    text-align:center;
+    color:#b9a4e4;
+}
+
+/* Old left navigation is retained in the HTML for safety,
+   but is no longer part of the visible layout. */
+.sidebar,
+.lobby-sidebar{
+    display:none !important;
+}
+
+@media(max-width:760px){
+    .lobby-topnav-inner{
+        min-height:64px;
+        padding:0 12px;
+        gap:14px;
+    }
+
+    .lobby-top-logo{
+        font-size:23px;
+        letter-spacing:2px;
+    }
+
+    .lobby-top-link{
+        min-height:36px;
+        padding:0 10px;
+        font-size:11px;
+    }
+}
+
+
+/* Removing the 240px sidebar leaves the Hotel content at its old usable width. */
+.app{
+    display:block !important;
+    width:min(1260px,100%) !important;
+    max-width:1260px !important;
+    margin:0 auto !important;
+    min-height:calc(100vh - 74px);
+}
+
+
+/* Lobby top-nav utility actions: Back + Log out */
+.lobby-topnav-inner{
+    gap:18px;
+}
+.lobby-top-actions{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex:0 0 auto;
+}
+.lobby-top-action{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    min-height:34px;
+    padding:0 11px;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:10px;
+    background:rgba(255,255,255,.035);
+    color:#aaa3b4;
+    font-size:9px;
+    font-weight:900;
+    white-space:nowrap;
+    transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease;
+}
+.lobby-top-action:hover{
+    color:#fff;
+    background:rgba(139,82,255,.11);
+    border-color:rgba(158,98,255,.20);
+    transform:translateY(-1px);
+}
+.lobby-top-action.logout{
+    color:#c9c3d3;
+}
+.lobby-top-action.logout:hover{
+    color:#ffb3c4;
+    background:rgba(255,82,120,.08);
+    border-color:rgba(255,82,120,.16);
+}
+@media(max-width:900px){
+    .lobby-top-action{
+        padding:0 9px;
+    }
+    .lobby-top-action-label{
+        display:none;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header class="lobby-topnav">
+    <div class="lobby-topnav-inner">
+        <a class="lobby-top-logo" href="home.html">LOBBY</a>
+        <nav class="lobby-top-links" aria-label="Lobby navigation">
+            <a class="lobby-top-link" href="home.html"><span class="lobby-top-icon">◉</span>Home</a><a class="lobby-top-link" href="discover.html"><span class="lobby-top-icon">◉</span>Discover</a><a class="lobby-top-link active" href="hotels.html"><span class="lobby-top-icon">◉</span>Hotels</a><a class="lobby-top-link" href="showcase.html"><span class="lobby-top-icon">◉</span>Showcase</a><a class="lobby-top-link" href="profile.html"><span class="lobby-top-icon">◉</span>My profile</a><a class="lobby-top-link" href="settings.html"><span class="lobby-top-icon">◉</span>Settings</a>
+        </nav>
+    
+        <div class="lobby-top-actions" aria-label="Page actions">
+            <button class="lobby-top-action" type="button" onclick="lobbyGoBack()" title="Back to previous page">
+                <span aria-hidden="true">←</span><span class="lobby-top-action-label">Back</span>
+            </button>
+            <button class="lobby-top-action logout" type="button" onclick="lobbyTopLogout()" title="Log out">
+                <span aria-hidden="true">↪</span><span class="lobby-top-action-label">Log out</span>
+            </button>
+        </div>
+
+    </div>
+</header>
+
+<div class="app">
+
+<aside class="sidebar">
+    <div class="logo">LOBBY</div>
+    <nav class="nav">
+        <button class="nav-button" onclick="location.href='home.html'"><span class="nav-icon">⌂</span>Home</button>
+        <button class="nav-button" onclick="window.location.href='discover.html'"><span class="nav-icon">⌕</span>Discover</button>
+        <button class="nav-button active"><span class="nav-icon">▦</span>Hotels</button>
+        <button class="nav-button" onclick="window.location.href='showcase.html'"><span class="nav-icon">◇</span>Showcase</button>
+        <button class="nav-button" onclick="location.href='profile.html'"><span class="nav-icon">◉</span>Profile</button>
+    </nav>
+</aside>
+
+<main class="main">
+    <header class="topbar">
+        <div>
+            <h1>Hotels</h1>
+            <p>Explore the communities that make up Lobby.</p>
+        </div>
+    </header>
+
+    <div class="content">
+        <section class="map-shell">
+
+            <button
+                id="hotelMapToggle"
+                class="map-toggle-button"
+                type="button"
+                onclick="minimiseHotelMap()"
+                aria-label="Minimise hotel map"
+            >
+                − Minimise map
+            </button>
+            <div class="map-toolbar">
+                <div class="map-label"><strong>LOBBY WORLD</strong> · hover a district</div>
+                <div class="map-legend">● Online hotel</div>
+            </div>
+
+            <div class="world" id="hotelWorld">
+                <div class="road r1"></div>
+                <div class="road r2"></div>
+                <div class="road r3"></div>
+
+                <div class="map-zone" style="left:17%;top:22%;"></div>
+                <div class="map-zone" style="left:45%;top:18%;width:190px;height:135px;"></div>
+                <div class="map-zone" style="left:30%;top:58%;width:185px;height:120px;"></div>
+                <div class="map-zone" style="right:10%;top:47%;width:180px;height:130px;"></div>
+
+                <div id="hotelMarkers"></div>
+
+                <div class="map-empty" id="hotelMapEmpty">
+                    Loading hotel districts...
+                </div>
+            </div>
+        </section>
+
+        <div
+            id="hotelMapCollapsedBanner"
+            class="map-collapsed-banner"
+        >
+            <div class="map-collapsed-copy">
+                <strong>Lobby World map</strong>
+                <span>The map is minimised. Use the directory below or reopen it anytime.</span>
+            </div>
+
+            <button
+                class="map-open-button"
+                type="button"
+                onclick="openHotelMap()"
+            >
+                Open map
+            </button>
+        </div>
+
+<section
+            class="directory"
+            id="hotelDirectory"
+        >
+            <div class="directory-shell">
+
+                <section class="directory-main">
+
+                    <div class="directory-header">
+
+                        <div class="directory-title">
+                            <h2>Hotel directory</h2>
+                            <p>
+                                Browse every hotel currently listed on Lobby.
+                            </p>
+                        </div>
+
+                        <button
+                            class="return-home-button"
+                            type="button"
+                            onclick="window.location.href='home.html'"
+                        >
+                            ← Return home
+                        </button>
+
+                    </div>
+
+                    <div
+                        class="directory-filters"
+                        role="group"
+                        aria-label="Hotel directory filters"
+                    >
+                        <button
+                            class="directory-filter active"
+                            type="button"
+                            data-filter="all"
+                            onclick="setHotelDirectoryFilter('all',this)"
+                        >
+                            All
+                        </button>
+
+                        <button
+                            class="directory-filter"
+                            type="button"
+                            data-filter="roleplay"
+                            onclick="setHotelDirectoryFilter('roleplay',this)"
+                        >
+                            Roleplay
+                        </button>
+
+                        <button
+                            class="directory-filter"
+                            type="button"
+                            data-filter="chat/chill"
+                            onclick="setHotelDirectoryFilter('chat/chill',this)"
+                        >
+                            Chat/Chill
+                        </button>
+
+                        <button
+                            class="directory-filter"
+                            type="button"
+                            data-filter="new furni"
+                            onclick="setHotelDirectoryFilter('new furni',this)"
+                        >
+                            New Furni
+                        </button>
+
+                        <button
+                            class="directory-filter"
+                            type="button"
+                            data-filter="wired 2.0"
+                            onclick="setHotelDirectoryFilter('wired 2.0',this)"
+                        >
+                            Wired 2.0
+                        </button>
+
+                        <button
+                            class="directory-filter"
+                            type="button"
+                            data-filter="fashion updated"
+                            onclick="setHotelDirectoryFilter('fashion updated',this)"
+                        >
+                            Fashion Updated
+                        </button>
+
+                        <button
+                            class="directory-filter"
+                            type="button"
+                            data-filter="newest"
+                            onclick="setHotelDirectoryFilter('newest',this)"
+                        >
+                            Newest
+                        </button>
+
+                        <button
+                            class="directory-filter"
+                            type="button"
+                            data-filter="most_players"
+                            onclick="setHotelDirectoryFilter('most_players',this)"
+                        >
+                            Most players
+                        </button>
+
+                        <button
+                            class="directory-filter"
+                            type="button"
+                            data-filter="least_players"
+                            onclick="setHotelDirectoryFilter('least_players',this)"
+                        >
+                            Least players
+                        </button>
+                    </div>
+
+                    <div
+                        id="hotelDirectoryList"
+                        class="directory-list"
+                    >
+                        <div class="directory-empty">
+                            Loading hotels...
+                        </div>
+                    </div>
+
+                </section>
+
+                <aside class="directory-leaderboard">
+
+                    <div class="leaderboard-title">
+                        <h3>Top hotels</h3>
+                        <span>Most players</span>
+                    </div>
+
+                    <div
+                        id="hotelLeaderboard"
+                        class="leaderboard-list"
+                    >
+                        <div class="directory-empty">
+                            Loading leaderboard...
+                        </div>
+                    </div>
+
+                </aside>
+
+            </div>
+        </section>
+    </div>
+</main>
+</div>
+
+<div class="hotel-preview" id="hotelPreview">
+    <div class="preview-top">
+        <div class="preview-logo" id="previewLogo">H</div>
+        <div class="preview-copy">
+            <strong id="previewName">Hotel</strong>
+            <span id="previewOwner">Community</span>
+        </div>
+    </div>
+    <div class="preview-stats">
+        <div class="preview-stat"><strong id="previewMembers">—</strong><span>Lobby members</span></div>
+        <div class="preview-stat"><strong id="previewStatus">Online</strong><span>Status</span></div>
+    </div>
+    <div class="preview-hint">CLICK TO VIEW THIS COMMUNITY →</div>
+</div>
+
+<script>
+
+let lobbyHotels = [];
+let hotelMemberCounts = {};
+let hotelDirectoryFilter = 'all';
+
+
+async function initHotelsPage() {
+
+    const {
+        data: { user },
+        error: userError
+    } =
+    await lobbySupabase.auth.getUser();
+
+
+    if (
+        userError ||
+        !user
+    ) {
+        window.location.replace(
+            "login.html"
+        );
+        return;
+    }
+
+
+    const {
+        data: accessData,
+        error: accessError
+    } =
+    await lobbySupabase.rpc(
+        "get_my_account_access"
+    );
+
+
+    if (!accessError) {
+
+        const access =
+            Array.isArray(accessData)
+            ? accessData[0]
+            : accessData;
+
+
+        if (
+            access &&
+            (
+                access.account_status === "banned" ||
+                access.account_status === "suspended"
+            )
+        ) {
+            window.location.replace(
+                "restricted.html"
+            );
+            return;
+        }
+    }
+
+
+    await loadHotelsFromSupabase();
+
+}
+
+
+async function loadHotelsFromSupabase() {
+
+    const [
+        hotelsResult,
+        membershipsResult
+    ] =
+    await Promise.all([
+
+        lobbySupabase
+            .from("hotels")
+            .select(`
+                id,
+                name,
+                slug,
+                description,
+                owner_user_id,
+                logo_url,
+                banner_url,
+                status,
+                map_x,
+                map_y,
+                website_url,
+                discord_url,
+                tags,
+                created_at
+            `)
+            .order(
+                "name",
+                {
+                    ascending: true
+                }
+            ),
+
+        lobbySupabase
+            .from("hotel_memberships")
+            .select(`
+                hotel_id,
+                user_id
+            `)
+
+    ]);
+
+
+    if (hotelsResult.error) {
+
+        console.error(
+            hotelsResult.error
+        );
+
+        document.getElementById(
+            "hotelMapEmpty"
+        ).innerText =
+            "Lobby couldn't load hotel districts.";
+
+        return;
+    }
+
+
+    lobbyHotels =
+        hotelsResult.data || [];
+
+
+    hotelMemberCounts =
+        {};
+
+
+    if (!membershipsResult.error) {
+
+        (membershipsResult.data || [])
+            .forEach(
+                row => {
+
+                    hotelMemberCounts[
+                        row.hotel_id
+                    ] =
+                        (
+                            hotelMemberCounts[
+                                row.hotel_id
+                            ] || 0
+                        )
+                        + 1;
+
+                }
+            );
+
+    }
+
+
+    renderHotelMap();
+
+    renderHotelDirectory();
+
+}
+
+
+function renderHotelMap() {
+
+    const markers =
+        document.getElementById(
+            "hotelMarkers"
+        );
+
+    const empty =
+        document.getElementById(
+            "hotelMapEmpty"
+        );
+
+
+    markers.innerHTML =
+        "";
+
+
+    if (
+        lobbyHotels.length ===
+        0
+    ) {
+
+        empty.innerText =
+            "No hotels have been added to Lobby yet.";
+
+        return;
+
+    }
+
+
+    empty.innerText =
+        "Hover a hotel marker to preview the community.";
+
+
+    lobbyHotels.forEach(
+        hotel => {
+
+            const button =
+                document.createElement(
+                    "button"
+                );
+
+
+            button.type =
+                "button";
+
+            button.className =
+                "hotel-marker";
+
+            button.style.left =
+                clampMapPercent(
+                    hotel.map_x
+                ) + "%";
+
+            button.style.top =
+                clampMapPercent(
+                    hotel.map_y
+                ) + "%";
+
+
+            button.dataset.hotel =
+                hotel.slug;
+
+            button.dataset.name =
+                hotel.name;
+
+            button.dataset.owner =
+                hotel.description ||
+                "";
+
+            button.dataset.logo =
+                hotel.logo_url ||
+                "";
+
+            button.dataset.members =
+                String(
+                    hotelMemberCounts[
+                        hotel.id
+                    ] || 0
+                );
+
+            button.dataset.online =
+                formatHotelStatus(
+                    hotel.status
+                );
+
+
+            const initial =
+                (
+                    hotel.name ||
+                    "H"
+                )
+                .charAt(0)
+                .toUpperCase();
+
+
+            const logoHTML =
+                hotel.logo_url
+                ?
+                `
+                <img
+                    src="${escapeHTML(hotel.logo_url)}"
+                    alt=""
+                    style="
+                        position:absolute;
+                        inset:0;
+                        width:100%;
+                        height:100%;
+                        object-fit:cover;
+                        border-radius:17px;
+                    "
+                >
+                `
+                :
+                escapeHTML(
+                    initial
+                );
+
+
+            const statusDot =
+                hotel.status ===
+                "offline"
+                ?
+                ""
+                :
+                '<span class="marker-dot"></span>';
+
+
+            button.innerHTML =
+                `
+                <span class="marker-core">
+                    ${logoHTML}
+                    ${statusDot}
+                </span>
+
+                <span class="marker-name">
+                    ${escapeHTML(hotel.name)}
+                </span>
+                `;
+
+
+            button.addEventListener(
+                "mouseenter",
+                event =>
+                    showHotelPreview(
+                        event,
+                        button
+                    )
+            );
+
+
+            button.addEventListener(
+                "mousemove",
+                moveHotelPreview
+            );
+
+
+            button.addEventListener(
+                "mouseleave",
+                hideHotelPreview
+            );
+
+
+            button.addEventListener(
+                "click",
+                () =>
+                    openHotel(
+                        hotel.slug
+                    )
+            );
+
+
+            markers.appendChild(
+                button
+            );
+
+        }
+    );
+
+}
+
+
+function renderHotelDirectory() {
+
+    const list =
+        document.getElementById(
+            "hotelDirectoryList"
+        );
+
+    const leaderboard =
+        document.getElementById(
+            "hotelLeaderboard"
+        );
+
+
+    if (
+        !list ||
+        !leaderboard
+    ) {
+        return;
+    }
+
+
+    let hotels =
+        [...lobbyHotels];
+
+
+    const hotelTagFilters =
+        [
+            "roleplay",
+            "chat/chill",
+            "new furni",
+            "wired 2.0",
+            "fashion updated"
+        ];
+
+
+    if (
+        hotelTagFilters.includes(
+            hotelDirectoryFilter
+        )
+    ) {
+
+        hotels =
+            hotels.filter(
+                hotel =>
+                    Array.isArray(
+                        hotel.tags
+                    ) &&
+                    hotel.tags.includes(
+                        hotelDirectoryFilter
+                    )
+            );
+
+        hotels.sort(
+            (a,b) =>
+                a.name.localeCompare(
+                    b.name
+                )
+        );
+
+    }
+
+
+    if (
+        hotelDirectoryFilter ===
+        "newest"
+    ) {
+
+        hotels.sort(
+            (a,b) =>
+                new Date(b.created_at) -
+                new Date(a.created_at)
+        );
+
+    }
+
+
+    if (
+        hotelDirectoryFilter ===
+        "most_players"
+    ) {
+
+        hotels.sort(
+            (a,b) =>
+                (
+                    hotelMemberCounts[b.id] ||
+                    0
+                )
+                -
+                (
+                    hotelMemberCounts[a.id] ||
+                    0
+                )
+        );
+
+    }
+
+
+    if (
+        hotelDirectoryFilter ===
+        "least_players"
+    ) {
+
+        hotels.sort(
+            (a,b) =>
+                (
+                    hotelMemberCounts[a.id] ||
+                    0
+                )
+                -
+                (
+                    hotelMemberCounts[b.id] ||
+                    0
+                )
+        );
+
+    }
+
+
+    if (
+        hotelDirectoryFilter ===
+        "all"
+    ) {
+
+        hotels.sort(
+            (a,b) =>
+                a.name.localeCompare(
+                    b.name
+                )
+        );
+
+    }
+
+
+    list.innerHTML =
+        "";
+
+
+    if (
+        hotels.length ===
+        0
+    ) {
+
+        list.innerHTML =
+            `
+            <div class="directory-empty">
+                No hotels match this filter.
+            </div>
+            `;
+
+    } else {
+
+        hotels.forEach(
+            hotel => {
+
+                const memberCount =
+                    hotelMemberCounts[
+                        hotel.id
+                    ] || 0;
+
+
+                const row =
+                    document.createElement(
+                        "article"
+                    );
+
+
+                row.className =
+                    "directory-hotel-row";
+
+
+                const initial =
+                    (
+                        hotel.name ||
+                        "H"
+                    )
+                    .charAt(0)
+                    .toUpperCase();
+
+
+                const logoHTML =
+                    hotel.logo_url
+                    ?
+                    `
+                    <img
+                        src="${escapeHTML(hotel.logo_url)}"
+                        alt=""
+                    >
+                    `
+                    :
+                    escapeHTML(
+                        initial
+                    );
+
+
+                const websiteButton =
+                    hotel.website_url
+                    ?
+                    `
+                    <a
+                        href="${escapeHTML(hotel.website_url)}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Visit hotel
+                    </a>
+                    `
+                    :
+                    "";
+
+
+                row.innerHTML =
+                    `
+                    <div class="directory-logo">
+                        ${logoHTML}
+                    </div>
+
+                    <div class="directory-copy">
+
+                        <strong>
+                            ${escapeHTML(hotel.name)}
+                        </strong>
+
+                        <p>
+                            ${escapeHTML(
+                                hotel.description ||
+                                ""
+                            )}
+                        </p>
+
+                        <div class="directory-meta">
+
+                            ${
+                                (hotel.tags || [])
+                                    .map(
+                                        tag =>
+                                            `
+                                            <span class="directory-chip">
+                                                ${escapeHTML(formatHotelTagLabel(tag))}
+                                            </span>
+                                            `
+                                    )
+                                    .join("")
+                            }
+
+                            <span class="directory-chip">
+                                ${memberCount.toLocaleString()}
+                                ${memberCount === 1 ? "player" : "players"}
+                            </span>
+
+                            <span
+                                class="directory-chip ${escapeHTML(hotel.status || "online")}"
+                            >
+                                ${escapeHTML(formatHotelStatus(hotel.status))}
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="directory-actions">
+
+                        <button
+                            type="button"
+                            onclick="openHotel('${escapeJS(hotel.slug)}')"
+                        >
+                            View community
+                        </button>
+
+                        ${websiteButton}
+
+                    </div>
+                    `;
+
+
+                list.appendChild(
+                    row
+                );
+
+            }
+        );
+
+    }
+
+
+    renderHotelLeaderboard(
+        leaderboard
+    );
+
+}
+
+
+function renderHotelLeaderboard(
+    leaderboard
+) {
+
+    const topHotels =
+        [...lobbyHotels]
+        .sort(
+            (a,b) => {
+
+                const playerDifference =
+                    (
+                        hotelMemberCounts[b.id] ||
+                        0
+                    )
+                    -
+                    (
+                        hotelMemberCounts[a.id] ||
+                        0
+                    );
+
+
+                if (
+                    playerDifference !==
+                    0
+                ) {
+                    return playerDifference;
+                }
+
+
+                return (
+                    new Date(b.created_at) -
+                    new Date(a.created_at)
+                );
+
+            }
+        )
+        .slice(
+            0,
+            3
+        );
+
+
+    leaderboard.innerHTML =
+        "";
+
+
+    if (
+        topHotels.length ===
+        0
+    ) {
+
+        leaderboard.innerHTML =
+            `
+            <div class="directory-empty">
+                No hotels yet.
+            </div>
+            `;
+
+        return;
+
+    }
+
+
+    topHotels.forEach(
+        (hotel,index) => {
+
+            const memberCount =
+                hotelMemberCounts[
+                    hotel.id
+                ] || 0;
+
+
+            const row =
+                document.createElement(
+                    "button"
+                );
+
+
+            row.type =
+                "button";
+
+            row.className =
+                "leaderboard-row";
+
+            row.onclick =
+                () =>
+                    openHotel(
+                        hotel.slug
+                    );
+
+
+            const initial =
+                (
+                    hotel.name ||
+                    "H"
+                )
+                .charAt(0)
+                .toUpperCase();
+
+
+            const logoHTML =
+                hotel.logo_url
+                ?
+                `
+                <img
+                    src="${escapeHTML(hotel.logo_url)}"
+                    alt=""
+                >
+                `
+                :
+                escapeHTML(
+                    initial
+                );
+
+
+            row.innerHTML =
+                `
+                <div class="leaderboard-rank">
+                    #${index + 1}
+                </div>
+
+                <div class="leaderboard-logo">
+                    ${logoHTML}
+                </div>
+
+                <div class="leaderboard-copy">
+                    <strong>
+                        ${escapeHTML(hotel.name)}
+                    </strong>
+
+                    <span>
+                        ${memberCount.toLocaleString()}
+                        ${memberCount === 1 ? "player" : "players"}
+                    </span>
+                </div>
+                `;
+
+
+            leaderboard.appendChild(
+                row
+            );
+
+        }
+    );
+
+}
+
+
+function setHotelDirectoryFilter(
+    filter,
+    button
+) {
+
+    hotelDirectoryFilter =
+        filter;
+
+
+    document
+        .querySelectorAll(
+            ".directory-filter"
+        )
+        .forEach(
+            item =>
+                item.classList.remove(
+                    "active"
+                )
+        );
+
+
+    if (button) {
+        button.classList.add(
+            "active"
+        );
+    }
+
+
+    renderHotelDirectory();
+
+}
+
+function clampMapPercent(
+    value
+) {
+
+    const number =
+        Number(value);
+
+
+    if (
+        !Number.isFinite(number)
+    ) {
+        return 50;
+    }
+
+
+    return Math.max(
+        8,
+        Math.min(
+            92,
+            number
+        )
+    );
+
+}
+
+
+function formatHotelTagLabel(tag) {
+    const labels = {
+        "roleplay":"Roleplay",
+        "chat/chill":"Chat/Chill",
+        "new furni":"New Furni",
+        "wired 2.0":"Wired 2.0",
+        "fashion updated":"Fashion Updated"
+    };
+    return labels[tag] || tag;
+}
+
+
+function formatHotelStatus(
+    status
+) {
+
+    if (
+        status === "maintenance"
+    ) {
+        return "Maintenance";
+    }
+
+
+    if (
+        status === "offline"
+    ) {
+        return "Offline";
+    }
+
+
+    return "Online";
+
+}
+
+
+function showHotelPreview(
+    event,
+    marker
+) {
+
+    document
+        .getElementById(
+            "previewName"
+        )
+        .innerText =
+        marker.dataset.name;
+
+
+    document
+        .getElementById(
+            "previewOwner"
+        )
+        .innerText =
+        marker.dataset.owner;
+
+
+    document
+        .getElementById(
+            "previewMembers"
+        )
+        .innerText =
+        marker.dataset.members;
+
+
+    document
+        .getElementById(
+            "previewStatus"
+        )
+        .innerText =
+        marker.dataset.online;
+
+
+    const previewLogo =
+        document.getElementById(
+            "previewLogo"
+        );
+
+
+    if (
+        marker.dataset.logo
+    ) {
+
+        previewLogo.innerHTML =
+            `
+            <img
+                src="${escapeHTML(marker.dataset.logo)}"
+                alt=""
+            >
+            `;
+
+    } else {
+
+        previewLogo.innerText =
+            (
+                marker.dataset.name ||
+                "H"
+            )
+            .charAt(0)
+            .toUpperCase();
+
+    }
+
+
+    document
+        .getElementById(
+            "hotelPreview"
+        )
+        .classList
+        .add(
+            "visible"
+        );
+
+
+    moveHotelPreview(
+        event
+    );
+
+}
+
+
+function moveHotelPreview(
+    event
+) {
+
+    const preview =
+        document.getElementById(
+            "hotelPreview"
+        );
+
+    const gap =
+        16;
+
+    const width =
+        260;
+
+    const height =
+        preview.offsetHeight ||
+        150;
+
+
+    let left =
+        event.clientX +
+        gap;
+
+    let top =
+        event.clientY +
+        gap;
+
+
+    if (
+        left + width >
+        window.innerWidth - 12
+    ) {
+
+        left =
+            event.clientX -
+            width -
+            gap;
+
+    }
+
+
+    if (
+        top + height >
+        window.innerHeight - 12
+    ) {
+
+        top =
+            event.clientY -
+            height -
+            gap;
+
+    }
+
+
+    preview.style.left =
+        Math.max(
+            12,
+            left
+        ) + "px";
+
+
+    preview.style.top =
+        Math.max(
+            12,
+            top
+        ) + "px";
+
+}
+
+
+function hideHotelPreview() {
+
+    document
+        .getElementById(
+            "hotelPreview"
+        )
+        .classList
+        .remove(
+            "visible"
+        );
+
+}
+
+
+function openHotel(
+    slug
+) {
+
+    window.location.href =
+        "hotel.html?hotel=" +
+        encodeURIComponent(
+            slug
+        );
+
+}
+
+
+
+function minimiseHotelMap() {
+
+    const map =
+        document.querySelector(
+            ".map-shell"
+        );
+
+    const banner =
+        document.getElementById(
+            "hotelMapCollapsedBanner"
+        );
+
+
+    if (!map || !banner) {
+        return;
+    }
+
+
+    map.classList.add(
+        "map-hidden"
+    );
+
+    banner.classList.add(
+        "visible"
+    );
+
+}
+
+
+function openHotelMap() {
+
+    const map =
+        document.querySelector(
+            ".map-shell"
+        );
+
+    const banner =
+        document.getElementById(
+            "hotelMapCollapsedBanner"
+        );
+
+
+    if (!map || !banner) {
+        return;
+    }
+
+
+    map.classList.remove(
+        "map-hidden"
+    );
+
+    banner.classList.remove(
+        "visible"
+    );
+
+}
+
+function toggleDirectory() {
+
+    const directory =
+        document.getElementById(
+            "hotelDirectory"
+        );
+
+
+    if (!directory) {
+        return;
+    }
+
+
+    directory.scrollIntoView({
+        behavior:
+            "smooth",
+
+        block:
+            "start"
+    });
+
+}
+
+function escapeHTML(
+    value
+) {
+
+    return String(
+        value ?? ""
+    )
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+
+}
+
+
+function escapeJS(
+    value
+) {
+
+    return String(
+        value ?? ""
+    )
+        .replaceAll("\\", "\\\\")
+        .replaceAll("'", "\\'");
+
+}
+
+
+initHotelsPage();
+
+</script>
+
+
+<script>
+function lobbyGoBack() {
+    const referrer = document.referrer;
+    if (referrer) {
+        try {
+            const previous = new URL(referrer);
+            if (previous.origin === window.location.origin) {
+                window.history.back();
+                return;
+            }
+        } catch (_) {}
+    }
+
+    if (window.history.length > 1) {
+        window.history.back();
+        return;
+    }
+
+    window.location.href = "home.html";
+}
+
+async function lobbyTopLogout() {
+    try {
+        if (typeof lobbySupabase !== "undefined" && lobbySupabase?.auth) {
+            await lobbySupabase.auth.signOut();
+        } else if (window.lobbySupabase?.auth) {
+            await window.lobbySupabase.auth.signOut();
+        }
+    } catch (error) {
+        console.error("Lobby logout failed:", error);
+    } finally {
+        window.location.href = "index.html";
+    }
+}
+</script>
+
+</body>
+</html>

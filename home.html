@@ -1,0 +1,5843 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Lobby</title>
+        <style>* { box-sizing: border-box; margin: 0; padding: 0; } body { font-family: Arial, Helvetica, sans-serif; min-height: 100vh; color: white; background: radial-gradient(circle at top left, rgba(120,52,255,.18), transparent 30%),
+        radial-gradient(circle at top right, rgba(0,210,255,.10), transparent 25%),
+        #090712; } button, input, textarea { font: inherit; } button { cursor: pointer; } a { color: inherit; text-decoration: none; } /* =========================
+   LAYOUT
+========================= */.app { display: grid; grid-template-columns: 240px minmax(0,700px) 320px; max-width: 1320px; margin: 0 auto; min-height: 100vh; } /* =========================
+   LEFT SIDEBAR
+========================= */.sidebar { padding: 28px 20px; border-right: 1px solid rgba(255,255,255,.08); position: sticky; top: 0; height: 100vh; } .logo { font-size: 50px; font-weight: 900; letter-spacing: 3px; margin-bottom: 34px; background: linear-gradient(
+            90deg,
+            #a46cff,
+            #f06cff,
+            #57d9ff
+        ); -webkit-background-clip: text; -webkit-text-fill-color: transparent; } .nav { display: flex; flex-direction: column; gap: 10px; } .nav-button { width: 100%; border: 0; background: transparent; color: #c9c4d7; text-align: left; padding: 14px 16px; border-radius: 14px; font-size: 15px; transition: .2s; } .nav-button:hover, .nav-button.active { color: white; background: rgba(143,86,255,.14); } .nav-icon { display: inline-block; width: 28px; } /* =========================
+   NOTIFICATIONS
+========================= */.notification-nav-wrap { position: relative; } .notification-button { position: relative; display: flex; align-items: center; } .notification-icon-wrap { position: relative; width: 28px; height: 22px; display: inline-flex; align-items: center; } .notification-bell-icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .notification-count { display: none; position: absolute; top: -8px; left: 12px; min-width: 18px; height: 18px; padding: 0 5px; align-items: center; justify-content: center; border-radius: 999px; border: 2px solid #090712; background: #f0445f; color: white; font-size: 9px; line-height: 1; font-weight: 900; box-shadow: 0 5px 16px rgba(240,68,95,.34); } .notification-count.visible { display: inline-flex; } .notification-right-wrap { width: 100%; margin-bottom: 18px; } .notification-right-button { width: 100%; min-height: 48px; border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 12px 14px; background: #11101b; color: #d8d2e1; text-align: left; gap: 9px; font-size: 13px; font-weight: 800; transition: background .16s ease, border-color .16s ease, color .16s ease; } .notification-right-button:hover { background: #151321; border-color: rgba(158,98,255,.22); color: white; } .notification-right-wrap .notification-panel { left: auto; right: 0; top: calc(100% + 8px); width: min(370px, calc(100vw - 32px)); } .notification-panel { display: none; position: absolute; left: 8px; top: calc(100% + 8px); width: min(370px, calc(100vw - 32px)); max-height: 480px; overflow: hidden; z-index: 250; border-radius: 18px; border: 1px solid rgba(255,255,255,.09); background: rgba(17,16,25,.98); box-shadow: 0 26px 80px rgba(0,0,0,.50); backdrop-filter: blur(20px); } .notification-panel.open { display: block; } .notification-panel-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 16px 13px; border-bottom: 1px solid rgba(255,255,255,.06); } .notification-panel-title { font-size: 14px; font-weight: 900; } .notification-mark-read { border: 0; padding: 6px 8px; border-radius: 8px; background: transparent; color: #9d82d7; font-size: 9px; font-weight: 800; } .notification-mark-read:hover { color: #d0bbff; background: rgba(139,82,255,.08); } .notification-list { max-height: 415px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; } .notification-list::-webkit-scrollbar { display: none; width: 0; height: 0; } .notification-item { width: 100%; display: flex; align-items: flex-start; gap: 11px; padding: 13px 15px; border: 0; border-bottom: 1px solid rgba(255,255,255,.045); background: transparent; color: inherit; text-align: left; } .notification-item:last-child { border-bottom: 0; } .notification-item:hover { background: rgba(255,255,255,.035); } .notification-item.unread { background: linear-gradient(90deg, rgba(128,73,255,.12), rgba(128,73,255,.025)); } .notification-item.unread:hover { background: linear-gradient(90deg, rgba(128,73,255,.16), rgba(128,73,255,.045)); } .notification-avatar { position: relative; width: 42px; height: 42px; flex-shrink: 0; overflow: hidden; display: grid; place-items: center; border-radius: 13px; background: linear-gradient(145deg, #7b4cff, #d64fff 48%, #34d2ef); color: white; font-size: 13px; font-weight: 900; } .notification-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .notification-copy { flex: 1; min-width: 0; } .notification-text { color: #c9c3d1; font-size: 11px; line-height: 1.45; } .notification-text strong { color: #f1edf6; font-weight: 900; } .notification-time { margin-top: 4px; color: #696271; font-size: 9px; } .notification-dot { width: 7px; height: 7px; flex-shrink: 0; margin-top: 7px; border-radius: 50%; background: #9b62ff; box-shadow: 0 0 12px rgba(155,98,255,.55); } .notification-empty { padding: 30px 18px; text-align: center; color: #776f80; font-size: 11px; line-height: 1.6; } .notification-empty-icon { display: block; margin-bottom: 8px; color: #9b82ce; font-size: 24px; } .notification-target-flash { animation: notificationTargetFlash 1.2s ease; } @keyframes notificationTargetFlash { 0%, 100% {  box-shadow: none; }  35% {  box-shadow: 0 0 0 1px rgba(167,104,255,.45), 0 0 28px rgba(139,82,255,.16); } } .create-button { margin-top: 22px; width: 100%; border: 0; border-radius: 14px; padding: 14px; color: white; font-weight: 800; background: linear-gradient(
+            90deg,
+            #7a4cff,
+            #ba4cff,
+            #21bde8
+        ); box-shadow: 0 10px 30px rgba(126,76,255,.25); } /* =========================
+   MAIN
+========================= */.main { border-right: 1px solid rgba(255,255,255,.08); min-height: 100vh; } .topbar { position: sticky; top: 0; z-index: 20; padding: 22px 24px; background: rgba(9,7,18,.86); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255,255,255,.08); } .topbar h1 { font-size: 22px; margin-bottom: 4px; } .topbar p { color: #8f899e; font-size: 13px; } /* =========================
+   PULSE
+========================= */.pulse { margin: 18px; padding: 18px; border: 1px solid rgba(158,101,255,.26); border-radius: 18px; background: linear-gradient(
+            130deg,
+            rgba(137,73,255,.12),
+            rgba(37,189,232,.05)
+        ); } .pulse-title { font-weight: 800; margin-bottom: 12px; } .pulse-items { display: flex; gap: 18px; flex-wrap: wrap; color: #aaa3b7; font-size: 13px; } .pulse-number { color: white; font-weight: 800; } /* =========================
+   COMPOSER
+========================= */.composer { margin: 18px; padding: 18px; background: #11101b; border: 1px solid rgba(255,255,255,.08); border-radius: 18px; } .composer-row { display: flex; gap: 12px; } .avatar { width: 44px; height: 44px; flex-shrink: 0; position: relative; overflow: hidden; display: grid; place-items: center; border-radius: 14px; font-weight: 900; background: linear-gradient(
+            135deg,
+            #824cff,
+            #d45fff,
+            #2ac8e6
+        ); } .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .composer textarea { width: 100%; min-height: 80px; resize: none; border: 0; outline: 0; background: transparent; color: white; font-size: 15px; } .composer textarea::placeholder { color: #726d7e; } .composer-bottom { margin-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; } .composer-tools { color: #938ca2; font-size: 13px; } .composer-tool-row { display: flex; align-items: center; gap: 10px; min-width: 0; } .composer-image-button { display: inline-flex; align-items: center; gap: 7px; border: 0; border-radius: 10px; padding: 8px 10px; background: rgba(139,82,255,.10); color: #bca6e9; font-size: 11px; font-weight: 800; } .composer-image-button:hover { background: rgba(139,82,255,.18); color: white; } .composer-image-preview { display: none; position: relative; margin-top: 14px; overflow: hidden; border-radius: 16px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.025); } .composer-image-preview.visible { display: block; } .composer-image-preview img { display: block; width: 100%; max-height: 360px; object-fit: contain; background: #0b0912; } .composer-image-remove { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border: 1px solid rgba(255,255,255,.12); border-radius: 10px; background: rgba(8,7,14,.78); color: white; font-weight: 900; } .post-media { margin: 2px 0 16px; overflow: hidden; border-radius: 16px; border: 1px solid rgba(255,255,255,.075); background: #0b0912; } .post-media img { display: block; width: 100%; max-height: 620px; object-fit: contain; cursor: zoom-in; transition: opacity .16s ease, transform .16s ease; } .post-media img:hover { opacity: .94; } /* =========================
+   IMAGE LIGHTBOX
+========================= */.image-lightbox { position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center; padding: 34px; background: rgba(4,3,9,.92); backdrop-filter: blur(14px); } .image-lightbox.open { display: flex; } .image-lightbox-image { display: block; max-width: min(1180px, 92vw); max-height: 88vh; object-fit: contain; border-radius: 18px; border: 1px solid rgba(255,255,255,.10); box-shadow: 0 28px 90px rgba(0,0,0,.55); } .image-lightbox-close { position: absolute; top: 22px; right: 24px; width: 44px; height: 44px; border: 1px solid rgba(255,255,255,.10); border-radius: 14px; background: rgba(17,16,27,.86); color: white; font-size: 22px; line-height: 1; } .image-lightbox-close:hover { background: rgba(255,255,255,.09); } body.lightbox-open { overflow: hidden; } .post-button { border: 0; padding: 10px 18px; border-radius: 12px; color: white; font-weight: 800; background: linear-gradient(
+            90deg,
+            #7950ff,
+            #c552ff
+        ); } .post-button:disabled { opacity: .5; cursor: not-allowed; } /* =========================
+   FILTERS
+========================= */.feed-filter-row { display: flex; gap: 4px; margin: 0 18px 16px; padding: 4px; width: fit-content; max-width: calc(100% - 36px); overflow-x: auto; border-radius: 12px; background: rgba(255,255,255,.02); border: 1px solid rgba(255,255,255,.05); } .feed-filter-button { flex-shrink: 0; border: 0; border-radius: 8px; padding: 7px 11px; background: transparent; color: #7d7688; font-size: 10px; font-weight: 800; } .feed-filter-button:hover { color: #ddd7e5; } .feed-filter-button.active { color: white; background: rgba(139,82,255,.13); } /* =========================
+   FEED
+========================= */.feed-title { padding: 4px 20px 12px; color: #8e879c; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; } .feed-message { margin: 0 18px 18px; padding: 18px; color: #7f788b; font-size: 13px; } .post { margin: 0 18px 18px; padding: 18px; background: #11101b; border: 1px solid rgba(255,255,255,.08); border-radius: 18px; } .post-header { display: flex; align-items: center; gap: 12px; } .post-user { flex: 1; min-width: 0; } .post-user strong { display: block; font-size: 15px; } .post-user-link:hover strong { text-decoration: underline; } .username { color: #827b91; font-size: 13px; margin-top: 2px; } .user-tag { display: inline-block; margin-top: 5px; padding: 4px 8px; border-radius: 999px; background: rgba(134,83,255,.13); color: #c6aaff; font-size: 11px; } .post-content { margin: 16px 0 15px; line-height: 1.55; color: #ded9e7; font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; } /* =========================
+   ACTIONS
+========================= */.post-actions { display: flex; align-items: center; gap: 25px; min-height: 28px; } .action { display: inline-flex; align-items: center; gap: 6px; border: 0; padding: 4px 2px; background: transparent; color: #716b7d; font-size: 11px; transition: color .16s ease,
+        transform .16s ease; } .action-icon { width: 18px; height: 18px; display: block; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: transform .17s ease,
+        fill .17s ease; } .action:hover { color: #c8c1d0; } .action:hover .action-icon { transform: translateY(-1px); } .like-action:hover { color: #ff6c9d; } .like-action.liked { color: #ff5f94; } .like-action.liked .action-icon { fill: currentColor; } .comment-action:hover, .comment-action.open { color: #b58cff; } .repost-action:hover { color: #5dd7b4; } .repost-action:hover .action-icon { transform: rotate(10deg); } .share-action { margin-left: auto; } .share-action:hover { color: #65cfff; } /* =========================
+   POST MENU
+========================= */.post-menu-wrap { position: relative; margin-left: auto; align-self: flex-start; } .post-menu-button { width: 34px; height: 34px; border: 0; border-radius: 10px; background: transparent; color: #716b7d; font-size: 18px; } .post-menu-button:hover { background: rgba(255,255,255,.04); color: #d3ccd9; } .post-menu { position: absolute; right: 0; top: 38px; z-index: 30; min-width: 145px; display: none; padding: 6px; border-radius: 12px; background: #15121e; border: 1px solid rgba(255,255,255,.08); box-shadow: 0 18px 45px rgba(0,0,0,.35); } .post-menu.open { display: block; } .delete-post-button { width: 100%; border: 0; padding: 9px 10px; border-radius: 8px; text-align: left; background: transparent; color: #ff8ca8; font-size: 11px; font-weight: 800; } .delete-post-button:hover { background: rgba(255,70,110,.08); } .delete-post-confirm { display: none; margin-top: 5px; padding: 9px; border: 1px solid rgba(255,255,255,.07); border-radius: 10px; background: rgba(10,9,15,.96); box-shadow: 0 12px 30px rgba(0,0,0,.30); } .delete-post-confirm.visible { display: block; } .delete-post-confirm-text { color: #cfc8d6; font-size: 9px; line-height: 1.4; margin-bottom: 8px; } .delete-post-confirm-actions { display: flex; gap: 6px; } .delete-post-confirm-actions button { flex: 1; border-radius: 8px; padding: 7px 8px; font-size: 8px; font-weight: 900; } .delete-post-cancel { border: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.035); color: #9f97a8; } .delete-post-cancel:hover { color: #fff; background: rgba(255,255,255,.065); } .delete-post-confirm-button { border: 1px solid rgba(255,82,120,.16); background: rgba(255,82,120,.10); color: #ff9cb5; } .delete-post-confirm-button:hover { color: #ffd5df; background: rgba(255,82,120,.18); border-color: rgba(255,82,120,.26); } /* =========================
+   MODERN COMMENTS
+========================= */.comments-section { display: none; margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.055); } .comments-section.open { display: block; } .comment-list { display: flex; flex-direction: column; gap: 12px; max-height: 320px; overflow-y: auto; overscroll-behavior: contain; padding-right: 6px; scrollbar-width: thin; scrollbar-color: rgba(170,130,255,.35)
+        transparent; } /* COMMENT SCROLL AREA */.comment-list { display: flex; flex-direction: column; gap: 12px; max-height: 320px; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px;  /* Firefox */ scrollbar-width: none;  /* Internet Explorer / old Edge */ -ms-overflow-style: none; } /* Chrome / Safari / modern Edge */.comment-list::-webkit-scrollbar { display: none; width: 0; height: 0; } /* EACH COMMENT */.comment-item { display: block; } .comment-avatar { grid-column: 1; grid-row: 1 / span 2; width: 38px; height: 38px; flex-shrink: 0; position: relative; overflow: hidden; display: grid; place-items: center; border-radius: 12px; background: linear-gradient(
+            145deg,
+            #7b4cff,
+            #d64fff 48%,
+            #34d2ef
+        ); font-size: 12px; font-weight: 900; } .comment-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } /* COMMENT BUBBLE */.comment-body { width: 100%; min-width: 0; position: relative; display: grid; grid-template-columns: 38px minmax(0,1fr); column-gap: 11px; padding: 11px 13px 12px; border-radius: 14px; background: rgba(255,255,255,.037); border: 1px solid rgba(255,255,255,.055); transition: background .15s ease,
+        border-color .15s ease; } .comment-body:hover { background: rgba(255,255,255,.045); border-color: rgba(255,255,255,.075); } .comment-top { grid-column: 2; display: flex; align-items: center; gap: 7px; min-height: 17px; } .comment-name { font-size: 12px; font-weight: 900; color: #f1edf5; } .comment-name:hover { color: #ccb6ff; } .comment-time { color: #696271; font-size: 9px; font-weight: 500; } .comment-text { grid-column: 2; margin-top: 6px; color: #cfc9d7; font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; } .comment-delete { margin-left: auto; border: 0; padding: 2px 4px; background: transparent; color: #5f5968; font-size: 9px; opacity: .5; transition: opacity .15s ease,
+        color .15s ease; } .comment-body:hover .comment-delete { opacity: 1; } .comment-delete:hover { color: #ff7f9e; } .comment-empty { padding: 8px 4px 12px; color: #6f6878; font-size: 11px; } /* COMMENT COMPOSER */.comment-composer { display: flex; align-items: center; gap: 11px; margin-top: 16px; padding-top: 3px; } .comment-composer-avatar { width: 38px; height: 38px; flex-shrink: 0; position: relative; overflow: hidden; display: grid; place-items: center; border-radius: 12px; background: linear-gradient(
+            145deg,
+            #7b4cff,
+            #d64fff,
+            #34d2ef
+        ); font-size: 12px; font-weight: 900; } .comment-composer-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .comment-input-wrap { flex: 1; min-height: 44px; display: flex; align-items: center; gap: 9px; padding: 5px 6px 5px 14px; border-radius: 15px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); transition: border-color .15s ease,
+        background .15s ease; } .comment-input-wrap:focus-within { border-color: rgba(158,98,255,.28); background: rgba(255,255,255,.05); } .comment-input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: white; padding: 8px 0; font-size: 12px; } .comment-input::placeholder { color: #686171; } .comment-submit { min-width: 48px; border: 0; border-radius: 11px; padding: 9px 12px; color: #d3bdff; background: rgba(139,82,255,.16); font-size: 10px; font-weight: 900; transition: background .15s ease,
+        color .15s ease,
+        transform .15s ease; } .comment-submit:hover { color: white; background: rgba(139,82,255,.28); } .comment-submit:active { transform: scale(.96); } .comment-submit:disabled { opacity: .5; cursor: not-allowed; } /* =========================
+   RIGHT SIDEBAR
+========================= */.rightbar { padding: 24px 20px; position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; -ms-overflow-style: none; } .rightbar::-webkit-scrollbar { display: none; width: 0; height: 0; } /* =========================
+   NOTIFICATIONS
+========================= */.home-search-wrapper { position: relative; margin-bottom: 18px; padding: 14px; border: 1px solid rgba(255,255,255,.08); border-radius: 18px; background: #11101b; } .home-search-title { margin-bottom: 10px; font-size: 13px; font-weight: 900; } .home-search-subtitle { margin-top: -5px; margin-bottom: 11px; color: #746d7d; font-size: 9px; line-height: 1.45; } .home-search-input-wrap { position: relative; } .home-search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #81798d; pointer-events: none; z-index: 2; } .search { width: 100%; padding: 13px 39px 13px 39px; border: 1px solid rgba(255,255,255,.08); border-radius: 14px; background: #11101b; color: white; outline: none; } .search::placeholder { color: #6f6878; } .search:focus { border-color: rgba(158,98,255,.40); } .home-search-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border: 0; border-radius: 9px; background: transparent; color: #746d7e; display: none; } .home-search-clear.visible { display: block; } .home-search-dropdown { display: block; position: relative; top: auto; left: auto; right: auto; z-index: auto; min-height: 82px; max-height: 285px; margin-top: 10px; overflow-y: auto; overscroll-behavior: contain; border-radius: 13px; background: #0c0b12; border: 1px solid rgba(255,255,255,.055); box-shadow: none; scrollbar-width: none; } .home-search-dropdown::-webkit-scrollbar { display: none; width: 0; height: 0; } .home-search-dropdown.visible { display: block; } .search-message { padding: 15px; color: #777080; font-size: 11px; } .search-user { display: flex; align-items: center; gap: 10px; padding: 11px; border-bottom: 1px solid rgba(255,255,255,.045); } .search-user:last-child { border-bottom: 0; } .search-user:hover, .search-user.active { background: rgba(137,82,255,.08); } .search-avatar { width: 42px; height: 42px; flex-shrink: 0; position: relative; overflow: hidden; display: grid; place-items: center; border-radius: 12px; background: linear-gradient(
+            145deg,
+            #7b4cff,
+            #d64fff 48%,
+            #34d2ef
+        ); font-size: 15px; font-weight: 900; } .search-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .search-user-info { flex: 1; min-width: 0; } .search-display-name { font-size: 12px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .search-username { margin-top: 2px; color: #81798c; font-size: 9px; } .search-user-number { margin-top: 3px; color: #b497ec; font-size: 8px; font-weight: 800; } .search-arrow { color: #696271; font-size: 11px; } /* =========================
+   DIRECT MESSAGES
+========================= */.dm-panel { border: 1px solid rgba(255,255,255,.08); border-radius: 18px; background: #11101b; margin-bottom: 18px; overflow: hidden; } .dm-panel-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 14px 11px; border-bottom: 1px solid rgba(255,255,255,.055); } .dm-panel-title strong { display: block; font-size: 13px; } .dm-panel-title span { display: block; margin-top: 3px; color: #746d7d; font-size: 8px; } .dm-new-button { border: 1px solid rgba(158,98,255,.16); border-radius: 9px; padding: 7px 9px; background: rgba(139,82,255,.10); color: #d9c7ff; font-size: 8px; font-weight: 900; transition: .15s ease; } .dm-new-button:hover { color: #fff; background: rgba(139,82,255,.18); border-color: rgba(158,98,255,.26); transform: translateY(-1px); } .dm-list { max-height: 330px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; } .dm-list::-webkit-scrollbar { display: none; } .dm-empty { padding: 24px 16px; text-align: center; color: #716a79; font-size: 9px; line-height: 1.55; } .dm-empty strong { display: block; margin-bottom: 5px; color: #a89fb1; font-size: 10px; } .dm-hint { display: none; margin: 0 14px 14px; padding: 10px; border: 1px solid rgba(139,82,255,.10); border-radius: 10px; background: rgba(139,82,255,.05); color: #9487a7; font-size: 8px; line-height: 1.5; } .dm-hint.visible { display: block; } .dm-conversation-row { width: 100%; display: flex; align-items: center; gap: 10px; padding: 11px 13px; border: 0; border-bottom: 1px solid rgba(255,255,255,.045); background: transparent; color: #fff; text-align: left; transition: .15s ease; } .dm-conversation-row:hover { background: rgba(139,82,255,.07); } .dm-conversation-row.active { background: rgba(139,82,255,.11); border-bottom-color: rgba(158,98,255,.12); } .dm-conversation-avatar, .dm-chat-avatar { width: 38px; height: 38px; flex: 0 0 38px; overflow: hidden; display: grid; place-items: center; border-radius: 12px; background: linear-gradient(145deg,#6644c8,#b34ec8); font-size: 12px; font-weight: 900; } .dm-conversation-avatar img, .dm-chat-avatar img { width: 100%; height: 100%; object-fit: cover; } .dm-conversation-copy { min-width: 0; flex: 1; } .dm-conversation-copy strong { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .dm-conversation-display-name { overflow: hidden; text-overflow: ellipsis; } .dm-conversation-username { flex: 0 0 auto; color: #8c8197; font-size: 8px; font-weight: 700; } .dm-view-profile { flex: 0 0 auto; margin-left: auto; border: 1px solid rgba(158,98,255,.16); border-radius: 8px; padding: 5px 7px; background: rgba(139,82,255,.08); color: #cdbaff; font-size: 7px; font-weight: 900; transition: .15s ease; } .dm-view-profile:hover { color: #fff; background: rgba(139,82,255,.16); border-color: rgba(158,98,255,.26); } .dm-conversation-copy span { display: block; margin-top: 3px; color: #777080; font-size: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .dm-unread-dot { width: 7px; height: 7px; border-radius: 50%; background: #9a68ff; flex: 0 0 7px; } .search-dm-button { flex: 0 0 auto; border: 1px solid rgba(158,98,255,.16); border-radius: 8px; padding: 6px 8px; background: rgba(139,82,255,.10); color: #d9c8ff; font-size: 8px; font-weight: 900; transition: .15s ease; } .search-dm-button:hover { color: #fff; background: rgba(139,82,255,.18); } .dm-chat { display: none; margin-top: 10px; border-top: 1px solid rgba(255,255,255,.055); } .dm-chat.visible { display: block; } .dm-chat-header { display: flex; align-items: center; gap: 9px; padding: 11px 13px; border-bottom: 1px solid rgba(255,255,255,.05); } .dm-chat-header-copy { min-width: 0; flex: 1; } .dm-chat-header-copy strong { display: block; font-size: 10px; } .dm-chat-header-copy span { display: block; margin-top: 2px; color: #777080; font-size: 8px; } .dm-chat-close { border: 0; background: transparent; color: #81798d; font-size: 16px; } .dm-messages { height: 260px; overflow-y: auto; overscroll-behavior: contain; padding: 12px; display: flex; flex-direction: column; gap: 8px; scrollbar-width: none; } .dm-messages::-webkit-scrollbar { display: none; } .dm-date-separator { display: flex; align-items: center; justify-content: center; margin: 6px 0 3px; color: #81798d; font-size: 8px; font-weight: 800; } .dm-date-separator span { padding: 4px 9px; border: 1px solid rgba(255,255,255,.055); border-radius: 999px; background: rgba(255,255,255,.025); } .dm-bubble { max-width: 82%; padding: 8px 10px; border-radius: 12px; background: #1a1824; color: #d9d4df; font-size: 9px; line-height: 1.45; overflow-wrap: anywhere; } .dm-bubble.mine { align-self: flex-end; background: rgba(126,73,255,.18); color: #fff; } .dm-bubble-time { display: block; margin-top: 4px; color: #706879; font-size: 7px; } .dm-composer { display: flex; gap: 7px; padding: 10px; border-top: 1px solid rgba(255,255,255,.05); } .dm-composer input { min-width: 0; flex: 1; border: 1px solid rgba(255,255,255,.07); border-radius: 10px; padding: 9px 10px; background: #0b0a12; color: #fff; outline: none; font-size: 9px; } .dm-composer input:focus { border-color: rgba(158,98,255,.28); } .dm-send { border: 0; border-radius: 9px; padding: 8px 11px; background: linear-gradient(90deg,#754cff,#b94eff); color: #fff; font-size: 8px; font-weight: 900; } /* =========================
+   PANELS
+========================= */.panel { border: 1px solid rgba(255,255,255,.08); border-radius: 18px; background: #11101b; padding: 17px; margin-bottom: 18px; } .panel h3 { font-size: 15px; margin-bottom: 14px; } .trend { padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.06); } .trend:last-child { border-bottom: 0; } .trend small { display: block; color: #716b7d; margin-bottom: 3px; } .trend strong { font-size: 14px; } /* =========================
+   MOBILE
+========================= */.mobile-nav { display: none; } @media (max-width:1050px) { .app {  grid-template-columns: 210px minmax(0,1fr); }  .rightbar {  display: none; } } @media (max-width:700px) { .app {  display: block; }  .sidebar {  display: none; }  .main {  border-right: 0;  padding-bottom: 80px; }  .mobile-nav {  display: flex;  position: fixed;  bottom: 0;  left: 0;  right: 0;  z-index: 50;  justify-content: space-around;  padding: 13px;  background: rgba(10,8,18,.95);  backdrop-filter: blur(16px);  border-top: 1px solid rgba(255,255,255,.08); }  .mobile-nav button {  border: 0;  background: transparent;  color: #aaa4b5;  font-size: 20px; }  .feed-filter-row {  width: calc(100% - 36px); }  .post-actions {  gap: 20px; }  .comment-avatar, .comment-composer-avatar {  width: 35px;  height: 35px; } } /* =========================================
+   NOTIFICATIONS — ESCAPE RIGHTBAR CLIPPING
+   The rightbar keeps its own scrolling.
+========================================= */.notification-right-wrap .notification-panel.notification-panel-floating { position: fixed !important; z-index: 2147483647 !important; margin: 0 !important; } .notification-right-wrap .notification-panel.notification-panel-floating { max-height: min(480px, calc(100vh - 190px)) !important; } /* =========================================
+   NOTIFICATION PANEL — CURSOR-LOCAL SCROLLING
+========================================= */.notification-panel, .notification-list { overscroll-behavior: contain; } /* =========================
+   LOBBY TOAST
+========================= */.lobby-toast { position: fixed; right: 28px; bottom: 28px; z-index: 5000; display: flex; align-items: center; gap: 11px; max-width: min(360px, calc(100vw - 32px)); padding: 13px 16px; border: 1px solid rgba(158,98,255,.24); border-radius: 14px; background: rgba(17,16,25,.96); color: #eee9f5; box-shadow: 0 18px 55px rgba(0,0,0,.42), 0 0 24px rgba(139,82,255,.08); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); font-size: 12px; font-weight: 700; line-height: 1.4; opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity .18s ease, transform .18s ease, visibility .18s ease; } .lobby-toast.visible { opacity: 1; visibility: visible; transform: translateY(0); } .lobby-toast-icon { width: 28px; height: 28px; flex: 0 0 28px; display: grid; place-items: center; border-radius: 9px; background: rgba(139,82,255,.12); color: #c8aaff; font-size: 13px; }
+/* =========================================================
+   LOBBY UNIVERSAL TOP NAVIGATION
+   One identical navigation shell on every main Lobby page.
+========================================================= */
+.lobby-topnav{
+    position:sticky;
+    top:0;
+    z-index:5000;
+    width:100%;
+    border-bottom:1px solid rgba(255,255,255,.08);
+    background:rgba(9,7,18,.94);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+}
+
+.lobby-topnav-inner{
+    width:min(1320px,100%);
+    min-height:74px;
+    margin:0 auto;
+    padding:0 20px;
+    display:flex;
+    align-items:center;
+    gap:28px;
+}
+
+.lobby-top-logo{
+    flex:0 0 auto;
+    font-size:30px;
+    line-height:1;
+    font-weight:900;
+    letter-spacing:3px;
+    text-decoration:none;
+    background:linear-gradient(90deg,#a46cff,#f06cff,#57d9ff);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.lobby-top-links{
+    min-width:0;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    overflow-x:auto;
+    scrollbar-width:none;
+}
+
+.lobby-top-links::-webkit-scrollbar{
+    display:none;
+}
+
+.lobby-top-link{
+    flex:0 0 auto;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    min-height:40px;
+    padding:0 13px;
+    border-radius:12px;
+    color:#a9a2b5;
+    text-decoration:none;
+    font-size:12px;
+    font-weight:800;
+    transition:.16s ease;
+}
+
+.lobby-top-link:hover{
+    color:#fff;
+    background:rgba(255,255,255,.04);
+}
+
+.lobby-top-link.active{
+    color:#fff;
+    background:rgba(143,86,255,.14);
+}
+
+.lobby-top-icon{
+    width:18px;
+    text-align:center;
+    color:#b9a4e4;
+}
+
+/* Old left navigation is retained in the HTML for safety,
+   but is no longer part of the visible layout. */
+.sidebar,
+.lobby-sidebar{
+    display:none !important;
+}
+
+@media(max-width:760px){
+    .lobby-topnav-inner{
+        min-height:64px;
+        padding:0 12px;
+        gap:14px;
+    }
+
+    .lobby-top-logo{
+        font-size:23px;
+        letter-spacing:2px;
+    }
+
+    .lobby-top-link{
+        min-height:36px;
+        padding:0 10px;
+        font-size:11px;
+    }
+}
+
+
+/* Home content keeps its existing centre + right column proportions. */
+.app{
+    display:grid !important;
+    grid-template-columns:minmax(0,700px) 320px !important;
+    max-width:1020px !important;
+    width:100%;
+    margin:0 auto !important;
+    min-height:calc(100vh - 74px);
+}
+
+
+/* Lobby top-nav utility actions: Back + Log out */
+.lobby-topnav-inner{
+    gap:18px;
+}
+.lobby-top-actions{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex:0 0 auto;
+}
+.lobby-top-action{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    min-height:34px;
+    padding:0 11px;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:10px;
+    background:rgba(255,255,255,.035);
+    color:#aaa3b4;
+    font-size:9px;
+    font-weight:900;
+    white-space:nowrap;
+    transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease;
+}
+.lobby-top-action:hover{
+    color:#fff;
+    background:rgba(139,82,255,.11);
+    border-color:rgba(158,98,255,.20);
+    transform:translateY(-1px);
+}
+.lobby-top-action.logout{
+    color:#c9c3d3;
+}
+.lobby-top-action.logout:hover{
+    color:#ffb3c4;
+    background:rgba(255,82,120,.08);
+    border-color:rgba(255,82,120,.16);
+}
+@media(max-width:900px){
+    .lobby-top-action{
+        padding:0 9px;
+    }
+    .lobby-top-action-label{
+        display:none;
+    }
+}
+
+</style>
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+        <script src="supabase.js"></script>
+        <script>
+async function enforceLobbyAccountAccess() {
+
+    const {
+        data: { session }
+    } =
+    await lobbySupabase.auth.getSession();
+
+
+    if (!session) {
+        return;
+    }
+
+
+    const {
+        data,
+        error
+    } =
+    await lobbySupabase.rpc(
+        "get_my_account_access"
+    );
+
+
+    if (error) {
+        console.error(
+            "Lobby couldn't verify account access.",
+            error
+        );
+        return;
+    }
+
+
+    const access =
+        Array.isArray(data)
+        ? data[0]
+        : data;
+
+
+    if (
+        access &&
+        (
+            access.account_status === "banned" ||
+            access.account_status === "suspended"
+        )
+    ) {
+
+        window.location.replace(
+            "restricted.html"
+        );
+
+    }
+
+}
+
+
+enforceLobbyAccountAccess();
+</script>
+    </head>
+    <body>
+
+<header class="lobby-topnav">
+    <div class="lobby-topnav-inner">
+        <a class="lobby-top-logo" href="home.html">LOBBY</a>
+        <nav class="lobby-top-links" aria-label="Lobby navigation">
+            <a class="lobby-top-link active" href="home.html"><span class="lobby-top-icon">◉</span>Home</a><a class="lobby-top-link" href="discover.html"><span class="lobby-top-icon">◉</span>Discover</a><a class="lobby-top-link" href="hotels.html"><span class="lobby-top-icon">◉</span>Hotels</a><a class="lobby-top-link" href="showcase.html"><span class="lobby-top-icon">◉</span>Showcase</a><a class="lobby-top-link" href="profile.html"><span class="lobby-top-icon">◉</span>My profile</a><a class="lobby-top-link" href="settings.html"><span class="lobby-top-icon">◉</span>Settings</a>
+        </nav>
+    
+        <div class="lobby-top-actions" aria-label="Page actions">
+            <button class="lobby-top-action" type="button" onclick="lobbyGoBack()" title="Back to previous page">
+                <span aria-hidden="true">←</span><span class="lobby-top-action-label">Back</span>
+            </button>
+            <button class="lobby-top-action logout" type="button" onclick="lobbyTopLogout()" title="Log out">
+                <span aria-hidden="true">↪</span><span class="lobby-top-action-label">Log out</span>
+            </button>
+        </div>
+
+    </div>
+</header>
+
+        <div id="lobbyToast" class="lobby-toast" role="status" aria-live="polite">
+            <span class="lobby-toast-icon">✦</span>
+            <span id="lobbyToastText">This user isn't accepting messages right now</span>
+        </div>
+        <div class="app">
+            <aside class="sidebar">
+                <div class="logo">
+                    LOBBY
+</div>
+                <nav class="nav">
+                    <button class="nav-button active">
+                        <span class="nav-icon">⌂</span>
+                        Home
+                    </button>
+                    <button class="nav-button" onclick="window.location.href='discover.html'">
+                        <span class="nav-icon">⌕</span>
+                        Discover
+                    </button>
+                    <button class="nav-button" onclick="window.location.href='hotels.html'">
+                        <span class="nav-icon">▦</span>
+                        Hotels
+                    </button>
+                    <button class="nav-button" onclick="window.location.href='showcase.html'">
+                        <span class="nav-icon">◇</span>
+                        Showcase
+                    </button>
+                    <button class="nav-button" onclick="window.location.href='profile.html'">
+                        <span class="nav-icon">◉</span>
+                        Profile
+                    </button>
+                </nav>
+                <button class="create-button">
+                    + Create
+</button>
+                <button class="nav-button" onclick="window.location.href='settings.html'" style="margin-top:12px;width:100%;">
+                    <span class="nav-icon">⚙</span>
+                    Settings
+                </button>
+                <button class="nav-button" onclick="logoutLobby()" style="margin-top:12px;width:100%;">
+                    <span class="nav-icon">↪</span>
+                    Log out
+                </button>
+            </aside>
+            <main class="main">
+                <header class="topbar">
+                    <h1>
+            Home </h1>
+                    <p>
+            See what's happening across the scene. </p>
+                </header>
+                <section class="pulse">
+                    <div class="pulse-title">
+                        ⚡ Lobby Pulse
+</div>
+                    <div class="pulse-items">
+                        <span> <span class="pulse-number">1</span>
+                member so far </span>
+                        <span> <span class="pulse-number">0</span>
+                events live </span>
+                        <span> <span class="pulse-number">New</span>
+                community </span>
+                    </div>
+                </section>
+                <section class="composer">
+                    <div class="composer-row">
+                        <div class="avatar" id="composerAvatar">
+                            L
+</div>
+                        <textarea id="postInput" maxlength="1000" placeholder="What's happening?"></textarea>
+                    </div>
+                    <div id="composerImagePreview" class="composer-image-preview">
+                        <img id="composerImagePreviewImg" alt="Selected post image preview">
+                        <button type="button" class="composer-image-remove" onclick="clearPostImage()" aria-label="Remove selected image">
+                            ×
+</button>
+                    </div>
+                    <input id="postImageInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden onchange="handlePostImageSelected(event)">
+                    <div class="composer-bottom">
+                        <div class="composer-tool-row">
+                            <div class="composer-tools" id="composerIdentity">
+                                Loading your profile...
+</div>
+                            <button type="button" class="composer-image-button" onclick="document.getElementById('postImageInput').click()">
+                                ▧ Image
+</button>
+                        </div>
+                        <button id="postButton" class="post-button" onclick="createPost()">
+                            Post
+</button>
+                    </div>
+                </section>
+                <div class="feed-filter-row">
+                    <button class="feed-filter-button active" onclick="setFeedFilter('all',this)">
+                        All
+</button>
+                    <button class="feed-filter-button" onclick="setFeedFilter('friends',this)">
+                        Friends
+</button>
+                    <button class="feed-filter-button" onclick="setFeedFilter('following',this)">
+                        Following
+</button>
+                    <button class="feed-filter-button" onclick="setFeedFilter('trending',this)">
+                        Trending
+</button>
+                </div>
+                <div class="feed-title">
+                    For You
+</div>
+                <div id="feed">
+                    <div class="feed-message">
+                        Loading posts...
+</div>
+                </div>
+            </main>
+            <aside class="rightbar">
+                <div class="notification-nav-wrap notification-right-wrap" id="notificationNavWrap">
+                    <button class="notification-button notification-right-button" id="notificationBellButton" type="button" onclick="toggleNotificationPanel(event)">
+                        <span class="notification-icon-wrap"> <svg class="notification-bell-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+                                <path d="M10 21h4"/>
+                            </svg> <span class="notification-count" id="notificationCount">0</span> </span>
+                        Notifications
+                    </button>
+                    <div class="notification-panel" id="notificationPanel">
+                        <div class="notification-panel-header">
+                            <div class="notification-panel-title">
+                                Notifications
+</div>
+                            <button class="notification-mark-read" type="button" onclick="markAllNotificationsRead(event)">
+                                Mark all read
+</button>
+                        </div>
+                        <div class="notification-list" id="notificationList">
+                            <div class="notification-empty">
+                                <span class="notification-empty-icon">♢</span>
+                                Loading notifications...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="home-search-wrapper" id="homeSearchWrapper">
+                    <div class="home-search-title">
+                        Search Lobby
+</div>
+                    <div class="home-search-subtitle">
+                        Find people by username, display name or User #.
+</div>
+                    <div class="home-search-input-wrap">
+                        <span class="home-search-icon">
+                ⌕ </span>
+                        <input id="homeSearchInput" class="search" placeholder="Search Lobby..." autocomplete="off" oninput="handleHomeLiveSearch()" onkeydown="handleHomeSearchKeyboard(event)">
+                        <button id="homeSearchClear" class="home-search-clear" onclick="clearHomeSearch()">
+                            ✕
+</button>
+                    </div>
+                    <div id="homeSearchDropdown" class="home-search-dropdown visible">
+                        <div class="search-message">
+                            Start typing to search Lobby.
+</div>
+                    </div>
+                </div>
+                <section class="dm-panel">
+                    <div class="dm-panel-header">
+                        <div class="dm-panel-title">
+                            <strong>Messages</strong>
+                        </div>
+                        <button class="dm-new-button" type="button" onclick="startNewDirectMessage()">
+                            + New DM
+</button>
+                    </div>
+                    <div id="dmList" class="dm-list">
+                        <div class="dm-empty">
+                            <strong>No conversations yet</strong>
+                            Your DMs will appear here once the messaging backend is connected.
+                        </div>
+                    </div>
+                    <div id="dmHint" class="dm-hint">
+                        Search for someone above, then press Message.
+</div>
+                    <div id="dmChat" class="dm-chat">
+                        <div id="dmMessages" class="dm-messages"></div>
+                        <form class="dm-composer" onsubmit="sendDirectMessage(event)">
+                            <input id="dmMessageInput" maxlength="2000" autocomplete="off" placeholder="Write a message...">
+                            <button class="dm-send" type="submit">Send</button>
+                        </form>
+                    </div>
+                </section>
+            </aside>
+        </div>
+        <div class="image-lightbox" id="imageLightbox" onclick="closeImageLightbox(event)">
+            <button class="image-lightbox-close" type="button" aria-label="Close image" onclick="closeImageLightbox()">
+                ×
+</button>
+            <img class="image-lightbox-image" id="imageLightboxImage" src="" alt="">
+        </div>
+        <nav class="mobile-nav">
+            <button onclick="window.location.href='home.html'">
+                ⌂
+</button>
+            <button onclick="window.location.href='search.html'">
+                ⌕
+</button>
+            <button onclick="window.location.href='hotels.html'">
+                ▦
+</button>
+            <button type="button" onclick="toggleNotificationPanel(event)" aria-label="Notifications" style="position:relative;">
+                ♢
+                <span class="notification-count" id="mobileNotificationCount" style="left:12px;top:-7px;">0</span>
+            </button>
+            <button onclick="window.location.href='profile.html'">
+                ◉
+</button>
+        </nav>
+        <script>
+
+
+let currentUser = null;
+
+let currentProfile = null;
+
+let pendingPostImageFile = null;
+let pendingPostImagePreviewURL = null;
+
+let allPosts = [];
+
+let profilesById = {};
+
+let likesByPost = {};
+
+let commentsByPost = {};
+
+let commentsLoadedPosts =
+    new Set();
+
+let openCommentPosts =
+    new Set();
+
+let currentUserLikedPosts =
+    new Set();
+
+let followingIds =
+    new Set();
+
+let followerIds =
+    new Set();
+
+let friendIds =
+    new Set();
+
+let currentFeedFilter =
+    "all";
+
+
+let lobbyNotifications = [];
+
+let notificationActorsById = {};
+
+let notificationRealtimeChannel = null;
+
+let dmConversations = [];
+let dmCurrentConversationId = null;
+let dmCurrentOtherUser = null;
+let dmRealtimeChannel = null;
+let dmGlobalRealtimeChannel = null;
+
+
+async function loadNotifications() {
+
+    if (!currentUser) {
+        return;
+    }
+
+
+    const {
+        data,
+        error
+    } =
+    await lobbySupabase
+        .from("notifications")
+        .select(`
+            id,
+            recipient_id,
+            actor_id,
+            type,
+            post_id,
+            message,
+            is_read,
+            created_at
+        `)
+        .eq(
+            "recipient_id",
+            currentUser.id
+        )
+        .order(
+            "created_at",
+            {
+                ascending: false
+            }
+        )
+        .limit(30);
+
+
+    if (error) {
+
+        console.error(
+            "Lobby couldn't load notifications:",
+            error
+        );
+
+        return;
+    }
+
+
+    lobbyNotifications =
+        data || [];
+
+
+    await loadNotificationActors();
+
+    renderNotifications();
+
+}
+
+
+async function loadNotificationActors() {
+
+    const actorIds = [
+        ...new Set(
+            lobbyNotifications
+                .map(notification => notification.actor_id)
+                .filter(Boolean)
+        )
+    ];
+
+
+    if (actorIds.length === 0) {
+
+        notificationActorsById = {};
+        return;
+    }
+
+
+    const {
+        data,
+        error
+    } =
+    await lobbySupabase
+        .from("profiles")
+        .select(`
+            id,
+            username,
+            display_name,
+            avatar_url
+        `)
+        .in(
+            "id",
+            actorIds
+        );
+
+
+    if (error) {
+
+        console.error(
+            "Lobby couldn't load notification users:",
+            error
+        );
+
+        return;
+    }
+
+
+    notificationActorsById = {};
+
+
+    (data || [])
+        .forEach(profile => {
+
+            notificationActorsById[
+                profile.id
+            ] = profile;
+
+        });
+
+}
+
+
+function renderNotifications() {
+
+    renderNotificationCount();
+    renderNotificationList();
+
+}
+
+
+function renderNotificationCount() {
+
+    const badge =
+        document.getElementById(
+            "notificationCount"
+        );
+
+
+    if (!badge) {
+        return;
+    }
+
+
+    const unreadCount =
+        lobbyNotifications
+            .filter(notification => !notification.is_read)
+            .length;
+
+
+    if (unreadCount <= 0) {
+
+        badge.classList.remove(
+            "visible"
+        );
+
+        badge.innerText =
+            "0";
+
+
+        const mobileBadge =
+            document.getElementById(
+                "mobileNotificationCount"
+            );
+
+
+        if (mobileBadge) {
+            mobileBadge.classList.remove(
+                "visible"
+            );
+            mobileBadge.innerText = "0";
+        }
+
+        return;
+    }
+
+
+    badge.innerText =
+        unreadCount > 99
+        ? "99+"
+        : String(unreadCount);
+
+
+    badge.classList.add(
+        "visible"
+    );
+
+
+    const mobileBadge =
+        document.getElementById(
+            "mobileNotificationCount"
+        );
+
+
+    if (mobileBadge) {
+
+        mobileBadge.innerText =
+            unreadCount > 99
+            ? "99+"
+            : String(unreadCount);
+
+
+        mobileBadge.classList.add(
+            "visible"
+        );
+
+    }
+
+}
+
+
+function renderNotificationList() {
+
+    const list =
+        document.getElementById(
+            "notificationList"
+        );
+
+
+    if (!list) {
+        return;
+    }
+
+
+    list.innerHTML =
+        "";
+
+
+    if (lobbyNotifications.length === 0) {
+
+        list.innerHTML = `
+            <div class="notification-empty">
+                <span class="notification-empty-icon">♢</span>
+                Nothing here yet.<br>
+                New follows, likes and comments will appear here.
+            </div>
+        `;
+
+        return;
+    }
+
+
+    lobbyNotifications.forEach(
+        notification => {
+
+            const actor =
+                notification.actor_id
+                ? notificationActorsById[
+                    notification.actor_id
+                ]
+                : null;
+
+
+            const displayName =
+                actor
+                ? (
+                    actor.display_name ||
+                    actor.username
+                )
+                : "Lobby";
+
+
+            const avatarHTML =
+                actor && actor.avatar_url
+                ? `
+                    <img
+                        src="${escapeHTML(actor.avatar_url)}"
+                        alt=""
+                    >
+                `
+                : escapeHTML(
+                    displayName
+                        .charAt(0)
+                        .toUpperCase()
+                );
+
+
+            const message =
+                notification.message ||
+                getDefaultNotificationMessage(
+                    notification.type
+                );
+
+
+            const item =
+                document.createElement(
+                    "button"
+                );
+
+
+            item.type =
+                "button";
+
+
+            item.className =
+                "notification-item" +
+                (
+                    notification.is_read
+                    ? ""
+                    : " unread"
+                );
+
+
+            item.innerHTML = `
+                <div class="notification-avatar">
+                    ${avatarHTML}
+                </div>
+
+                <div class="notification-copy">
+                    <div class="notification-text">
+                        <strong>${escapeHTML(displayName)}</strong>
+                        ${escapeHTML(message)}
+                    </div>
+
+                    <div class="notification-time">
+                        ${formatPostTime(notification.created_at)}
+                    </div>
+                </div>
+
+                ${
+                    notification.is_read
+                    ? ""
+                    : '<span class="notification-dot"></span>'
+                }
+            `;
+
+
+            item.addEventListener(
+                "click",
+                () =>
+                    openNotification(
+                        notification.id
+                    )
+            );
+
+
+            list.appendChild(
+                item
+            );
+
+        }
+    );
+
+}
+
+
+function getDefaultNotificationMessage(
+    type
+) {
+
+    if (type === "follow") {
+        return "started following you";
+    }
+
+    if (type === "like") {
+        return "liked your post";
+    }
+
+    if (type === "comment") {
+        return "commented on your post";
+    }
+
+    if (type === "repost") {
+        return "reposted your post";
+    }
+
+    if (type === "badge") {
+        return "sent you a badge update";
+    }
+
+    return "sent you a notification";
+
+}
+
+
+async function toggleNotificationPanel(
+    event
+) {
+
+    if (event) {
+        event.stopPropagation();
+    }
+
+    const panel =
+        document.getElementById(
+            "notificationPanel"
+        );
+
+    const button =
+        document.getElementById(
+            "notificationBellButton"
+        );
+
+    if (!panel || !button) {
+        return;
+    }
+
+    const opening =
+        !panel.classList.contains(
+            "open"
+        );
+
+    if (opening) {
+
+        const rect =
+            button.getBoundingClientRect();
+
+        /*
+            Keep the dropdown INSIDE the visual width of
+            the right-hand Notifications row.
+        */
+        const panelWidth =
+            rect.width;
+
+        const left =
+            rect.left;
+
+        panel.classList.add(
+            "notification-panel-floating"
+        );
+
+        panel.style.width =
+            panelWidth + "px";
+
+        panel.style.left =
+            left + "px";
+
+        panel.style.right =
+            "auto";
+
+        panel.style.top =
+            (rect.bottom + 8) + "px";
+
+        panel.classList.add(
+            "open"
+        );
+
+        await markAllNotificationsRead(
+            null,
+            true
+        );
+
+    } else {
+
+        panel.classList.remove(
+            "open"
+        );
+
+        panel.classList.remove(
+            "notification-panel-floating"
+        );
+
+        panel.style.removeProperty(
+            "width"
+        );
+
+        panel.style.removeProperty(
+            "left"
+        );
+
+        panel.style.removeProperty(
+            "right"
+        );
+
+        panel.style.removeProperty(
+            "top"
+        );
+    }
+}
+
+
+async function markAllNotificationsRead(
+    event,
+    silent = false
+) {
+
+    if (event) {
+        event.stopPropagation();
+    }
+
+
+    const unreadIds =
+        lobbyNotifications
+            .filter(notification => !notification.is_read)
+            .map(notification => notification.id);
+
+
+    if (unreadIds.length === 0) {
+        return;
+    }
+
+
+    const {
+        error
+    } =
+    await lobbySupabase
+        .from("notifications")
+        .update({
+            is_read: true
+        })
+        .eq(
+            "recipient_id",
+            currentUser.id
+        )
+        .eq(
+            "is_read",
+            false
+        );
+
+
+    if (error) {
+
+        console.error(
+            "Lobby couldn't mark notifications as read:",
+            error
+        );
+
+        if (!silent) {
+            alert(
+                "Lobby couldn't mark those notifications as read."
+            );
+        }
+
+        return;
+    }
+
+
+    lobbyNotifications =
+        lobbyNotifications
+            .map(notification => ({
+                ...notification,
+                is_read: true
+            }));
+
+
+    renderNotifications();
+
+}
+
+
+async function markNotificationRead(
+    notification
+) {
+
+    if (
+        !notification ||
+        notification.is_read
+    ) {
+        return;
+    }
+
+
+    const {
+        error
+    } =
+    await lobbySupabase
+        .from("notifications")
+        .update({
+            is_read: true
+        })
+        .eq(
+            "id",
+            notification.id
+        )
+        .eq(
+            "recipient_id",
+            currentUser.id
+        );
+
+
+    if (error) {
+
+        console.error(
+            "Lobby couldn't mark that notification as read:",
+            error
+        );
+
+        return;
+    }
+
+
+    notification.is_read =
+        true;
+
+
+    renderNotifications();
+
+}
+
+
+async function openNotification(
+    notificationId
+) {
+
+    const notification =
+        lobbyNotifications
+            .find(
+                item =>
+                    item.id === notificationId
+            );
+
+
+    if (!notification) {
+        return;
+    }
+
+
+    await markNotificationRead(
+        notification
+    );
+
+
+    closeNotificationPanel();
+
+
+    const actor =
+        notification.actor_id
+        ? notificationActorsById[
+            notification.actor_id
+        ]
+        : null;
+
+
+    if (
+        notification.type === "follow" &&
+        actor &&
+        actor.username
+    ) {
+
+        window.location.href =
+            "profile.html?user=" +
+            encodeURIComponent(
+                actor.username
+            );
+
+        return;
+    }
+
+
+    if (notification.post_id) {
+
+        const postElement =
+            document.getElementById(
+                "post-" +
+                notification.post_id
+            );
+
+
+        if (postElement) {
+
+            postElement.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+
+
+            postElement.classList.remove(
+                "notification-target-flash"
+            );
+
+
+            void postElement.offsetWidth;
+
+
+            postElement.classList.add(
+                "notification-target-flash"
+            );
+
+
+            window.history.replaceState(
+                null,
+                "",
+                "#post-" + notification.post_id
+            );
+
+            return;
+        }
+
+
+        window.location.href =
+            "home.html#post-" +
+            notification.post_id;
+
+    }
+
+}
+
+
+function closeNotificationPanel() {
+
+    const panel =
+        document.getElementById(
+            "notificationPanel"
+        );
+
+    if (panel) {
+
+        panel.classList.remove(
+            "open"
+        );
+
+        panel.classList.remove(
+            "notification-panel-floating"
+        );
+
+        panel.style.removeProperty(
+            "width"
+        );
+
+        panel.style.removeProperty(
+            "left"
+        );
+
+        panel.style.removeProperty(
+            "right"
+        );
+
+        panel.style.removeProperty(
+            "top"
+        );
+    }
+}
+
+
+function subscribeToNotificationRealtime() {
+
+    if (
+        !currentUser ||
+        notificationRealtimeChannel
+    ) {
+        return;
+    }
+
+
+    notificationRealtimeChannel =
+        lobbySupabase
+            .channel(
+                "lobby-notifications-" +
+                currentUser.id
+            )
+            .on(
+                "postgres_changes",
+                {
+                    event: "INSERT",
+                    schema: "public",
+                    table: "notifications",
+                    filter:
+                        "recipient_id=eq." +
+                        currentUser.id
+                },
+                async payload => {
+
+                    const incoming =
+                        payload.new;
+
+
+                    if (
+                        !incoming ||
+                        lobbyNotifications.some(
+                            item =>
+                                item.id === incoming.id
+                        )
+                    ) {
+                        return;
+                    }
+
+
+                    lobbyNotifications.unshift(
+                        incoming
+                    );
+
+
+                    lobbyNotifications =
+                        lobbyNotifications.slice(
+                            0,
+                            30
+                        );
+
+
+                    if (
+                        incoming.actor_id &&
+                        !notificationActorsById[
+                            incoming.actor_id
+                        ]
+                    ) {
+
+                        const {
+                            data,
+                            error
+                        } =
+                        await lobbySupabase
+                            .from("profiles")
+                            .select(`
+                                id,
+                                username,
+                                display_name,
+                                avatar_url
+                            `)
+                            .eq(
+                                "id",
+                                incoming.actor_id
+                            )
+                            .maybeSingle();
+
+
+                        if (!error && data) {
+
+                            notificationActorsById[
+                                data.id
+                            ] = data;
+
+                        }
+
+                    }
+
+
+                    renderNotifications();
+
+                }
+            )
+            .subscribe(status => {
+
+                if (
+                    status ===
+                    "CHANNEL_ERROR"
+                ) {
+
+                    console.warn(
+                        "Lobby notification realtime connection failed."
+                    );
+
+                }
+
+            });
+
+}
+
+
+function scrollToNotificationTargetFromHash() {
+
+    if (
+        !window.location.hash.startsWith(
+            "#post-"
+        )
+    ) {
+        return;
+    }
+
+
+    const element =
+        document.querySelector(
+            window.location.hash
+        );
+
+
+    if (!element) {
+        return;
+    }
+
+
+    setTimeout(
+        () => {
+
+            element.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+
+
+            element.classList.add(
+                "notification-target-flash"
+            );
+
+        },
+        100
+    );
+
+}
+
+
+document.addEventListener(
+    "click",
+    event => {
+
+        if (
+            !event.target.closest(
+                "#notificationNavWrap"
+            )
+        ) {
+
+            closeNotificationPanel();
+
+        }
+
+    }
+);
+
+
+window.addEventListener(
+    "beforeunload",
+    () => {
+
+        if (
+            notificationRealtimeChannel
+        ) {
+
+            lobbySupabase.removeChannel(
+                notificationRealtimeChannel
+            );
+
+        }
+
+    }
+);
+
+
+/* =========================
+   SEARCH
+========================= */
+
+
+
+
+async function startLobbyHome() {
+
+
+    const {
+
+        data: {
+            session
+        },
+
+        error:
+            sessionError
+
+    } =
+
+    await lobbySupabase
+        .auth
+        .getSession();
+
+
+    if (
+        sessionError ||
+        !session
+    ) {
+
+        window.location.replace(
+            "login.html"
+        );
+
+        return;
+
+    }
+
+
+    currentUser =
+        session.user;
+
+
+    const {
+
+        data:
+            profile,
+
+        error:
+            profileError
+
+    } =
+
+    await lobbySupabase
+
+        .from(
+            "profiles"
+        )
+
+        .select(`
+            id,
+            username,
+            display_name,
+            avatar_url,
+            lobby_number,
+            role
+        `)
+
+        .eq(
+            "id",
+            currentUser.id
+        )
+
+        .single();
+
+
+    if (
+        profileError
+    ) {
+
+        console.error(
+            profileError
+        );
+
+        alert(
+            "Lobby couldn't load your profile."
+        );
+
+        return;
+
+    }
+
+
+    currentProfile =
+        profile;
+
+
+    renderComposerProfile();
+
+
+    await Promise.all([
+
+        loadFollowRelationships(),
+
+        loadPosts(),
+
+        loadNotifications(),
+
+        loadDirectMessages()
+
+    ]);
+
+
+    subscribeToNotificationRealtime();
+
+    subscribeToGlobalDMRealtime();
+
+
+    await openDirectMessageFromURL();
+
+
+    scrollToNotificationTargetFromHash();
+
+}
+
+
+
+function renderComposerProfile() {
+
+
+    const displayName =
+        currentProfile.display_name ||
+        currentProfile.username;
+
+
+    const avatar =
+        document.getElementById(
+            "composerAvatar"
+        );
+
+
+    avatar.innerHTML =
+        "";
+
+
+    if (
+        currentProfile.avatar_url
+    ) {
+
+
+        const image =
+            document.createElement(
+                "img"
+            );
+
+
+        image.src =
+            currentProfile.avatar_url;
+
+
+        image.alt =
+            "";
+
+
+        avatar.appendChild(
+            image
+        );
+
+    }
+
+    else {
+
+
+        avatar.innerText =
+            displayName
+            .charAt(0)
+            .toUpperCase();
+
+    }
+
+
+    const number =
+        String(
+            currentProfile.lobby_number
+        )
+        .padStart(
+            6,
+            "0"
+        );
+
+
+    document
+        .getElementById(
+            "composerIdentity"
+        )
+        .innerText =
+        "@" +
+        currentProfile.username +
+        " · User #" +
+        number;
+
+}
+
+
+
+async function createPost() {
+
+
+    const input =
+        document.getElementById(
+            "postInput"
+        );
+
+
+    const button =
+        document.getElementById(
+            "postButton"
+        );
+
+
+    const text =
+        input.value.trim();
+
+
+    if (
+        !text &&
+        !pendingPostImageFile
+    ) {
+
+        return;
+
+    }
+
+
+    button.disabled =
+        true;
+
+
+    button.innerText =
+        pendingPostImageFile
+        ? "Uploading..."
+        : "Posting...";
+
+
+    let imageURL =
+        null;
+
+
+    try {
+
+        if (
+            pendingPostImageFile
+        ) {
+
+            imageURL =
+                await uploadPostImage(
+                    pendingPostImageFile
+                );
+
+        }
+
+
+        button.innerText =
+            "Posting...";
+
+
+        const {
+            error
+        } =
+        await lobbySupabase
+            .rpc(
+                "create_lobby_post",
+                {
+                    new_content:
+                        text,
+
+                    new_image_url:
+                        imageURL
+                }
+            );
+
+
+        if (
+            error
+        ) {
+
+            throw error;
+
+        }
+
+
+        input.value =
+            "";
+
+
+        clearPostImage();
+
+
+        await loadPosts();
+
+    }
+
+    catch (
+        error
+    ) {
+
+        console.error(
+            error
+        );
+
+
+        alert(
+            error.message ||
+            "Lobby couldn't publish your post."
+        );
+
+    }
+
+    finally {
+
+        button.disabled =
+            false;
+
+
+        button.innerText =
+            "Post";
+
+    }
+
+}
+
+
+function handlePostImageSelected(
+    event
+) {
+
+    const file =
+        event.target.files?.[0] ||
+        null;
+
+
+    if (
+        !file
+    ) {
+
+        return;
+
+    }
+
+
+    const allowedTypes =
+        new Set([
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+            "image/gif"
+        ]);
+
+
+    if (
+        !allowedTypes.has(
+            file.type
+        )
+    ) {
+
+        alert(
+            "Please choose a JPEG, PNG, WEBP or GIF image."
+        );
+
+        event.target.value =
+            "";
+
+        return;
+
+    }
+
+
+    if (
+        file.size >
+        10 * 1024 * 1024
+    ) {
+
+        alert(
+            "Post images must be 10 MB or smaller."
+        );
+
+        event.target.value =
+            "";
+
+        return;
+
+    }
+
+
+    clearPostImagePreviewURL();
+
+
+    pendingPostImageFile =
+        file;
+
+
+    pendingPostImagePreviewURL =
+        URL.createObjectURL(
+            file
+        );
+
+
+    const preview =
+        document.getElementById(
+            "composerImagePreview"
+        );
+
+
+    const image =
+        document.getElementById(
+            "composerImagePreviewImg"
+        );
+
+
+    image.src =
+        pendingPostImagePreviewURL;
+
+
+    preview.classList.add(
+        "visible"
+    );
+
+}
+
+
+function clearPostImagePreviewURL() {
+
+    if (
+        pendingPostImagePreviewURL
+    ) {
+
+        URL.revokeObjectURL(
+            pendingPostImagePreviewURL
+        );
+
+        pendingPostImagePreviewURL =
+            null;
+
+    }
+
+}
+
+
+function clearPostImage() {
+
+    clearPostImagePreviewURL();
+
+
+    pendingPostImageFile =
+        null;
+
+
+    const input =
+        document.getElementById(
+            "postImageInput"
+        );
+
+
+    const preview =
+        document.getElementById(
+            "composerImagePreview"
+        );
+
+
+    const image =
+        document.getElementById(
+            "composerImagePreviewImg"
+        );
+
+
+    if (
+        input
+    ) {
+
+        input.value =
+            "";
+
+    }
+
+
+    if (
+        image
+    ) {
+
+        image.removeAttribute(
+            "src"
+        );
+
+    }
+
+
+    if (
+        preview
+    ) {
+
+        preview.classList.remove(
+            "visible"
+        );
+
+    }
+
+}
+
+
+async function uploadPostImage(
+    file
+) {
+
+    if (
+        !currentUser
+    ) {
+
+        throw new Error(
+            "Lobby couldn't identify your account."
+        );
+
+    }
+
+
+    const extension =
+        (
+            file.name.split(".").pop() ||
+            "jpg"
+        )
+        .toLowerCase()
+        .replace(
+            /[^a-z0-9]/g,
+            ""
+        ) ||
+        "jpg";
+
+
+    const path =
+        currentUser.id +
+        "/" +
+        Date.now() +
+        "-" +
+        crypto.randomUUID() +
+        "." +
+        extension;
+
+
+    const {
+        error:
+            uploadError
+    } =
+    await lobbySupabase
+        .storage
+        .from(
+            "post_media"
+        )
+        .upload(
+            path,
+            file,
+            {
+                cacheControl:
+                    "3600",
+
+                upsert:
+                    false,
+
+                contentType:
+                    file.type
+            }
+        );
+
+
+    if (
+        uploadError
+    ) {
+
+        throw uploadError;
+
+    }
+
+
+    const {
+        data
+    } =
+    lobbySupabase
+        .storage
+        .from(
+            "post_media"
+        )
+        .getPublicUrl(
+            path
+        );
+
+
+    if (
+        !data?.publicUrl
+    ) {
+
+        throw new Error(
+            "Lobby couldn't create the image URL."
+        );
+
+    }
+
+
+    return data.publicUrl;
+
+}
+
+
+async function loadFollowRelationships() {
+
+
+    const {
+
+        data,
+        error
+
+    } =
+
+    await lobbySupabase
+
+        .from(
+            "follows"
+        )
+
+        .select(`
+            follower_id,
+            following_id
+        `)
+
+        .or(
+            `follower_id.eq.${currentUser.id},following_id.eq.${currentUser.id}`
+        );
+
+
+    if (
+        error
+    ) {
+
+        console.error(
+            error
+        );
+
+        return;
+
+    }
+
+
+    followingIds =
+        new Set();
+
+
+    followerIds =
+        new Set();
+
+
+    (data || [])
+    .forEach(
+        follow => {
+
+
+            if (
+                follow.follower_id ===
+                currentUser.id
+            ) {
+
+                followingIds.add(
+                    follow.following_id
+                );
+
+            }
+
+
+            if (
+                follow.following_id ===
+                currentUser.id
+            ) {
+
+                followerIds.add(
+                    follow.follower_id
+                );
+
+            }
+
+        }
+    );
+
+
+    friendIds =
+        new Set(
+            [
+                ...followingIds
+            ]
+            .filter(
+                id =>
+                    followerIds.has(
+                        id
+                    )
+            )
+        );
+
+}
+
+
+
+async function loadPosts() {
+
+
+    const feed =
+        document.getElementById(
+            "feed"
+        );
+
+
+    feed.innerHTML =
+        `
+        <div class="feed-message">
+            Loading posts...
+        </div>
+        `;
+
+
+    const {
+
+        data:
+            posts,
+
+        error:
+            postError
+
+    } =
+
+    await lobbySupabase
+
+        .from(
+            "posts"
+        )
+
+        .select(`
+            id,
+            user_id,
+            content,
+            image_url,
+            created_at
+        `)
+
+        .order(
+            "created_at",
+            {
+                ascending:
+                    false
+            }
+        )
+
+        .limit(
+            100
+        );
+
+
+    if (
+        postError
+    ) {
+
+
+        console.error(
+            postError
+        );
+
+
+        feed.innerHTML =
+            `
+            <div class="feed-message">
+                Lobby couldn't load posts.
+            </div>
+            `;
+
+
+        return;
+
+    }
+
+
+    allPosts =
+        posts || [];
+
+
+    commentsLoadedPosts =
+        new Set();
+
+
+    commentsByPost =
+        {};
+
+
+    if (
+        allPosts.length ===
+        0
+    ) {
+
+
+        profilesById =
+            {};
+
+
+        likesByPost =
+            {};
+
+
+        currentUserLikedPosts =
+            new Set();
+
+
+        renderCurrentFeed();
+
+
+        return;
+
+    }
+
+
+    await Promise.all([
+
+        loadPostProfiles(),
+
+        loadPostLikes(),
+
+        loadCommentCounts()
+
+    ]);
+
+
+    renderCurrentFeed();
+
+}
+
+
+
+async function loadPostProfiles() {
+
+
+    const userIds =
+        [
+            ...new Set(
+                allPosts.map(
+                    post =>
+                        post.user_id
+                )
+            )
+        ];
+
+
+    const {
+
+        data,
+        error
+
+    } =
+
+    await lobbySupabase
+
+        .from(
+            "profiles"
+        )
+
+        .select(`
+            id,
+            username,
+            display_name,
+            avatar_url,
+            lobby_number
+        `)
+
+        .in(
+            "id",
+            userIds
+        );
+
+
+    if (
+        error
+    ) {
+
+        console.error(
+            error
+        );
+
+        return;
+
+    }
+
+
+    profilesById =
+        {};
+
+
+    (data || [])
+    .forEach(
+        profile => {
+
+
+            profilesById[
+                profile.id
+            ] =
+                profile;
+
+        }
+    );
+
+}
+
+
+
+async function loadPostLikes() {
+
+
+    const postIds =
+        allPosts.map(
+            post =>
+                post.id
+        );
+
+
+    const {
+
+        data,
+        error
+
+    } =
+
+    await lobbySupabase
+
+        .from(
+            "post_likes"
+        )
+
+        .select(`
+            post_id,
+            user_id
+        `)
+
+        .in(
+            "post_id",
+            postIds
+        );
+
+
+    if (
+        error
+    ) {
+
+        console.error(
+            error
+        );
+
+        return;
+
+    }
+
+
+    likesByPost =
+        {};
+
+
+    currentUserLikedPosts =
+        new Set();
+
+
+    (data || [])
+    .forEach(
+        like => {
+
+
+            likesByPost[
+                like.post_id
+            ] =
+                (
+                    likesByPost[
+                        like.post_id
+                    ] || 0
+                )
+                +
+                1;
+
+
+            if (
+                like.user_id ===
+                currentUser.id
+            ) {
+
+                currentUserLikedPosts.add(
+                    like.post_id
+                );
+
+            }
+
+        }
+    );
+
+}
+
+
+
+async function loadCommentCounts() {
+
+
+    const postIds =
+        allPosts.map(
+            post =>
+                post.id
+        );
+
+
+    const {
+
+        data,
+        error
+
+    } =
+
+    await lobbySupabase
+
+        .from(
+            "post_comments"
+        )
+
+        .select(`
+            id,
+            post_id
+        `)
+
+        .in(
+            "post_id",
+            postIds
+        );
+
+
+    if (
+        error
+    ) {
+
+        console.error(
+            error
+        );
+
+        return;
+
+    }
+
+
+    commentsByPost =
+        {};
+
+
+    (data || [])
+    .forEach(
+        comment => {
+
+
+            if (
+                !commentsByPost[
+                    comment.post_id
+                ]
+            ) {
+
+                commentsByPost[
+                    comment.post_id
+                ] =
+                    [];
+
+            }
+
+
+            commentsByPost[
+                comment.post_id
+            ]
+            .push({
+                id:
+                    comment.id,
+
+                countOnly:
+                    true
+            });
+
+        }
+    );
+
+}
+
+
+
+function setFeedFilter(
+    filter,
+    button
+) {
+
+
+    currentFeedFilter =
+        filter;
+
+
+    document
+        .querySelectorAll(
+            ".feed-filter-button"
+        )
+        .forEach(
+            element =>
+                element.classList.remove(
+                    "active"
+                )
+        );
+
+
+    button.classList.add(
+        "active"
+    );
+
+
+    renderCurrentFeed();
+
+}
+
+
+
+function getFilteredPosts() {
+
+
+    let posts =
+        [
+            ...allPosts
+        ];
+
+
+    if (
+        currentFeedFilter ===
+        "following"
+    ) {
+
+
+        posts =
+            posts.filter(
+                post =>
+                    followingIds.has(
+                        post.user_id
+                    )
+            );
+
+    }
+
+
+    else if (
+        currentFeedFilter ===
+        "friends"
+    ) {
+
+
+        posts =
+            posts.filter(
+                post =>
+                    friendIds.has(
+                        post.user_id
+                    )
+            );
+
+    }
+
+
+    else if (
+        currentFeedFilter ===
+        "trending"
+    ) {
+
+
+        posts =
+            posts
+            .filter(
+                post => {
+
+
+                    const ageHours =
+                        (
+                            Date.now() -
+                            new Date(
+                                post.created_at
+                            )
+                        )
+                        /
+                        3600000;
+
+
+                    return ageHours <=
+                        168;
+
+                }
+            )
+            .sort(
+                (
+                    a,
+                    b
+                ) =>
+                    calculateTrendingScore(b)
+                    -
+                    calculateTrendingScore(a)
+            );
+
+    }
+
+
+    return posts;
+
+}
+
+
+
+function calculateTrendingScore(
+    post
+) {
+
+
+    const likes =
+        likesByPost[
+            post.id
+        ] || 0;
+
+
+    const comments =
+        (
+            commentsByPost[
+                post.id
+            ] || []
+        ).length;
+
+
+    const ageHours =
+        Math.max(
+            .25,
+            (
+                Date.now() -
+                new Date(
+                    post.created_at
+                )
+            )
+            /
+            3600000
+        );
+
+
+    return (
+        likes * 12
+        +
+        comments * 18
+        +
+        8
+    )
+    /
+    Math.pow(
+        ageHours + 2,
+        .75
+    );
+
+}
+
+
+
+function renderCurrentFeed() {
+
+
+    const feed =
+        document.getElementById(
+            "feed"
+        );
+
+
+    const posts =
+        getFilteredPosts();
+
+
+    feed.innerHTML =
+        "";
+
+
+    if (
+        posts.length ===
+        0
+    ) {
+
+
+        let message =
+            "No posts yet.";
+
+
+        if (
+            currentFeedFilter ===
+            "friends"
+        ) {
+
+            message =
+                "No posts from friends yet.";
+
+        }
+
+
+        else if (
+            currentFeedFilter ===
+            "following"
+        ) {
+
+            message =
+                "You're not seeing any posts from people you follow yet.";
+
+        }
+
+
+        else if (
+            currentFeedFilter ===
+            "trending"
+        ) {
+
+            message =
+                "Nothing is trending yet.";
+
+        }
+
+
+        else {
+
+            message =
+                "No posts yet. Be the first person to post on Lobby ✦";
+
+        }
+
+
+        feed.innerHTML =
+            `
+            <div class="feed-message">
+                ${escapeHTML(message)}
+            </div>
+            `;
+
+
+        return;
+
+    }
+
+
+    posts.forEach(
+        post =>
+            renderPost(
+                post,
+                feed
+            )
+    );
+
+}
+
+
+
+function renderPost(
+    post,
+    feed
+) {
+
+
+    const profile =
+        profilesById[
+            post.user_id
+        ];
+
+
+    if (
+        !profile
+    ) {
+
+        return;
+
+    }
+
+
+    const displayName =
+        profile.display_name ||
+        profile.username;
+
+
+    const number =
+        String(
+            profile.lobby_number
+        )
+        .padStart(
+            6,
+            "0"
+        );
+
+
+    const likeCount =
+        likesByPost[
+            post.id
+        ] || 0;
+
+
+    const commentCount =
+        (
+            commentsByPost[
+                post.id
+            ] || []
+        ).length;
+
+
+    const liked =
+        currentUserLikedPosts.has(
+            post.id
+        );
+
+
+    const commentsOpen =
+        openCommentPosts.has(
+            post.id
+        );
+
+
+    const isOwnPost =
+        post.user_id ===
+        currentUser.id;
+
+
+    const article =
+        document.createElement(
+            "article"
+        );
+
+
+    article.className =
+        "post";
+
+
+    article.id =
+        "post-" +
+        post.id;
+
+
+    const avatarHTML =
+        profile.avatar_url
+        ?
+        `
+        <img
+            src="${escapeHTML(profile.avatar_url)}"
+            alt=""
+        >
+        `
+        :
+        escapeHTML(
+            displayName
+            .charAt(0)
+            .toUpperCase()
+        );
+
+
+    const menuHTML =
+        isOwnPost
+        ?
+        `
+        <div class="post-menu-wrap">
+
+            <button
+                class="post-menu-button"
+                onclick="togglePostMenu(event,${post.id})"
+            >
+                ⋯
+            </button>
+
+            <div
+                class="post-menu"
+                id="postMenu-${post.id}"
+            >
+
+                <button
+                    class="delete-post-button"
+                    onclick="showDeletePostConfirm(event,${post.id})"
+                >
+                    Delete post
+                </button>
+
+                <div
+                    class="delete-post-confirm"
+                    id="deletePostConfirm-${post.id}"
+                >
+                    <div class="delete-post-confirm-text">
+                        Delete this post?
+                    </div>
+
+                    <div class="delete-post-confirm-actions">
+
+                        <button
+                            type="button"
+                            class="delete-post-cancel"
+                            onclick="hideDeletePostConfirm(event,${post.id})"
+                        >
+                            Cancel
+                        </button>
+
+                        <button
+                            type="button"
+                            class="delete-post-confirm-button"
+                            onclick="deletePost(event,${post.id})"
+                        >
+                            Delete
+                        </button>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+        `
+        :
+        "";
+
+
+    article.innerHTML =
+        `
+        <div class="post-header">
+
+            <div class="avatar">
+                ${avatarHTML}
+            </div>
+
+            <a
+                class="post-user post-user-link"
+                href="profile.html?user=${encodeURIComponent(profile.username)}"
+            >
+
+                <strong>
+                    ${escapeHTML(displayName)}
+                </strong>
+
+                <div class="username">
+
+                    @${escapeHTML(profile.username)}
+                    ·
+                    ${formatPostTime(post.created_at)}
+
+                </div>
+
+                <span class="user-tag">
+                    User #${number}
+                </span>
+
+            </a>
+
+            ${menuHTML}
+
+        </div>
+
+
+        ${
+            post.content
+            ?
+            `<div class="post-content">${escapeHTML(post.content)}</div>`
+            :
+            ""
+        }
+
+        ${
+            post.image_url
+            ?
+            `
+            <div class="post-media">
+                <img
+                    src="${escapeHTML(post.image_url)}"
+                    alt="Image posted by ${escapeHTML(displayName)}"
+                    loading="lazy"
+                    onclick="openImageLightbox(this.src, this.alt)"
+                >
+            </div>
+            `
+            :
+            ""
+        }
+
+        <div class="post-actions">
+
+
+            <button
+                class="action like-action ${liked ? "liked" : ""}"
+                onclick="togglePostLike(${post.id})"
+            >
+
+                <svg
+                    class="action-icon"
+                    viewBox="0 0 24 24"
+                >
+                    <path
+                        d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z"
+                    />
+                </svg>
+
+                <span>
+                    ${likeCount}
+                </span>
+
+            </button>
+
+
+            <button
+                class="action comment-action ${commentsOpen ? "open" : ""}"
+                onclick="toggleComments(${post.id})"
+            >
+
+                <svg
+                    class="action-icon"
+                    viewBox="0 0 24 24"
+                >
+                    <path
+                        d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z"
+                    />
+                </svg>
+
+                <span>
+                    ${commentCount}
+                </span>
+
+            </button>
+
+
+            <button
+                class="action repost-action"
+            >
+
+                <svg
+                    class="action-icon"
+                    viewBox="0 0 24 24"
+                >
+                    <path d="m17 1 4 4-4 4" />
+                    <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+                    <path d="m7 23-4-4 4-4" />
+                    <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+                </svg>
+
+                <span>
+                    0
+                </span>
+
+            </button>
+
+
+            <button
+                class="action share-action"
+                onclick="sharePost(${post.id})"
+            >
+
+                <svg
+                    class="action-icon"
+                    viewBox="0 0 24 24"
+                >
+                    <path d="M12 3v12" />
+                    <path d="m7 8 5-5 5 5" />
+                    <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+                </svg>
+
+            </button>
+
+
+        </div>
+
+
+        <div
+            class="comments-section ${commentsOpen ? "open" : ""}"
+            id="comments-${post.id}"
+        >
+
+            <div
+                class="comment-list"
+                id="commentList-${post.id}"
+            >
+            </div>
+
+            ${buildCommentComposerHTML(post.id)}
+
+        </div>
+        `;
+
+
+    feed.appendChild(
+        article
+    );
+
+
+    if (
+        commentsOpen
+    ) {
+
+        renderCommentsForPost(
+            post.id
+        );
+
+    }
+
+}
+
+
+
+function buildCommentComposerHTML(
+    postId
+) {
+
+
+    const displayName =
+        currentProfile.display_name ||
+        currentProfile.username;
+
+
+    const avatarHTML =
+        currentProfile.avatar_url
+        ?
+        `
+        <img
+            src="${escapeHTML(currentProfile.avatar_url)}"
+            alt=""
+        >
+        `
+        :
+        escapeHTML(
+            displayName
+            .charAt(0)
+            .toUpperCase()
+        );
+
+
+    return `
+        <div class="comment-composer">
+
+            <div class="comment-composer-avatar">
+                ${avatarHTML}
+            </div>
+
+            <div class="comment-input-wrap">
+
+                <input
+                    id="commentInput-${postId}"
+                    class="comment-input"
+                    data-post-id="${postId}"
+                    maxlength="500"
+                    placeholder="Write a comment..."
+                >
+
+                <button
+                    id="commentSubmit-${postId}"
+                    class="comment-submit"
+                    data-comment-submit
+                    data-post-id="${postId}"
+                    type="button"
+                >
+                    Post
+                </button>
+
+            </div>
+
+        </div>
+    `;
+
+}
+
+
+
+document.addEventListener(
+    "click",
+    event => {
+
+
+        const button =
+            event.target.closest(
+                "[data-comment-submit]"
+            );
+
+
+        if (
+            !button
+        ) {
+
+            return;
+
+        }
+
+
+        event.preventDefault();
+
+
+        const postId =
+            Number(
+                button.dataset.postId
+            );
+
+
+        if (
+            Number.isFinite(
+                postId
+            )
+        ) {
+
+            createComment(
+                postId
+            );
+
+        }
+
+    }
+);
+
+
+
+document.addEventListener(
+    "keydown",
+    event => {
+
+
+        if (
+            !event.target.classList.contains(
+                "comment-input"
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        if (
+            event.key !==
+            "Enter"
+        ) {
+
+            return;
+
+        }
+
+
+        event.preventDefault();
+
+
+        const postId =
+            Number(
+                event.target.dataset.postId
+            );
+
+
+        if (
+            Number.isFinite(
+                postId
+            )
+        ) {
+
+            createComment(
+                postId
+            );
+
+        }
+
+    }
+);
+
+
+
+async function toggleComments(
+    postId
+) {
+
+
+    if (
+        openCommentPosts.has(
+            postId
+        )
+    ) {
+
+
+        openCommentPosts.delete(
+            postId
+        );
+
+
+        renderCurrentFeed();
+
+
+        return;
+
+    }
+
+
+    openCommentPosts.add(
+        postId
+    );
+
+
+    renderCurrentFeed();
+
+
+    if (
+        !commentsLoadedPosts.has(
+            postId
+        )
+    ) {
+
+        await loadCommentsForPost(
+            postId
+        );
+
+    }
+
+
+    renderCommentsForPost(
+        postId
+    );
+
+}
+
+
+
+async function loadCommentsForPost(
+    postId
+) {
+
+
+    const {
+
+        data:
+            comments,
+
+        error:
+            commentError
+
+    } =
+
+    await lobbySupabase
+
+        .from(
+            "post_comments"
+        )
+
+        .select(`
+            id,
+            post_id,
+            user_id,
+            content,
+            created_at
+        `)
+
+        .eq(
+            "post_id",
+            postId
+        )
+
+        .order(
+            "created_at",
+            {
+                ascending:
+                    true
+            }
+        );
+
+
+    if (
+        commentError
+    ) {
+
+        console.error(
+            commentError
+        );
+
+        return;
+
+    }
+
+
+    const commentUserIds =
+        [
+            ...new Set(
+                (comments || [])
+                .map(
+                    comment =>
+                        comment.user_id
+                )
+            )
+        ];
+
+
+    const missingIds =
+        commentUserIds.filter(
+            id =>
+                !profilesById[id]
+        );
+
+
+    if (
+        missingIds.length >
+        0
+    ) {
+
+
+        const {
+
+            data:
+                extraProfiles,
+
+            error:
+                extraProfileError
+
+        } =
+
+        await lobbySupabase
+
+            .from(
+                "profiles"
+            )
+
+            .select(`
+                id,
+                username,
+                display_name,
+                avatar_url,
+                lobby_number
+            `)
+
+            .in(
+                "id",
+                missingIds
+            );
+
+
+        if (
+            !extraProfileError
+        ) {
+
+
+            (extraProfiles || [])
+            .forEach(
+                profile => {
+
+
+                    profilesById[
+                        profile.id
+                    ] =
+                        profile;
+
+                }
+            );
+
+        }
+
+    }
+
+
+    commentsByPost[
+        postId
+    ] =
+        comments || [];
+
+
+    commentsLoadedPosts.add(
+        postId
+    );
+
+}
+
+
+
+function renderCommentsForPost(
+    postId
+) {
+
+
+    const list =
+        document.getElementById(
+            "commentList-" +
+            postId
+        );
+
+
+    if (
+        !list
+    ) {
+
+        return;
+
+    }
+
+
+    if (
+        !commentsLoadedPosts.has(
+            postId
+        )
+    ) {
+
+
+        list.innerHTML =
+            `
+            <div class="comment-empty">
+                Loading comments...
+            </div>
+            `;
+
+
+        return;
+
+    }
+
+
+    const comments =
+        commentsByPost[
+            postId
+        ] || [];
+
+
+    list.innerHTML =
+        "";
+
+
+    if (
+        comments.length ===
+        0
+    ) {
+
+
+        list.innerHTML =
+            `
+            <div class="comment-empty">
+                No comments yet.
+            </div>
+            `;
+
+
+        return;
+
+    }
+
+
+    comments.forEach(
+        comment => {
+
+
+            const profile =
+                profilesById[
+                    comment.user_id
+                ];
+
+
+            if (
+                !profile
+            ) {
+
+                return;
+
+            }
+
+
+            const displayName =
+                profile.display_name ||
+                profile.username;
+
+
+            const avatarHTML =
+                profile.avatar_url
+                ?
+                `
+                <img
+                    src="${escapeHTML(profile.avatar_url)}"
+                    alt=""
+                >
+                `
+                :
+                escapeHTML(
+                    displayName
+                    .charAt(0)
+                    .toUpperCase()
+                );
+
+
+            const canDelete =
+                comment.user_id ===
+                currentUser.id;
+
+
+            const item =
+                document.createElement(
+                    "div"
+                );
+
+
+            item.className =
+                "comment-item";
+
+
+            item.innerHTML =
+                `
+                <div class="comment-body">
+
+                    <a
+                        href="profile.html?user=${encodeURIComponent(profile.username)}"
+                        class="comment-avatar"
+                    >
+                        ${avatarHTML}
+                    </a>
+
+                    <div class="comment-top">
+
+                        <a
+                            href="profile.html?user=${encodeURIComponent(profile.username)}"
+                            class="comment-name"
+                        >
+                            ${escapeHTML(displayName)}
+                        </a>
+
+                        <span class="comment-time">
+                            ${formatPostTime(comment.created_at)}
+                        </span>
+
+                        ${
+                            canDelete
+                            ?
+                            `
+                            <button
+                                class="comment-delete"
+                                onclick="deleteComment(${comment.id},${postId})"
+                            >
+                                Delete
+                            </button>
+                            `
+                            :
+                            ""
+                        }
+
+                    </div>
+
+                    <div class="comment-text">${escapeHTML(comment.content)}</div>
+
+                </div>
+                `;
+
+
+            list.appendChild(
+                item
+            );
+
+        }
+    );
+
+}
+
+
+
+async function createComment(
+    postId
+) {
+
+
+    const input =
+        document.getElementById(
+            "commentInput-" +
+            postId
+        );
+
+
+    const button =
+        document.getElementById(
+            "commentSubmit-" +
+            postId
+        );
+
+
+    if (
+        !input ||
+        !button
+    ) {
+
+        return;
+
+    }
+
+
+    const text =
+        input
+        .value
+        .trim();
+
+
+    if (
+        !text
+    ) {
+
+        return;
+
+    }
+
+
+    button.disabled =
+        true;
+
+
+    button.innerText =
+        "...";
+
+
+    const {
+
+        error
+
+    } =
+
+    await lobbySupabase
+
+        .rpc(
+            "create_post_comment",
+            {
+
+                target_post_id:
+                    postId,
+
+                new_content:
+                    text
+
+            }
+        );
+
+
+    if (
+        error
+    ) {
+
+
+        console.error(
+            error
+        );
+
+
+        alert(
+            error.message ||
+            "Lobby couldn't post your comment."
+        );
+
+
+        button.disabled =
+            false;
+
+
+        button.innerText =
+            "Post";
+
+
+        return;
+
+    }
+
+
+    input.value =
+        "";
+
+
+    await loadCommentsForPost(
+        postId
+    );
+
+
+    renderCurrentFeed();
+
+}
+
+
+
+async function deleteComment(
+    commentId,
+    postId
+) {
+
+
+    const confirmed =
+        confirm(
+            "Delete this comment?"
+        );
+
+
+    if (
+        !confirmed
+    ) {
+
+        return;
+
+    }
+
+
+    const {
+
+        error
+
+    } =
+
+    await lobbySupabase
+
+        .rpc(
+            "delete_my_comment",
+            {
+                target_comment_id:
+                    commentId
+            }
+        );
+
+
+    if (
+        error
+    ) {
+
+
+        console.error(
+            error
+        );
+
+
+        alert(
+            error.message ||
+            "Lobby couldn't delete that comment."
+        );
+
+
+        return;
+
+    }
+
+
+    await loadCommentsForPost(
+        postId
+    );
+
+
+    renderCurrentFeed();
+
+}
+
+
+
+async function togglePostLike(
+    postId
+) {
+
+
+    const {
+
+        data:
+            isNowLiked,
+
+        error
+
+    } =
+
+    await lobbySupabase
+
+        .rpc(
+            "toggle_post_like",
+            {
+                target_post_id:
+                    postId
+            }
+        );
+
+
+    if (
+        error
+    ) {
+
+
+        console.error(
+            error
+        );
+
+
+        alert(
+            error.message ||
+            "Lobby couldn't update that like."
+        );
+
+
+        return;
+
+    }
+
+
+    if (
+        isNowLiked
+    ) {
+
+
+        currentUserLikedPosts.add(
+            postId
+        );
+
+
+        likesByPost[
+            postId
+        ] =
+            (
+                likesByPost[
+                    postId
+                ] || 0
+            )
+            +
+            1;
+
+
+    }
+
+    else {
+
+
+        currentUserLikedPosts.delete(
+            postId
+        );
+
+
+        likesByPost[
+            postId
+        ] =
+            Math.max(
+                0,
+                (
+                    likesByPost[
+                        postId
+                    ] || 0
+                )
+                -
+                1
+            );
+
+    }
+
+
+    renderCurrentFeed();
+
+}
+
+
+
+function togglePostMenu(
+    event,
+    postId
+) {
+
+
+    event.stopPropagation();
+
+
+    const menu =
+        document.getElementById(
+            "postMenu-" +
+            postId
+        );
+
+
+    document
+        .querySelectorAll(
+            ".post-menu"
+        )
+        .forEach(
+            otherMenu => {
+
+
+                if (
+                    otherMenu !==
+                    menu
+                ) {
+
+                    otherMenu
+                        .classList
+                        .remove(
+                            "open"
+                        );
+
+                }
+
+            }
+        );
+
+
+    menu
+        .classList
+        .toggle(
+            "open"
+        );
+
+}
+
+
+
+
+function showDeletePostConfirm(
+    event,
+    postId
+) {
+
+    event.stopPropagation();
+
+
+    const confirmation =
+        document.getElementById(
+            "deletePostConfirm-" +
+            postId
+        );
+
+
+    if (!confirmation) {
+        return;
+    }
+
+
+    confirmation.classList.add(
+        "visible"
+    );
+
+}
+
+
+function hideDeletePostConfirm(
+    event,
+    postId
+) {
+
+    event.stopPropagation();
+
+
+    const confirmation =
+        document.getElementById(
+            "deletePostConfirm-" +
+            postId
+        );
+
+
+    if (!confirmation) {
+        return;
+    }
+
+
+    confirmation.classList.remove(
+        "visible"
+    );
+
+}
+
+
+
+async function deletePost(
+    event,
+    postId
+) {
+
+
+    event.stopPropagation();
+
+
+    const {
+
+        error
+
+    } =
+
+    await lobbySupabase
+
+        .rpc(
+            "delete_my_post",
+            {
+                target_post_id:
+                    postId
+            }
+        );
+
+
+    if (
+        error
+    ) {
+
+
+        console.error(
+            error
+        );
+
+
+        alert(
+            error.message ||
+            "Lobby couldn't delete that post."
+        );
+
+
+        return;
+
+    }
+
+
+    allPosts =
+        allPosts.filter(
+            post =>
+                post.id !==
+                postId
+        );
+
+
+    delete likesByPost[
+        postId
+    ];
+
+
+    delete commentsByPost[
+        postId
+    ];
+
+
+    currentUserLikedPosts.delete(
+        postId
+    );
+
+
+    openCommentPosts.delete(
+        postId
+    );
+
+
+    commentsLoadedPosts.delete(
+        postId
+    );
+
+
+    renderCurrentFeed();
+
+}
+
+
+
+document.addEventListener(
+    "click",
+    event => {
+
+
+        if (
+            !event.target.closest(
+                ".post-menu-wrap"
+            )
+        ) {
+
+
+            document
+                .querySelectorAll(
+                    ".post-menu"
+                )
+                .forEach(
+                    menu =>
+                        menu.classList.remove(
+                            "open"
+                        )
+                );
+
+        }
+
+    }
+);
+
+
+
+function formatPostTime(
+    dateString
+) {
+
+
+    const created =
+        new Date(
+            dateString
+        );
+
+
+    const seconds =
+        Math.max(
+            0,
+            Math.floor(
+                (
+                    new Date() -
+                    created
+                )
+                /
+                1000
+            )
+        );
+
+
+    if (
+        seconds <
+        60
+    ) {
+
+        return "now";
+
+    }
+
+
+    const minutes =
+        Math.floor(
+            seconds /
+            60
+        );
+
+
+    if (
+        minutes <
+        60
+    ) {
+
+        return minutes +
+            "m";
+
+    }
+
+
+    const hours =
+        Math.floor(
+            minutes /
+            60
+        );
+
+
+    if (
+        hours <
+        24
+    ) {
+
+        return hours +
+            "h";
+
+    }
+
+
+    const days =
+        Math.floor(
+            hours /
+            24
+        );
+
+
+    if (
+        days <
+        7
+    ) {
+
+        return days +
+            "d";
+
+    }
+
+
+    return created
+        .toLocaleDateString(
+            "en-GB",
+            {
+                day:
+                    "numeric",
+
+                month:
+                    "short"
+            }
+        );
+
+}
+
+
+
+async function sharePost(
+    postId
+) {
+
+
+    const url =
+        window.location.origin +
+        window.location.pathname +
+        "#post-" +
+        postId;
+
+
+    try {
+
+
+        await navigator
+            .clipboard
+            .writeText(
+                url
+            );
+
+
+        alert(
+            "Post link copied."
+        );
+
+
+    }
+
+    catch {
+
+
+        alert(
+            url
+        );
+
+    }
+
+}
+
+
+
+function openImageLightbox(
+    src,
+    alt
+) {
+
+    const lightbox =
+        document.getElementById(
+            "imageLightbox"
+        );
+
+    const image =
+        document.getElementById(
+            "imageLightboxImage"
+        );
+
+    image.src = src;
+    image.alt = alt || "Post image";
+
+    lightbox.classList.add(
+        "open"
+    );
+
+    document.body.classList.add(
+        "lightbox-open"
+    );
+}
+
+
+function closeImageLightbox(
+    event
+) {
+
+    const lightbox =
+        document.getElementById(
+            "imageLightbox"
+        );
+
+    if (
+        event &&
+        event.target !== lightbox
+    ) {
+        return;
+    }
+
+    lightbox.classList.remove(
+        "open"
+    );
+
+    document.body.classList.remove(
+        "lightbox-open"
+    );
+}
+
+
+document.addEventListener(
+    "keydown",
+    event => {
+
+        if (
+            event.key === "Escape" &&
+            document
+                .getElementById(
+                    "imageLightbox"
+                )
+                .classList
+                .contains(
+                    "open"
+                )
+        ) {
+            closeImageLightbox();
+        }
+    }
+);
+
+
+async function logoutLobby() {
+
+
+    const {
+
+        error
+
+    } =
+
+    await lobbySupabase
+        .auth
+        .signOut();
+
+
+    if (
+        error
+    ) {
+
+
+        alert(
+            "Lobby couldn't log you out. Please try again."
+        );
+
+
+        return;
+
+    }
+
+
+    window.location.replace(
+        "index.html"
+    );
+
+}
+
+
+
+/* =========================
+   SEARCH
+========================= */
+
+let homeSearchTimer =
+    null;
+
+
+let homeSearchVersion =
+    0;
+
+
+let homeSearchResults =
+    [];
+
+
+let homeSearchActiveIndex =
+    -1;
+
+
+
+function handleHomeLiveSearch() {
+
+
+    const input =
+        document.getElementById(
+            "homeSearchInput"
+        );
+
+
+    const clearButton =
+        document.getElementById(
+            "homeSearchClear"
+        );
+
+
+    const query =
+        input.value.trim();
+
+
+    clearTimeout(
+        homeSearchTimer
+    );
+
+
+    homeSearchActiveIndex =
+        -1;
+
+
+    if (
+        query.length >
+        0
+    ) {
+
+
+        clearButton
+            .classList
+            .add(
+                "visible"
+            );
+
+    }
+
+    else {
+
+
+        clearButton
+            .classList
+            .remove(
+                "visible"
+            );
+
+
+        resetHomeSearchPanel();
+
+
+        return;
+
+    }
+
+
+    homeSearchTimer =
+        setTimeout(
+            () =>
+                searchLobbyUsers(
+                    query
+                ),
+            250
+        );
+
+}
+
+
+
+async function searchLobbyUsers(
+    rawQuery
+) {
+
+    const dropdown =
+        document.getElementById(
+            "homeSearchDropdown"
+        );
+
+    const version =
+        ++homeSearchVersion;
+
+    const query =
+        rawQuery
+            .replace(/[(),]/g, "")
+            .trim();
+
+    if (!query) {
+        return;
+    }
+
+    dropdown.classList.add(
+        "visible"
+    );
+
+    dropdown.innerHTML =
+        `<div class="search-message">
+            Searching...
+        </div>`;
+
+    const cleanedNumber =
+        query
+            .replace(/^user\s*#/i, "")
+            .replace(/^#/, "")
+            .trim();
+
+    const isLobbyNumber =
+        /^\d+$/.test(
+            cleanedNumber
+        );
+
+    const isUUID =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+            .test(query);
+
+    const searches = [
+
+        lobbySupabase
+            .from("profiles")
+            .select(`
+                id,
+                username,
+                display_name,
+                lobby_number,
+                avatar_url
+            `)
+            .or(
+                `username.ilike.%${query}%,display_name.ilike.%${query}%`
+            )
+            .order(
+                "lobby_number",
+                {
+                    ascending: true
+                }
+            )
+            .limit(8)
+
+    ];
+
+    if (isLobbyNumber) {
+
+        searches.push(
+
+            lobbySupabase
+                .from("profiles")
+                .select(`
+                    id,
+                    username,
+                    display_name,
+                    lobby_number,
+                    avatar_url
+                `)
+                .eq(
+                    "lobby_number",
+                    Number(cleanedNumber)
+                )
+                .limit(8)
+
+        );
+    }
+
+    if (isUUID) {
+
+        searches.push(
+
+            lobbySupabase
+                .from("profiles")
+                .select(`
+                    id,
+                    username,
+                    display_name,
+                    lobby_number,
+                    avatar_url
+                `)
+                .eq(
+                    "id",
+                    query
+                )
+                .limit(1)
+
+        );
+    }
+
+    const results =
+        await Promise.all(
+            searches
+        );
+
+    if (
+        version !==
+        homeSearchVersion
+    ) {
+        return;
+    }
+
+    const failed =
+        results.find(
+            result => result.error
+        );
+
+    if (failed) {
+
+        console.error(
+            failed.error
+        );
+
+        dropdown.innerHTML =
+            `<div class="search-message">
+                Lobby couldn't complete that search.
+            </div>`;
+
+        return;
+    }
+
+    const merged =
+        [];
+
+    const seen =
+        new Set();
+
+    results.forEach(
+        result => {
+
+            (result.data || [])
+                .forEach(
+                    user => {
+
+                        if (
+                            !user ||
+                            seen.has(user.id)
+                        ) {
+                            return;
+                        }
+
+                        seen.add(
+                            user.id
+                        );
+
+                        merged.push(
+                            user
+                        );
+                    }
+                );
+        }
+    );
+
+    if (isLobbyNumber) {
+
+        const wanted =
+            Number(cleanedNumber);
+
+        merged.sort(
+            (a, b) => {
+
+                const aExact =
+                    Number(a.lobby_number) === wanted
+                    ? 0
+                    : 1;
+
+                const bExact =
+                    Number(b.lobby_number) === wanted
+                    ? 0
+                    : 1;
+
+                if (
+                    aExact !==
+                    bExact
+                ) {
+                    return aExact - bExact;
+                }
+
+                return (
+                    Number(a.lobby_number || 0) -
+                    Number(b.lobby_number || 0)
+                );
+            }
+        );
+    }
+
+    renderHomeSearchResults(
+        merged.slice(0, 8)
+    );
+}
+
+
+
+function renderHomeSearchResults(
+    users
+) {
+
+
+    const dropdown =
+        document.getElementById(
+            "homeSearchDropdown"
+        );
+
+
+    dropdown.innerHTML =
+        "";
+
+
+    homeSearchResults =
+        [];
+
+
+    homeSearchActiveIndex =
+        -1;
+
+
+    if (
+        users.length ===
+        0
+    ) {
+
+
+        dropdown.innerHTML =
+            `
+            <div class="search-message">
+                No Lobby users found.
+            </div>
+            `;
+
+
+        dropdown.classList.add(
+            "visible"
+        );
+
+
+        return;
+
+    }
+
+
+    users.forEach(
+        user => {
+
+
+            const displayName =
+                user.display_name ||
+                user.username;
+
+
+            const number =
+                String(
+                    user.lobby_number
+                )
+                .padStart(
+                    6,
+                    "0"
+                );
+
+
+            const result =
+                document.createElement(
+                    "a"
+                );
+
+
+            result.className =
+                "search-user";
+
+
+            result.href =
+                "profile.html?user=" +
+                encodeURIComponent(
+                    user.username
+                );
+
+
+            const avatarHTML =
+                user.avatar_url
+                ?
+                `
+                <img
+                    src="${escapeHTML(user.avatar_url)}"
+                    alt=""
+                >
+                `
+                :
+                escapeHTML(
+                    displayName
+                    .charAt(0)
+                    .toUpperCase()
+                );
+
+
+            result.innerHTML =
+                `
+                <div class="search-avatar">
+                    ${avatarHTML}
+                </div>
+
+                <div class="search-user-info">
+
+                    <div class="search-display-name">
+                        ${escapeHTML(displayName)}
+                    </div>
+
+                    <div class="search-username">
+                        @${escapeHTML(user.username)}
+                    </div>
+
+                    <div class="search-user-number">
+                        User #${number}
+                    </div>
+
+                </div>
+
+                <button
+                    class="search-dm-button"
+                    type="button"
+                    onclick="event.preventDefault();event.stopPropagation();openDirectMessage('${user.id}')"
+                >
+                    Message
+                </button>
+                `;
+
+
+            dropdown.appendChild(
+                result
+            );
+
+
+            homeSearchResults.push(
+                result
+            );
+
+        }
+    );
+
+
+    dropdown.classList.add(
+        "visible"
+    );
+
+}
+
+
+
+function handleHomeSearchKeyboard(
+    event
+) {
+
+
+    if (
+        event.key ===
+        "Escape"
+    ) {
+
+        homeSearchActiveIndex =
+            -1;
+
+        updateHomeSearchActiveResult();
+
+        return;
+
+    }
+
+
+    if (
+        homeSearchResults.length ===
+        0
+    ) {
+
+        return;
+
+    }
+
+
+    if (
+        event.key ===
+        "ArrowDown"
+    ) {
+
+
+        event.preventDefault();
+
+
+        homeSearchActiveIndex++;
+
+
+        if (
+            homeSearchActiveIndex >=
+            homeSearchResults.length
+        ) {
+
+            homeSearchActiveIndex =
+                0;
+
+        }
+
+
+        updateHomeSearchActiveResult();
+
+    }
+
+
+    else if (
+        event.key ===
+        "ArrowUp"
+    ) {
+
+
+        event.preventDefault();
+
+
+        homeSearchActiveIndex--;
+
+
+        if (
+            homeSearchActiveIndex <
+            0
+        ) {
+
+            homeSearchActiveIndex =
+                homeSearchResults.length -
+                1;
+
+        }
+
+
+        updateHomeSearchActiveResult();
+
+    }
+
+
+    else if (
+        event.key ===
+        "Enter"
+    ) {
+
+
+        if (
+            homeSearchActiveIndex >=
+            0
+        ) {
+
+
+            event.preventDefault();
+
+
+            homeSearchResults[
+                homeSearchActiveIndex
+            ]
+            .click();
+
+        }
+
+    }
+
+}
+
+
+
+function updateHomeSearchActiveResult() {
+
+
+    homeSearchResults.forEach(
+        (
+            result,
+            index
+        ) => {
+
+
+            result.classList.toggle(
+                "active",
+                index ===
+                homeSearchActiveIndex
+            );
+
+        }
+    );
+
+}
+
+
+
+function clearHomeSearch() {
+
+
+    const input =
+        document.getElementById(
+            "homeSearchInput"
+        );
+
+
+    input.value =
+        "";
+
+
+    document
+        .getElementById(
+            "homeSearchClear"
+        )
+        .classList
+        .remove(
+            "visible"
+        );
+
+
+    resetHomeSearchPanel();
+
+
+    input.focus();
+
+}
+
+
+
+function resetHomeSearchPanel() {
+
+    const dropdown =
+        document.getElementById(
+            "homeSearchDropdown"
+        );
+
+
+    dropdown.classList.add(
+        "visible"
+    );
+
+
+    dropdown.innerHTML =
+        `
+        <div class="search-message">
+            Start typing to search Lobby.
+        </div>
+        `;
+
+
+    homeSearchResults =
+        [];
+
+
+    homeSearchActiveIndex =
+        -1;
+
+}
+
+
+function closeHomeSearchDropdown() {
+
+    /*
+        Search is intentionally permanent on the Home sidebar now.
+        Keep this alias so older code cannot accidentally collapse it.
+    */
+    resetHomeSearchPanel();
+
+}
+
+
+
+document
+    .getElementById(
+        "homeSearchInput"
+    )
+    .addEventListener(
+        "focus",
+        () => {
+
+
+            const query =
+                document
+                .getElementById(
+                    "homeSearchInput"
+                )
+                .value
+                .trim();
+
+
+            if (
+                query.length >
+                0
+            ) {
+
+
+                handleHomeLiveSearch();
+
+            }
+
+        }
+    );
+
+
+
+
+
+async function loadDirectMessages() {
+    if (!currentUser) return;
+
+    const { data: memberships, error } = await lobbySupabase
+        .from("dm_participants")
+        .select("conversation_id,last_read_at")
+        .eq("user_id", currentUser.id);
+
+    if (error) {
+        console.error("Lobby couldn't load DMs:", error);
+        return;
+    }
+
+    const conversationIds = (memberships || []).map(row => row.conversation_id);
+    if (!conversationIds.length) {
+        renderDirectMessageList([]);
+        return;
+    }
+
+    const [{ data: participants }, { data: messages }] = await Promise.all([
+        lobbySupabase
+            .from("dm_participants")
+            .select("conversation_id,user_id")
+            .in("conversation_id", conversationIds),
+        lobbySupabase
+            .from("dm_messages")
+            .select("id,conversation_id,sender_id,content,created_at")
+            .in("conversation_id", conversationIds)
+            .order("created_at", { ascending: false })
+    ]);
+
+    const otherIds = [...new Set((participants || [])
+        .filter(row => row.user_id !== currentUser.id)
+        .map(row => row.user_id))];
+
+    let profiles = [];
+    if (otherIds.length) {
+        const result = await lobbySupabase
+            .from("profiles")
+            .select("id,username,display_name,avatar_url,lobby_number")
+            .in("id", otherIds);
+        profiles = result.data || [];
+    }
+
+    const profileMap = Object.fromEntries(profiles.map(p => [p.id, p]));
+    const membershipMap = Object.fromEntries((memberships || []).map(m => [m.conversation_id, m]));
+    const latestMap = {};
+
+    (messages || []).forEach(message => {
+        if (!latestMap[message.conversation_id]) latestMap[message.conversation_id] = message;
+    });
+
+    dmConversations = conversationIds.map(id => {
+        const otherPart = (participants || []).find(p => p.conversation_id === id && p.user_id !== currentUser.id);
+        const latest = latestMap[id] || null;
+        const lastRead = membershipMap[id]?.last_read_at;
+        return {
+            id,
+            other: otherPart ? profileMap[otherPart.user_id] : null,
+            latest,
+            unread: !!(latest && latest.sender_id !== currentUser.id &&
+                (!lastRead || new Date(latest.created_at) > new Date(lastRead)))
+        };
+    }).filter(c => c.other).sort((a,b) =>
+        new Date(b.latest?.created_at || 0) - new Date(a.latest?.created_at || 0)
+    );
+
+    renderDirectMessageList(dmConversations);
+}
+
+function renderDirectMessageList(conversations) {
+    const box = document.getElementById("dmList");
+    if (!box) return;
+
+    if (!conversations.length) {
+        box.innerHTML = `<div class="dm-empty"><strong>No conversations yet</strong>Search for someone above and press Message to start a DM.</div>`;
+        return;
+    }
+
+    box.innerHTML = "";
+    conversations.forEach(conversation => {
+        const user = conversation.other;
+        const name = user.display_name || user.username;
+        const avatar = user.avatar_url
+            ? `<img src="${escapeHTML(user.avatar_url)}" alt="">`
+            : escapeHTML(name.charAt(0).toUpperCase());
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className =
+            "dm-conversation-row" +
+            (
+                dmCurrentConversationId === conversation.id
+                ? " active"
+                : ""
+            );
+
+        button.dataset.conversationId =
+            conversation.id;
+
+        button.onclick = () => {
+
+            if (
+                dmCurrentConversationId ===
+                conversation.id
+            ) {
+                closeDirectMessage();
+                return;
+            }
+
+            openDirectMessage(
+                user.id,
+                conversation.id
+            );
+        };
+
+        button.innerHTML = `
+            <div class="dm-conversation-avatar">${avatar}</div>
+            <div class="dm-conversation-copy">
+                <strong>
+                    <span class="dm-conversation-display-name">
+                        ${escapeHTML(name)}
+                    </span>
+                    <span class="dm-conversation-username">
+                        @${escapeHTML(user.username || "")}
+                    </span>
+                </strong>
+                <span>${escapeHTML(conversation.latest?.content || "Start the conversation")}</span>
+            </div>
+
+            <button
+                type="button"
+                class="dm-view-profile"
+                onclick="event.stopPropagation(); openDMUserProfile('${escapeHTML(user.username || "")}')"
+            >
+                View profile
+            </button>
+
+            ${conversation.unread ? '<span class="dm-unread-dot"></span>' : ''}
+        `;
+        box.appendChild(button);
+    });
+}
+
+
+
+async function openDirectMessageFromURL() {
+
+    const params =
+        new URLSearchParams(
+            window.location.search
+        );
+
+
+    const targetUserId =
+        params.get(
+            "dm_user"
+        );
+
+
+    if (!targetUserId) {
+        return;
+    }
+
+
+    await openDirectMessage(
+        targetUserId
+    );
+
+
+    /*
+        Clean the URL after opening the conversation,
+        so refreshing Home does not force it open again.
+    */
+    const cleanURL =
+        window.location.pathname +
+        window.location.hash;
+
+
+    window.history.replaceState(
+        {},
+        "",
+        cleanURL
+    );
+
+}
+
+
+function openDMUserProfile(
+    username
+) {
+
+    if (!username) {
+        return;
+    }
+
+
+    window.location.href =
+        "profile.html?user=" +
+        encodeURIComponent(
+            username
+        );
+
+}
+
+
+async function openDirectMessage(targetUserId, knownConversationId = null) {
+    if (!currentUser || targetUserId === currentUser.id) return;
+
+    let conversationId = knownConversationId;
+
+    if (!conversationId) {
+        const { data, error } = await lobbySupabase.rpc("get_or_create_dm", {
+            target_user_id: targetUserId
+        });
+        if (error) {
+            console.error("Lobby couldn't open DM:", error);
+            alert("Lobby couldn't open this conversation.");
+            return;
+        }
+        conversationId = data;
+    }
+
+    const { data: user, error: userError } = await lobbySupabase
+        .from("profiles")
+        .select("id,username,display_name,avatar_url,lobby_number")
+        .eq("id", targetUserId)
+        .single();
+
+    if (userError || !user) return;
+
+    dmCurrentConversationId = conversationId;
+    dmCurrentOtherUser = user;
+
+    document.getElementById("dmChat").classList.add("visible");
+
+    renderDirectMessageList(
+        dmConversations
+    );
+
+    await loadDirectMessageMessages();
+    await lobbySupabase.rpc("mark_dm_read", { target_conversation_id: conversationId });
+    await loadDirectMessages();
+    subscribeToDirectMessageRealtime();
+
+    document.getElementById("dmMessageInput")?.focus();
+}
+
+async function loadDirectMessageMessages() {
+    if (!dmCurrentConversationId) return;
+
+    const { data, error } = await lobbySupabase
+        .from("dm_messages")
+        .select("id,conversation_id,sender_id,content,created_at")
+        .eq("conversation_id", dmCurrentConversationId)
+        .order("created_at", { ascending: true })
+        .limit(200);
+
+    if (error) {
+        console.error("Lobby couldn't load messages:", error);
+        return;
+    }
+
+    const box = document.getElementById("dmMessages");
+    box.innerHTML = "";
+
+    if (!(data || []).length) {
+        box.innerHTML = `<div class="dm-empty">No messages yet. Say hello 👋</div>`;
+        return;
+    }
+
+    let lastRenderedDate = "";
+
+    data.forEach(message => {
+
+        const messageDate =
+            new Date(message.created_at);
+
+        const dateKey =
+            `${messageDate.getFullYear()}-${messageDate.getMonth()}-${messageDate.getDate()}`;
+
+        if (dateKey !== lastRenderedDate) {
+
+            const today = new Date();
+            const yesterday = new Date();
+            yesterday.setDate(today.getDate() - 1);
+
+            const sameDay = (a, b) =>
+                a.getFullYear() === b.getFullYear() &&
+                a.getMonth() === b.getMonth() &&
+                a.getDate() === b.getDate();
+
+            let dateLabel;
+
+            if (sameDay(messageDate, today)) {
+                dateLabel = "Today";
+            } else if (sameDay(messageDate, yesterday)) {
+                dateLabel = "Yesterday";
+            } else {
+                dateLabel =
+                    messageDate.toLocaleDateString(
+                        undefined,
+                        {
+                            day: "numeric",
+                            month: "long",
+                            year: "numeric"
+                        }
+                    );
+            }
+
+            const separator =
+                document.createElement("div");
+
+            separator.className =
+                "dm-date-separator";
+
+            separator.innerHTML =
+                `<span>${escapeHTML(dateLabel)}</span>`;
+
+            box.appendChild(separator);
+
+            lastRenderedDate = dateKey;
+        }
+
+        const bubble = document.createElement("div");
+        bubble.className = "dm-bubble" + (message.sender_id === currentUser.id ? " mine" : "");
+        bubble.innerHTML = `${escapeHTML(message.content)}
+            <span class="dm-bubble-time">${formatDMTime(message.created_at)}</span>`;
+        box.appendChild(bubble);
+    });
+
+    box.scrollTop = box.scrollHeight;
+}
+
+async function sendDirectMessage(event) {
+    event.preventDefault();
+    if (!dmCurrentConversationId || !currentUser) return;
+
+    const input = document.getElementById("dmMessageInput");
+    const content = input.value.trim();
+    if (!content) return;
+
+    input.value = "";
+
+    const { error } = await lobbySupabase
+        .from("dm_messages")
+        .insert({
+            conversation_id: dmCurrentConversationId,
+            sender_id: currentUser.id,
+            content
+        });
+
+    if (error) {
+        console.error("Lobby couldn't send message:", error);
+        input.value = content;
+        showLobbyToast("This user isn't accepting messages right now");
+        return;
+    }
+
+    await loadDirectMessageMessages();
+    await loadDirectMessages();
+}
+
+function subscribeToGlobalDMRealtime() {
+
+    if (dmGlobalRealtimeChannel) {
+        lobbySupabase.removeChannel(
+            dmGlobalRealtimeChannel
+        );
+
+        dmGlobalRealtimeChannel =
+            null;
+    }
+
+
+    dmGlobalRealtimeChannel =
+        lobbySupabase
+        .channel(
+            "lobby-dm-global-" +
+            currentUser.id
+        )
+        .on(
+            "postgres_changes",
+            {
+                event: "INSERT",
+                schema: "public",
+                table: "dm_messages"
+            },
+            async payload => {
+
+                /*
+                    Refresh the conversation list immediately so incoming
+                    messages appear without a page refresh.
+                */
+                await loadDirectMessages();
+
+
+                /*
+                    If the incoming message belongs to the conversation
+                    currently open, refresh the chat in real time too.
+                */
+                if (
+                    dmCurrentConversationId &&
+                    payload.new?.conversation_id ===
+                    dmCurrentConversationId
+                ) {
+
+                    await loadDirectMessageMessages();
+
+
+                    if (
+                        payload.new?.sender_id !==
+                        currentUser.id
+                    ) {
+
+                        await lobbySupabase.rpc(
+                            "mark_dm_read",
+                            {
+                                target_conversation_id:
+                                    dmCurrentConversationId
+                            }
+                        );
+
+                    }
+
+                }
+
+            }
+        )
+        .subscribe();
+
+}
+
+
+/*
+    Kept as a harmless compatibility wrapper because older code calls
+    this after a conversation is opened. The global listener already
+    handles the actual live updates.
+*/
+function subscribeToDirectMessageRealtime() {
+
+    if (!dmGlobalRealtimeChannel) {
+        subscribeToGlobalDMRealtime();
+    }
+
+}
+
+
+function closeDirectMessage() {
+
+    document
+        .getElementById(
+            "dmChat"
+        )
+        ?.classList
+        .remove(
+            "visible"
+        );
+
+    dmCurrentConversationId =
+        null;
+
+    dmCurrentOtherUser =
+        null;
+
+    /*
+        Do not remove the global DM realtime listener here.
+        Closing a chat should only minimise the conversation.
+    */
+
+    renderDirectMessageList(
+        dmConversations
+    );
+}
+
+function formatDMTime(value) {
+    const date = new Date(value);
+    return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+
+function startNewDirectMessage() {
+
+    const hint =
+        document.getElementById(
+            "dmHint"
+        );
+
+
+    const searchInput =
+        document.getElementById(
+            "homeSearchInput"
+        );
+
+
+    if (hint) {
+        hint.classList.add(
+            "visible"
+        );
+    }
+
+
+    if (searchInput) {
+        searchInput.focus();
+    }
+
+}
+
+
+function escapeHTML(
+    text
+) {
+
+
+    const div =
+        document.createElement(
+            "div"
+        );
+
+
+    div.textContent =
+        text ?? "";
+
+
+    return div.innerHTML;
+
+}
+
+
+
+startLobbyHome();
+
+
+</script>
+        <script>
+
+let lobbyToastTimer = null;
+function showLobbyToast(message) {
+    const toast = document.getElementById("lobbyToast");
+    const text = document.getElementById("lobbyToastText");
+    if (!toast || !text) return;
+    text.textContent = message;
+    toast.classList.add("visible");
+    clearTimeout(lobbyToastTimer);
+    lobbyToastTimer = setTimeout(() => toast.classList.remove("visible"), 3500);
+}
+
+</script>
+    
+<script>
+function lobbyGoBack() {
+    const referrer = document.referrer;
+    if (referrer) {
+        try {
+            const previous = new URL(referrer);
+            if (previous.origin === window.location.origin) {
+                window.history.back();
+                return;
+            }
+        } catch (_) {}
+    }
+
+    if (window.history.length > 1) {
+        window.history.back();
+        return;
+    }
+
+    window.location.href = "home.html";
+}
+
+async function lobbyTopLogout() {
+    try {
+        if (typeof lobbySupabase !== "undefined" && lobbySupabase?.auth) {
+            await lobbySupabase.auth.signOut();
+        } else if (window.lobbySupabase?.auth) {
+            await window.lobbySupabase.auth.signOut();
+        }
+    } catch (error) {
+        console.error("Lobby logout failed:", error);
+    } finally {
+        window.location.href = "index.html";
+    }
+}
+</script>
+
+</body>
+</html>

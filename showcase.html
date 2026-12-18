@@ -1,0 +1,2509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Showcase | Lobby</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+    font-family:Arial,Helvetica,sans-serif;
+    min-height:100vh;
+    color:#fff;
+    background:
+        radial-gradient(circle at top left,rgba(120,52,255,.18),transparent 30%),
+        radial-gradient(circle at top right,rgba(0,210,255,.10),transparent 25%),
+        #090712;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+.app{
+    display:grid;
+    grid-template-columns:240px minmax(0,1fr);
+    max-width:1180px;
+    margin:0 auto;
+    min-height:100vh;
+}
+
+.sidebar{
+    padding:28px 20px;
+    border-right:1px solid rgba(255,255,255,.08);
+    position:sticky;
+    top:0;
+    height:100vh;
+}
+
+.logo{
+    font-size:50px;
+    font-weight:900;
+    letter-spacing:3px;
+    margin-bottom:34px;
+    background:linear-gradient(90deg,#a46cff,#f06cff,#57d9ff);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.nav{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+.nav-button{
+    width:100%;
+    border:0;
+    background:transparent;
+    color:#c9c4d7;
+    text-align:left;
+    padding:14px 16px;
+    border-radius:14px;
+    font-size:15px;
+    transition:.2s;
+}
+
+.nav-button:hover,
+.nav-button.active{
+    color:white;
+    background:rgba(143,86,255,.14);
+}
+
+.nav-icon{
+    display:inline-block;
+    width:28px;
+}
+
+.main{
+    min-width:0;
+    min-height:100vh;
+}
+
+.topbar{
+    position:sticky;
+    top:0;
+    z-index:20;
+    padding:22px 28px;
+    background:rgba(9,7,18,.88);
+    backdrop-filter:blur(16px);
+    border-bottom:1px solid rgba(255,255,255,.08);
+}
+
+.topbar h1{
+    font-size:22px;
+    margin-bottom:5px;
+}
+
+.topbar p{
+    color:#8f899e;
+    font-size:12px;
+}
+
+.content{
+    padding:24px 28px 60px;
+}
+
+.search-card{
+    padding:18px;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:19px;
+    background:#11101b;
+}
+
+.search-title{
+    font-size:13px;
+    font-weight:900;
+    margin-bottom:5px;
+}
+
+.search-sub{
+    color:#786f82;
+    font-size:9px;
+    line-height:1.45;
+    margin-bottom:13px;
+}
+
+.search-wrap{
+    position:relative;
+}
+
+.search-icon{
+    position:absolute;
+    left:13px;
+    top:50%;
+    transform:translateY(-50%);
+    color:#81798d;
+    pointer-events:none;
+}
+
+.search-input{
+    width:100%;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:13px;
+    padding:12px 40px;
+    outline:none;
+    background:#0b0a12;
+    color:#fff;
+    font-size:11px;
+}
+
+.search-input:focus{
+    border-color:rgba(158,98,255,.38);
+}
+
+.clear-search{
+    position:absolute;
+    right:7px;
+    top:50%;
+    transform:translateY(-50%);
+    width:29px;
+    height:29px;
+    display:none;
+    border:0;
+    border-radius:8px;
+    background:transparent;
+    color:#756d80;
+}
+
+.clear-search.visible{
+    display:grid;
+    place-items:center;
+}
+
+.mode-row{
+    display:flex;
+    gap:6px;
+    margin-top:15px;
+    padding:4px;
+    width:max-content;
+    max-width:100%;
+    border:1px solid rgba(255,255,255,.05);
+    border-radius:12px;
+    background:rgba(255,255,255,.02);
+}
+
+.mode-button{
+    border:0;
+    border-radius:9px;
+    padding:8px 13px;
+    background:transparent;
+    color:#7e7688;
+    font-size:9px;
+    font-weight:900;
+}
+
+.mode-button.active{
+    color:#fff;
+    background:rgba(139,82,255,.14);
+}
+
+.filter-strip{
+    display:flex;
+    gap:7px;
+    margin-top:14px;
+    overflow-x:auto;
+    scrollbar-width:none;
+}
+
+.filter-strip::-webkit-scrollbar{display:none}
+
+.filter-chip{
+    flex:0 0 auto;
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:999px;
+    padding:7px 10px;
+    background:rgba(255,255,255,.025);
+    color:#81798d;
+    font-size:8px;
+    font-weight:900;
+}
+
+.filter-chip:hover,
+.filter-chip.active{
+    border-color:rgba(158,98,255,.20);
+    background:rgba(139,82,255,.10);
+    color:#d5c5f5;
+}
+
+.results-head{
+    display:flex;
+    align-items:end;
+    justify-content:space-between;
+    gap:12px;
+    margin:24px 2px 12px;
+}
+
+.results-head strong{
+    font-size:12px;
+}
+
+.results-head span{
+    color:#706879;
+    font-size:9px;
+}
+
+.people-grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;
+}
+
+.person-card{
+    min-width:0;
+    padding:14px;
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:17px;
+    background:#11101b;
+    transition:.16s ease;
+}
+
+.person-card:hover{
+    transform:translateY(-2px);
+    border-color:rgba(158,98,255,.16);
+    background:#151321;
+}
+
+.person-top{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.person-avatar{
+    position:relative;
+    width:44px;
+    height:44px;
+    flex:0 0 44px;
+    overflow:hidden;
+    display:grid;
+    place-items:center;
+    border-radius:13px;
+    background:linear-gradient(145deg,#7b4cff,#d64fff 48%,#34d2ef);
+    font-size:13px;
+    font-weight:900;
+}
+
+.person-avatar img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.person-copy{
+    min-width:0;
+    flex:1;
+}
+
+.person-copy strong{
+    display:block;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    font-size:11px;
+}
+
+.person-copy span{
+    display:block;
+    margin-top:3px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    color:#7f7789;
+    font-size:8px;
+}
+
+.badge-list{
+    display:flex;
+    flex-wrap:wrap;
+    gap:5px;
+    margin-top:12px;
+}
+
+.badge-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    min-height:24px;
+    padding:0 7px;
+    border:1px solid rgba(158,98,255,.11);
+    border-radius:999px;
+    background:rgba(139,82,255,.07);
+    color:#bba6e6;
+    font-size:7px;
+    font-weight:900;
+}
+
+.person-actions{
+    display:flex;
+    gap:7px;
+    margin-top:13px;
+}
+
+.person-action{
+    flex:1;
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:9px;
+    padding:8px;
+    background:rgba(255,255,255,.03);
+    color:#aaa2b3;
+    font-size:8px;
+    font-weight:900;
+}
+
+.person-action.primary{
+    border-color:rgba(158,98,255,.16);
+    background:rgba(139,82,255,.10);
+    color:#d4c2fa;
+}
+
+.person-action:hover{
+    color:#fff;
+}
+
+.project-grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;
+}
+
+.project-card{
+    min-width:0;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:17px;
+    background:#11101b;
+    cursor:pointer;
+    transition:.16s ease;
+}
+
+.project-card:hover{
+    transform:translateY(-2px);
+    border-color:rgba(158,98,255,.16);
+}
+
+.project-image{
+    width:100%;
+    aspect-ratio:4/3;
+    display:block;
+    object-fit:cover;
+    background:#09080e;
+}
+
+.project-image-empty{
+    width:100%;
+    aspect-ratio:4/3;
+    display:grid;
+    place-items:center;
+    background:
+        radial-gradient(circle at 30% 20%,rgba(139,82,255,.13),transparent 32%),
+        #09080e;
+    color:#8d79b4;
+    font-size:30px;
+}
+
+.project-body{
+    padding:12px;
+}
+
+.project-type{
+    display:inline-flex;
+    padding:4px 7px;
+    border-radius:999px;
+    background:rgba(139,82,255,.09);
+    color:#b79ce8;
+    font-size:7px;
+    font-weight:900;
+}
+
+.project-title{
+    margin-top:8px;
+    color:#f0ebf5;
+    font-size:11px;
+    font-weight:900;
+    line-height:1.35;
+}
+
+.project-author{
+    margin-top:5px;
+    color:#746d7d;
+    font-size:8px;
+}
+
+.project-tags{
+    display:flex;
+    flex-wrap:wrap;
+    gap:5px;
+    margin-top:9px;
+}
+
+.project-tag{
+    color:#9a83c9;
+    font-size:7px;
+    font-weight:800;
+}
+
+.work-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    margin-top:9px;
+    padding:5px 7px;
+    border-radius:8px;
+    background:rgba(68,211,153,.065);
+    color:#7ed8b2;
+    font-size:7px;
+    font-weight:900;
+}
+
+.empty{
+    grid-column:1/-1;
+    padding:38px 18px;
+    border:1px dashed rgba(255,255,255,.07);
+    border-radius:17px;
+    text-align:center;
+    color:#746d7d;
+    font-size:10px;
+    line-height:1.6;
+}
+
+/* project modal */
+.modal-backdrop{
+    position:fixed;
+    inset:0;
+    z-index:1200;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:28px;
+    background:rgba(3,2,8,.82);
+    backdrop-filter:blur(11px);
+}
+
+.modal-backdrop.open{display:flex}
+
+.project-modal{
+    position:relative;
+    width:min(760px,94vw);
+    max-height:90vh;
+    overflow-y:auto;
+    scrollbar-width:none;
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:20px;
+    background:#111019;
+    box-shadow:0 28px 90px rgba(0,0,0,.55);
+}
+
+.project-modal::-webkit-scrollbar{display:none}
+
+.modal-close{
+    position:absolute;
+    top:12px;
+    right:12px;
+    z-index:3;
+    width:34px;
+    height:34px;
+    display:grid;
+    place-items:center;
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:10px;
+    background:rgba(9,8,14,.80);
+    color:#aaa2b3;
+    font-size:17px;
+}
+
+.modal-main-image{
+    width:100%;
+    max-height:460px;
+    display:block;
+    object-fit:contain;
+    background:#09080e;
+}
+
+.modal-thumbs{
+    display:flex;
+    gap:7px;
+    padding:9px 10px 10px;
+    overflow-x:auto;
+    scrollbar-width:none;
+    border-top:1px solid rgba(255,255,255,.045);
+    background:#09080e;
+}
+
+.modal-thumbs::-webkit-scrollbar{display:none}
+
+.modal-thumb{
+    width:58px;
+    height:46px;
+    flex:0 0 58px;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:9px;
+    padding:0;
+    background:#0d0b13;
+    opacity:.65;
+}
+
+.modal-thumb.active{
+    opacity:1;
+    border-color:rgba(164,96,255,.38);
+}
+
+.modal-thumb img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.modal-body{
+    padding:18px 20px 20px;
+}
+
+.modal-category{
+    display:inline-flex;
+    padding:5px 8px;
+    border-radius:999px;
+    background:rgba(139,82,255,.10);
+    color:#b99df0;
+    font-size:8px;
+    font-weight:900;
+}
+
+.modal-title-card{
+    margin-top:10px;
+    padding:12px 14px;
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:13px;
+    background:rgba(255,255,255,.03);
+}
+
+.modal-title{
+    font-size:18px;
+    font-weight:900;
+}
+
+.modal-posted{
+    margin-top:7px;
+    color:#746d7c;
+    font-size:8px;
+    font-weight:800;
+}
+
+.modal-info-grid{
+    display:grid;
+    grid-template-columns:minmax(150px,.7fr) minmax(0,1.8fr);
+    gap:12px;
+    margin-top:15px;
+}
+
+.modal-info-card{
+    min-width:0;
+    padding:13px 14px;
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:13px;
+    background:rgba(255,255,255,.028);
+}
+
+.modal-label{
+    display:block;
+    margin-bottom:8px;
+    color:#766f80;
+    font-size:8px;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:.8px;
+}
+
+.modal-description{
+    color:#b7afc0;
+    font-size:10px;
+    line-height:1.65;
+    text-align:left;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+}
+
+.modal-work{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-top:15px;
+    padding:11px 12px;
+    border:1px solid rgba(68,211,153,.10);
+    border-radius:12px;
+    background:rgba(68,211,153,.055);
+}
+
+.modal-work strong{
+    display:block;
+    color:#8de2bc;
+    font-size:9px;
+}
+
+.modal-work span{
+    display:block;
+    margin-top:3px;
+    color:#6f9f8a;
+    font-size:8px;
+}
+
+.modal-author{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-top:15px;
+    padding-top:14px;
+    border-top:1px solid rgba(255,255,255,.055);
+}
+
+.modal-author-copy strong{
+    display:block;
+    font-size:10px;
+}
+
+.modal-author-copy span{
+    display:block;
+    margin-top:3px;
+    color:#746d7d;
+    font-size:8px;
+}
+
+.modal-author-button{
+    border:1px solid rgba(158,98,255,.16);
+    border-radius:9px;
+    padding:8px 10px;
+    background:rgba(139,82,255,.10);
+    color:#d4c2fa;
+    font-size:8px;
+    font-weight:900;
+}
+
+@media(max-width:900px){
+    .people-grid,.project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media(max-width:700px){
+    .app{display:block}
+    .sidebar{display:none}
+    .content{padding:18px 15px 50px}
+    .people-grid,.project-grid{grid-template-columns:1fr}
+    .modal-info-grid{grid-template-columns:1fr}
+}
+
+/* =========================================================
+   LOBBY UNIVERSAL TOP NAVIGATION
+   One identical navigation shell on every main Lobby page.
+========================================================= */
+.lobby-topnav{
+    position:sticky;
+    top:0;
+    z-index:5000;
+    width:100%;
+    border-bottom:1px solid rgba(255,255,255,.08);
+    background:rgba(9,7,18,.94);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+}
+
+.lobby-topnav-inner{
+    width:min(1320px,100%);
+    min-height:74px;
+    margin:0 auto;
+    padding:0 20px;
+    display:flex;
+    align-items:center;
+    gap:28px;
+}
+
+.lobby-top-logo{
+    flex:0 0 auto;
+    font-size:30px;
+    line-height:1;
+    font-weight:900;
+    letter-spacing:3px;
+    text-decoration:none;
+    background:linear-gradient(90deg,#a46cff,#f06cff,#57d9ff);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.lobby-top-links{
+    min-width:0;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    overflow-x:auto;
+    scrollbar-width:none;
+}
+
+.lobby-top-links::-webkit-scrollbar{
+    display:none;
+}
+
+.lobby-top-link{
+    flex:0 0 auto;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    min-height:40px;
+    padding:0 13px;
+    border-radius:12px;
+    color:#a9a2b5;
+    text-decoration:none;
+    font-size:12px;
+    font-weight:800;
+    transition:.16s ease;
+}
+
+.lobby-top-link:hover{
+    color:#fff;
+    background:rgba(255,255,255,.04);
+}
+
+.lobby-top-link.active{
+    color:#fff;
+    background:rgba(143,86,255,.14);
+}
+
+.lobby-top-icon{
+    width:18px;
+    text-align:center;
+    color:#b9a4e4;
+}
+
+/* Old left navigation is retained in the HTML for safety,
+   but is no longer part of the visible layout. */
+.sidebar,
+.lobby-sidebar{
+    display:none !important;
+}
+
+@media(max-width:760px){
+    .lobby-topnav-inner{
+        min-height:64px;
+        padding:0 12px;
+        gap:14px;
+    }
+
+    .lobby-top-logo{
+        font-size:23px;
+        letter-spacing:2px;
+    }
+
+    .lobby-top-link{
+        min-height:36px;
+        padding:0 10px;
+        font-size:11px;
+    }
+}
+
+
+/* Preserve Showcase's previous content width after removing its 240px sidebar. */
+.app{
+    display:block !important;
+    width:min(940px,100%) !important;
+    max-width:940px !important;
+    margin:0 auto !important;
+    min-height:calc(100vh - 74px);
+}
+
+
+/* Lobby top-nav utility actions: Back + Log out */
+.lobby-topnav-inner{
+    gap:18px;
+}
+.lobby-top-actions{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex:0 0 auto;
+}
+.lobby-top-action{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    min-height:34px;
+    padding:0 11px;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:10px;
+    background:rgba(255,255,255,.035);
+    color:#aaa3b4;
+    font-size:9px;
+    font-weight:900;
+    white-space:nowrap;
+    transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease;
+}
+.lobby-top-action:hover{
+    color:#fff;
+    background:rgba(139,82,255,.11);
+    border-color:rgba(158,98,255,.20);
+    transform:translateY(-1px);
+}
+.lobby-top-action.logout{
+    color:#c9c3d3;
+}
+.lobby-top-action.logout:hover{
+    color:#ffb3c4;
+    background:rgba(255,82,120,.08);
+    border-color:rgba(255,82,120,.16);
+}
+@media(max-width:900px){
+    .lobby-top-action{
+        padding:0 9px;
+    }
+    .lobby-top-action-label{
+        display:none;
+    }
+}
+
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+</head>
+
+<body>
+
+<header class="lobby-topnav">
+    <div class="lobby-topnav-inner">
+        <a class="lobby-top-logo" href="home.html">LOBBY</a>
+        <nav class="lobby-top-links" aria-label="Lobby navigation">
+            <a class="lobby-top-link" href="home.html"><span class="lobby-top-icon">◉</span>Home</a><a class="lobby-top-link" href="discover.html"><span class="lobby-top-icon">◉</span>Discover</a><a class="lobby-top-link" href="hotels.html"><span class="lobby-top-icon">◉</span>Hotels</a><a class="lobby-top-link active" href="showcase.html"><span class="lobby-top-icon">◉</span>Showcase</a><a class="lobby-top-link" href="profile.html"><span class="lobby-top-icon">◉</span>My profile</a><a class="lobby-top-link" href="settings.html"><span class="lobby-top-icon">◉</span>Settings</a>
+        </nav>
+    
+        <div class="lobby-top-actions" aria-label="Page actions">
+            <button class="lobby-top-action" type="button" onclick="lobbyGoBack()" title="Back to previous page">
+                <span aria-hidden="true">←</span><span class="lobby-top-action-label">Back</span>
+            </button>
+            <button class="lobby-top-action logout" type="button" onclick="lobbyTopLogout()" title="Log out">
+                <span aria-hidden="true">↪</span><span class="lobby-top-action-label">Log out</span>
+            </button>
+        </div>
+
+    </div>
+</header>
+
+
+<div class="app">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            LOBBY
+        </div>
+
+        <nav class="nav">
+
+            <button
+                class="nav-button"
+                onclick="location.href='home.html'"
+            >
+                <span class="nav-icon">⌂</span>
+                Home
+            </button>
+
+            <button
+                class="nav-button"
+                onclick="location.href='discover.html'"
+            >
+                <span class="nav-icon">⌕</span>
+                Discover
+            </button>
+
+            <button
+                class="nav-button"
+                onclick="location.href='hotels.html'"
+            >
+                <span class="nav-icon">▦</span>
+                Hotels
+            </button>
+
+            <button class="nav-button active">
+                <span class="nav-icon">◇</span>
+                Showcase
+            </button>
+
+            <button
+                class="nav-button"
+                onclick="location.href='profile.html'"
+            >
+                <span class="nav-icon">◉</span>
+                Profile
+            </button>
+
+            <button
+                class="nav-button"
+                onclick="location.href='settings.html'"
+            >
+                <span class="nav-icon">⚙</span>
+                Settings
+            </button>
+
+        </nav>
+
+    </aside>
+
+
+    <main class="main">
+
+        <header class="topbar">
+            <h1>Showcase</h1>
+            <p>
+                Find talented people by badge or discover projects through hashtags.
+            </p>
+        </header>
+
+
+        <div class="content">
+
+            <section class="search-card">
+
+                <div class="search-title">
+                    Search Showcase
+                </div>
+
+                <div
+                    class="search-sub"
+                    id="searchHelp"
+                >
+                    Search users by badge, username or display name.
+                </div>
+
+                <div class="search-wrap">
+
+                    <span class="search-icon">
+                        ⌕
+                    </span>
+
+                    <input
+                        id="showcaseSearch"
+                        class="search-input"
+                        autocomplete="off"
+                        placeholder="Search builders, developers, artists..."
+                        oninput="handleSearchInput()"
+                    >
+
+                    <button
+                        id="clearSearch"
+                        class="clear-search"
+                        type="button"
+                        onclick="clearShowcaseSearch()"
+                    >
+                        ×
+                    </button>
+
+                </div>
+
+
+                <div class="mode-row">
+
+                    <button
+                        id="peopleMode"
+                        class="mode-button active"
+                        type="button"
+                        onclick="setShowcaseMode('people')"
+                    >
+                        People
+                    </button>
+
+                    <button
+                        id="projectsMode"
+                        class="mode-button"
+                        type="button"
+                        onclick="setShowcaseMode('projects')"
+                    >
+                        Projects
+                    </button>
+
+                </div>
+
+
+                <div
+                    id="filterStrip"
+                    class="filter-strip"
+                ></div>
+
+            </section>
+
+
+            <div class="results-head">
+
+                <strong id="resultsTitle">
+                    People
+                </strong>
+
+                <span id="resultsCount">
+                    Loading...
+                </span>
+
+            </div>
+
+
+            <div
+                id="results"
+                class="people-grid"
+            >
+                <div class="empty">
+                    Loading Showcase...
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<div
+    id="projectBackdrop"
+    class="modal-backdrop"
+    onclick="handleProjectBackdrop(event)"
+>
+    <section class="project-modal">
+
+        <button
+            class="modal-close"
+            type="button"
+            onclick="closeProjectModal()"
+        >
+            ×
+        </button>
+
+        <div id="projectModalContent"></div>
+
+    </section>
+</div>
+
+
+<script>
+
+let currentUser = null;
+
+let showcaseMode =
+    "people";
+
+let allProfiles = [];
+
+let badgesByName = {};
+
+let userBadgesByUser = {};
+
+let allShowcases = [];
+
+let profilesById = {};
+
+let activeFilter =
+    "all";
+
+
+function escapeHTML(value) {
+
+    return String(
+        value ?? ""
+    )
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+
+}
+
+
+async function startShowcase() {
+
+    const {
+        data: {
+            session
+        }
+    } =
+    await lobbySupabase
+        .auth
+        .getSession();
+
+
+    currentUser =
+        session?.user ||
+        null;
+
+
+    await Promise.all([
+        loadProfiles(),
+        loadBadges(),
+        loadUserBadges(),
+        loadProjects()
+    ]);
+
+
+    renderFilters();
+    renderResults();
+
+}
+
+
+async function loadProfiles() {
+
+    const {
+        data,
+        error
+    } =
+    await lobbySupabase
+        .from("profiles")
+        .select(`
+            id,
+            username,
+            lobby_number,
+            display_name,
+            avatar_url,
+            featured_badge
+        `)
+        .order(
+            "lobby_number",
+            {
+                ascending: true
+            }
+        );
+
+
+    if (error) {
+        console.error(error);
+        return;
+    }
+
+
+    allProfiles =
+        data || [];
+
+
+    profilesById =
+        Object.fromEntries(
+            allProfiles.map(
+                profile => [
+                    profile.id,
+                    profile
+                ]
+            )
+        );
+
+}
+
+
+async function loadBadges() {
+
+    const {
+        data,
+        error
+    } =
+    await lobbySupabase
+        .from("badges")
+        .select(`
+            name,
+            icon,
+            description,
+            rarity,
+            staff_only
+        `)
+        .order(
+            "name",
+            {
+                ascending: true
+            }
+        );
+
+
+    if (error) {
+        console.error(error);
+        return;
+    }
+
+
+    badgesByName =
+        Object.fromEntries(
+            (data || []).map(
+                badge => [
+                    badge.name,
+                    badge
+                ]
+            )
+        );
+
+}
+
+
+async function loadUserBadges() {
+
+    const {
+        data,
+        error
+    } =
+    await lobbySupabase
+        .from("user_badges")
+        .select(`
+            user_id,
+            badge_name,
+            awarded_at
+        `);
+
+
+    if (error) {
+        console.error(error);
+        return;
+    }
+
+
+    userBadgesByUser = {};
+
+
+    (data || [])
+        .forEach(
+            row => {
+
+                if (
+                    !userBadgesByUser[
+                        row.user_id
+                    ]
+                ) {
+                    userBadgesByUser[
+                        row.user_id
+                    ] = [];
+                }
+
+
+                userBadgesByUser[
+                    row.user_id
+                ].push(
+                    row.badge_name
+                );
+
+            }
+        );
+
+}
+
+
+async function loadProjects() {
+
+    const {
+        data,
+        error
+    } =
+    await lobbySupabase
+        .from("showcases")
+        .select(`
+            id,
+            user_id,
+            title,
+            category,
+            description,
+            image_url,
+            image_urls,
+            preview_image_index,
+            hashtags,
+            available_for_work,
+            created_at
+        `)
+        .order(
+            "created_at",
+            {
+                ascending: false
+            }
+        );
+
+
+    if (error) {
+        console.error(error);
+        return;
+    }
+
+
+    allShowcases =
+        data || [];
+
+}
+
+
+function setShowcaseMode(
+    mode
+) {
+
+    showcaseMode =
+        mode;
+
+
+    activeFilter =
+        "all";
+
+
+    document
+        .getElementById(
+            "peopleMode"
+        )
+        .classList
+        .toggle(
+            "active",
+            mode === "people"
+        );
+
+
+    document
+        .getElementById(
+            "projectsMode"
+        )
+        .classList
+        .toggle(
+            "active",
+            mode === "projects"
+        );
+
+
+    const input =
+        document.getElementById(
+            "showcaseSearch"
+        );
+
+
+    const help =
+        document.getElementById(
+            "searchHelp"
+        );
+
+
+    if (
+        mode ===
+        "people"
+    ) {
+
+        input.placeholder =
+            "Search builders, developers, artists...";
+
+        help.innerText =
+            "Search users by badge, username or display name.";
+
+    } else {
+
+        input.placeholder =
+            "Search #hashtags, project titles or categories...";
+
+        help.innerText =
+            "Search projects using hashtags such as #pixelart or #roomdesign.";
+
+    }
+
+
+    renderFilters();
+    renderResults();
+
+}
+
+
+function renderFilters() {
+
+    const strip =
+        document.getElementById(
+            "filterStrip"
+        );
+
+
+    strip.innerHTML = "";
+
+
+    const filters =
+        showcaseMode === "people"
+        ?
+        [
+            ["all","All people"],
+            ...Object
+                .keys(
+                    badgesByName
+                )
+                .filter(
+                    name =>
+                        !badgesByName[
+                            name
+                        ]?.staff_only &&
+                        name.toLowerCase() !== "early member"
+                )
+                .slice(
+                    0,
+                    12
+                )
+                .map(
+                    name => [
+                        name,
+                        (
+                            badgesByName[
+                                name
+                            ]?.icon
+                            ?
+                            badgesByName[
+                                name
+                            ].icon + " "
+                            :
+                            ""
+                        ) +
+                        name
+                    ]
+                )
+        ]
+        :
+        [
+            ["all","All projects"],
+            ["available","Available for work"],
+            ["Development","Development"],
+            ["Room Building","Room Building"],
+            ["Pixel Art","Pixel Art"],
+            ["Graphics","Graphics"],
+            ["UI Design","UI Design"]
+        ];
+
+
+    filters.forEach(
+        ([value,label]) => {
+
+            const button =
+                document.createElement(
+                    "button"
+                );
+
+
+            button.type =
+                "button";
+
+
+            button.className =
+                "filter-chip" +
+                (
+                    activeFilter ===
+                    value
+                    ? " active"
+                    : ""
+                );
+
+
+            button.innerText =
+                label;
+
+
+            button.onclick =
+                () => {
+
+                    activeFilter =
+                        value;
+
+                    renderFilters();
+                    renderResults();
+
+                };
+
+
+            strip.appendChild(
+                button
+            );
+
+        }
+    );
+
+}
+
+
+function handleSearchInput() {
+
+    const value =
+        document
+            .getElementById(
+                "showcaseSearch"
+            )
+            .value;
+
+
+    document
+        .getElementById(
+            "clearSearch"
+        )
+        .classList
+        .toggle(
+            "visible",
+            Boolean(
+                value.trim()
+            )
+        );
+
+
+    renderResults();
+
+}
+
+
+function clearShowcaseSearch() {
+
+    document
+        .getElementById(
+            "showcaseSearch"
+        )
+        .value =
+        "";
+
+
+    document
+        .getElementById(
+            "clearSearch"
+        )
+        .classList
+        .remove(
+            "visible"
+        );
+
+
+    renderResults();
+
+}
+
+
+function renderResults() {
+
+    if (
+        showcaseMode ===
+        "people"
+    ) {
+
+        renderPeople();
+
+    } else {
+
+        renderProjects();
+
+    }
+
+}
+
+
+function renderPeople() {
+
+    const grid =
+        document.getElementById(
+            "results"
+        );
+
+
+    grid.className =
+        "people-grid";
+
+
+    const query =
+        document
+            .getElementById(
+                "showcaseSearch"
+            )
+            .value
+            .trim()
+            .toLowerCase()
+            .replace(
+                /^#/,
+                ""
+            );
+
+
+    const people =
+        allProfiles.filter(
+            profile => {
+
+                const badgeNames =
+                    userBadgesByUser[
+                        profile.id
+                    ] || [];
+
+
+                if (
+                    activeFilter !==
+                    "all" &&
+                    !badgeNames.includes(
+                        activeFilter
+                    )
+                ) {
+                    return false;
+                }
+
+
+                if (!query) {
+                    return true;
+                }
+
+
+                const searchable =
+                    [
+                        profile.username,
+                        profile.display_name,
+                        ...badgeNames
+                    ]
+                    .filter(Boolean)
+                    .join(" ")
+                    .toLowerCase();
+
+
+                return searchable.includes(
+                    query
+                );
+
+            }
+        );
+
+
+    document
+        .getElementById(
+            "resultsTitle"
+        )
+        .innerText =
+        query
+        ? `People matching “${document.getElementById("showcaseSearch").value.trim()}”`
+        : "People";
+
+
+    document
+        .getElementById(
+            "resultsCount"
+        )
+        .innerText =
+        people.length === 1
+        ? "1 person"
+        : `${people.length} people`;
+
+
+    grid.innerHTML =
+        "";
+
+
+    if (!people.length) {
+
+        grid.innerHTML =
+            `
+            <div class="empty">
+                No Lobby users match that search yet.
+            </div>
+            `;
+
+        return;
+    }
+
+
+    people.forEach(
+        profile => {
+
+            const badgeNames =
+                (
+                    userBadgesByUser[
+                        profile.id
+                    ] || []
+                ).filter(
+                    name =>
+                        name.toLowerCase() !== "early member"
+                );
+
+
+            const displayName =
+                profile.display_name ||
+                profile.username ||
+                "Lobby user";
+
+
+            const avatar =
+                profile.avatar_url
+                ?
+                `
+                <img
+                    src="${escapeHTML(profile.avatar_url)}"
+                    alt=""
+                >
+                `
+                :
+                escapeHTML(
+                    displayName
+                        .charAt(0)
+                        .toUpperCase()
+                );
+
+
+            const badgesHTML =
+                badgeNames.length
+                ?
+                badgeNames
+                    .slice(
+                        0,
+                        5
+                    )
+                    .map(
+                        name => {
+
+                            const badge =
+                                badgesByName[
+                                    name
+                                ];
+
+
+                            return `
+                                <span class="badge-pill">
+                                    ${escapeHTML(badge?.icon || "✦")}
+                                    ${escapeHTML(name)}
+                                </span>
+                            `;
+
+                        }
+                    )
+                    .join("")
+                :
+                `
+                <span class="badge-pill">
+                    No badges yet
+                </span>
+                `;
+
+
+            const card =
+                document.createElement(
+                    "article"
+                );
+
+
+            card.className =
+                "person-card";
+
+
+            card.innerHTML =
+                `
+                <div class="person-top">
+
+                    <div class="person-avatar">
+                        ${avatar}
+                    </div>
+
+                    <div class="person-copy">
+                        <strong>
+                            ${escapeHTML(displayName)}
+                        </strong>
+
+                        <span>
+                            @${escapeHTML(profile.username || "")}
+                            ${
+                                profile.lobby_number
+                                ? " · User #" + escapeHTML(profile.lobby_number)
+                                : ""
+                            }
+                        </span>
+                    </div>
+
+                </div>
+
+                <div class="badge-list">
+                    ${badgesHTML}
+                </div>
+
+                <div class="person-actions">
+
+                    <button
+                        class="person-action primary"
+                        type="button"
+                        onclick="location.href='profile.html?user=${encodeURIComponent(profile.username || "")}'"
+                    >
+                        View profile
+                    </button>
+
+                    <button
+                        class="person-action"
+                        type="button"
+                        onclick="location.href='profile.html?user=${encodeURIComponent(profile.username || "")}&tab=showcase'"
+                    >
+                        Projects
+                    </button>
+
+                </div>
+                `;
+
+
+            grid.appendChild(
+                card
+            );
+
+        }
+    );
+
+}
+
+
+function renderProjects() {
+
+    const grid =
+        document.getElementById(
+            "results"
+        );
+
+
+    grid.className =
+        "project-grid";
+
+
+    const rawQuery =
+        document
+            .getElementById(
+                "showcaseSearch"
+            )
+            .value
+            .trim();
+
+
+    const query =
+        rawQuery
+            .toLowerCase()
+            .replace(
+                /^#/,
+                ""
+            );
+
+
+    const projects =
+        allShowcases.filter(
+            item => {
+
+                if (
+                    activeFilter ===
+                    "available" &&
+                    !item.available_for_work
+                ) {
+                    return false;
+                }
+
+
+                if (
+                    activeFilter !==
+                    "all" &&
+                    activeFilter !==
+                    "available" &&
+                    item.category !==
+                    activeFilter
+                ) {
+                    return false;
+                }
+
+
+                if (!query) {
+                    return true;
+                }
+
+
+                const tags =
+                    Array.isArray(
+                        item.hashtags
+                    )
+                    ? item.hashtags
+                    : [];
+
+
+                const searchable =
+                    [
+                        item.title,
+                        item.category,
+                        ...tags
+                    ]
+                    .filter(Boolean)
+                    .join(" ")
+                    .toLowerCase();
+
+
+                return searchable.includes(
+                    query
+                );
+
+            }
+        );
+
+
+    document
+        .getElementById(
+            "resultsTitle"
+        )
+        .innerText =
+        rawQuery
+        ? `Projects matching “${rawQuery}”`
+        : "Projects";
+
+
+    document
+        .getElementById(
+            "resultsCount"
+        )
+        .innerText =
+        projects.length === 1
+        ? "1 project"
+        : `${projects.length} projects`;
+
+
+    grid.innerHTML =
+        "";
+
+
+    if (!projects.length) {
+
+        grid.innerHTML =
+            `
+            <div class="empty">
+                No projects match that search yet.
+            </div>
+            `;
+
+        return;
+    }
+
+
+    projects.forEach(
+        item => {
+
+            const images =
+                Array.isArray(
+                    item.image_urls
+                ) &&
+                item.image_urls.length
+                ?
+                item.image_urls
+                :
+                (
+                    item.image_url
+                    ? [item.image_url]
+                    : []
+                );
+
+
+            const previewIndex =
+                Math.min(
+                    Math.max(
+                        Number(
+                            item.preview_image_index ||
+                            0
+                        ),
+                        0
+                    ),
+                    Math.max(
+                        images.length - 1,
+                        0
+                    )
+                );
+
+
+            const preview =
+                images[
+                    previewIndex
+                ] ||
+                null;
+
+
+            const owner =
+                profilesById[
+                    item.user_id
+                ];
+
+
+            const tags =
+                Array.isArray(
+                    item.hashtags
+                )
+                ? item.hashtags
+                : [];
+
+
+            const card =
+                document.createElement(
+                    "article"
+                );
+
+
+            card.className =
+                "project-card";
+
+
+            card.onclick =
+                () =>
+                    openProject(
+                        item.id
+                    );
+
+
+            card.innerHTML =
+                `
+                ${
+                    preview
+                    ?
+                    `
+                    <img
+                        class="project-image"
+                        src="${escapeHTML(preview)}"
+                        alt=""
+                        loading="lazy"
+                    >
+                    `
+                    :
+                    `
+                    <div class="project-image-empty">
+                        ✦
+                    </div>
+                    `
+                }
+
+                <div class="project-body">
+
+                    <div class="project-type">
+                        ${escapeHTML(item.category || "Other")}
+                    </div>
+
+                    <div class="project-title">
+                        ${escapeHTML(item.title || "Untitled project")}
+                    </div>
+
+                    <div class="project-author">
+                        by @${escapeHTML(owner?.username || "unknown")}
+                    </div>
+
+                    ${
+                        tags.length
+                        ?
+                        `
+                        <div class="project-tags">
+                            ${
+                                tags
+                                    .slice(0,5)
+                                    .map(
+                                        tag =>
+                                            `<span class="project-tag">#${escapeHTML(tag)}</span>`
+                                    )
+                                    .join("")
+                            }
+                        </div>
+                        `
+                        :
+                        ""
+                    }
+
+                    ${
+                        item.available_for_work
+                        ?
+                        `
+                        <div class="work-pill">
+                            ● Available for work
+                        </div>
+                        `
+                        :
+                        ""
+                    }
+
+                </div>
+                `;
+
+
+            grid.appendChild(
+                card
+            );
+
+        }
+    );
+
+}
+
+
+function openProject(
+    projectId
+) {
+
+    const item =
+        allShowcases.find(
+            project =>
+                project.id ===
+                projectId
+        );
+
+
+    if (!item) {
+        return;
+    }
+
+
+    const owner =
+        profilesById[
+            item.user_id
+        ];
+
+
+    const images =
+        Array.isArray(
+            item.image_urls
+        ) &&
+        item.image_urls.length
+        ?
+        item.image_urls
+        :
+        (
+            item.image_url
+            ? [item.image_url]
+            : []
+        );
+
+
+    const previewIndex =
+        Math.min(
+            Math.max(
+                Number(
+                    item.preview_image_index ||
+                    0
+                ),
+                0
+            ),
+            Math.max(
+                images.length - 1,
+                0
+            )
+        );
+
+
+    const tags =
+        Array.isArray(
+            item.hashtags
+        )
+        ? item.hashtags
+        : [];
+
+
+    const date =
+        new Date(
+            item.created_at
+        );
+
+
+    const dateText =
+        item.created_at
+        ?
+        "Posted " +
+        date.toLocaleDateString(
+            undefined,
+            {
+                day:"numeric",
+                month:"long",
+                year:"numeric"
+            }
+        ) +
+        " at " +
+        date.toLocaleTimeString(
+            [],
+            {
+                hour:"2-digit",
+                minute:"2-digit"
+            }
+        )
+        :
+        "";
+
+
+    const mediaHTML =
+        images.length
+        ?
+        `
+        <img
+            id="modalMainImage"
+            class="modal-main-image"
+            src="${escapeHTML(images[previewIndex])}"
+            alt=""
+        >
+
+        ${
+            images.length > 1
+            ?
+            `
+            <div class="modal-thumbs">
+                ${
+                    images.map(
+                        (url,index) =>
+                        `
+                        <button
+                            class="modal-thumb ${index === previewIndex ? "active" : ""}"
+                            type="button"
+                            onclick="selectModalImage(this,'${escapeHTML(url)}')"
+                        >
+                            <img
+                                src="${escapeHTML(url)}"
+                                alt=""
+                            >
+                        </button>
+                        `
+                    ).join("")
+                }
+            </div>
+            `
+            :
+            ""
+        }
+        `
+        :
+        `
+        <div class="project-image-empty">
+            ✦
+        </div>
+        `;
+
+
+    const content =
+        document.getElementById(
+            "projectModalContent"
+        );
+
+
+    content.innerHTML =
+        `
+        ${mediaHTML}
+
+        <div class="modal-body">
+
+            <div class="modal-category">
+                ${escapeHTML(item.category || "Other")}
+            </div>
+
+            <div class="modal-title-card">
+                <div class="modal-title">
+                    ${escapeHTML(item.title || "Untitled project")}
+                </div>
+
+                <div class="modal-posted">
+                    ${escapeHTML(dateText)}
+                </div>
+            </div>
+
+            <div class="modal-info-grid">
+
+                <div class="modal-info-card">
+
+                    <span class="modal-label">
+                        Hashtags
+                    </span>
+
+                    <div class="badge-list">
+                        ${
+                            tags.length
+                            ?
+                            tags
+                                .map(
+                                    tag =>
+                                        `
+                                        <span class="badge-pill">
+                                            #${escapeHTML(tag)}
+                                        </span>
+                                        `
+                                )
+                                .join("")
+                            :
+                            `
+                            <span style="color:#6f6878;font-size:9px;">
+                                No hashtags added.
+                            </span>
+                            `
+                        }
+                    </div>
+
+                </div>
+
+                <div class="modal-info-card">
+
+                    <span class="modal-label">
+                        Project description
+                    </span>
+
+                    <div class="modal-description">${
+                        item.description
+                        ? escapeHTML(item.description)
+                        : "No project description added."
+                    }</div>
+
+                </div>
+
+            </div>
+
+            ${
+                item.available_for_work
+                ?
+                `
+                <div class="modal-work">
+                    <div>
+                        <strong>
+                            Available for work
+                        </strong>
+                        <span>
+                            This creator is open to projects or collaborations.
+                        </span>
+                    </div>
+                    <div>●</div>
+                </div>
+                `
+                :
+                ""
+            }
+
+            <div class="modal-author">
+
+                <div class="modal-author-copy">
+                    <strong>
+                        ${escapeHTML(owner?.display_name || owner?.username || "Lobby user")}
+                    </strong>
+
+                    <span>
+                        @${escapeHTML(owner?.username || "")}
+                    </span>
+                </div>
+
+                ${
+                    owner?.username
+                    ?
+                    `
+                    <button
+                        class="modal-author-button"
+                        type="button"
+                        onclick="location.href='profile.html?user=${encodeURIComponent(owner.username)}'"
+                    >
+                        View profile
+                    </button>
+                    `
+                    :
+                    ""
+                }
+
+            </div>
+
+        </div>
+        `;
+
+
+    document
+        .getElementById(
+            "projectBackdrop"
+        )
+        .classList
+        .add(
+            "open"
+        );
+
+}
+
+
+function selectModalImage(
+    button,
+    url
+) {
+
+    document
+        .getElementById(
+            "modalMainImage"
+        )
+        .src =
+        url;
+
+
+    document
+        .querySelectorAll(
+            ".modal-thumb"
+        )
+        .forEach(
+            thumb =>
+                thumb.classList.remove(
+                    "active"
+                )
+        );
+
+
+    button.classList.add(
+        "active"
+    );
+
+}
+
+
+function closeProjectModal() {
+
+    document
+        .getElementById(
+            "projectBackdrop"
+        )
+        .classList
+        .remove(
+            "open"
+        );
+
+}
+
+
+function handleProjectBackdrop(
+    event
+) {
+
+    if (
+        event.target.id ===
+        "projectBackdrop"
+    ) {
+        closeProjectModal();
+    }
+
+}
+
+
+document.addEventListener(
+    "keydown",
+    event => {
+
+        if (
+            event.key ===
+            "Escape"
+        ) {
+            closeProjectModal();
+        }
+
+    }
+);
+
+
+startShowcase();
+
+</script>
+
+
+<script>
+function lobbyGoBack() {
+    const referrer = document.referrer;
+    if (referrer) {
+        try {
+            const previous = new URL(referrer);
+            if (previous.origin === window.location.origin) {
+                window.history.back();
+                return;
+            }
+        } catch (_) {}
+    }
+
+    if (window.history.length > 1) {
+        window.history.back();
+        return;
+    }
+
+    window.location.href = "home.html";
+}
+
+async function lobbyTopLogout() {
+    try {
+        if (typeof lobbySupabase !== "undefined" && lobbySupabase?.auth) {
+            await lobbySupabase.auth.signOut();
+        } else if (window.lobbySupabase?.auth) {
+            await window.lobbySupabase.auth.signOut();
+        }
+    } catch (error) {
+        console.error("Lobby logout failed:", error);
+    } finally {
+        window.location.href = "index.html";
+    }
+}
+</script>
+
+</body>
+</html>
